@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <title>Gravewing</title>
 <style>
 :root{color-scheme:dark;--text:#e8dcc0;--paper:#14111d;--card:#211c30;--dim:#a79db6;--brass:#d8a048;--iron:#544e68;--blood:#8c2434;--teal:#58d0c4}
@@ -62,10 +63,15 @@ table{border-collapse:collapse;margin:16px 0}td{padding:4px 28px 4px 0}td:first-
 kbd{border:2px solid var(--iron);background:var(--card);padding:0 5px;color:var(--text);font:inherit}
 details summary{cursor:pointer}
 @media(max-width:560px){h1{font-size:32px;line-height:40px}#mascot{display:block;margin:0 0 14px}.wrap{padding:18px 16px}.big{font-size:48px}.best #newBest{font-size:48px;line-height:56px}.best .big{font-size:72px;line-height:76px}}
+@media(max-width:560px),(max-height:480px){.screen{padding:14px 12px}.wrap{padding:16px 16px 22px}h2{margin-top:24px}}
+@media(max-height:480px){.best #newBest{font-size:48px;line-height:52px;margin-bottom:6px}.big,.best .big{font-size:56px;line-height:56px}table{margin:8px 0}.row{margin-top:12px}#over .row{position:sticky;bottom:-14px;margin:12px -8px -14px;padding:8px 4px 12px;background:var(--paper)}}
+canvas,#tPause{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}button,select,summary{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#tPause{display:none;position:fixed;top:4px;left:68%;margin:0 0 0 -22px;width:44px;height:44px;padding:0;gap:6px;align-items:center;justify-content:center;touch-action:manipulation}#tPause.on{display:flex}#tPause i{width:6px;height:18px;background:var(--text)}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
+<button id="tPause" aria-label="Pause"><i></i><i></i></button>
 
 <div class="screen on" id="menu"><div class="wrap">
   <h1><img id="mascot" alt="">Gravewing</h1>
@@ -101,7 +107,8 @@ details summary{cursor:pointer}
     <label>Thrust to weight ratio<input type="number" data-s="twr" min="1.5" max="10" step="0.1"></label>
     <label>Field of view (degrees)<input type="number" data-s="fov" min="60" max="130"></label>
   </div></details>
-  <h2>Keys</h2>
+  <h2>Controls</h2>
+  <p>On a phone: your left thumb climbs, sinks and turns (throttle and yaw). Your right thumb leans the drone (pitch and roll): push up to fly forward.</p>
   <p><kbd>Esc</kbd> pause &nbsp; <kbd>R</kbd> level out &nbsp; <kbd>Enter</kbd> replay. On a controller: Options or Menu pauses, the D-pad and Cross or A work the menus. Without either: <kbd>W</kbd><kbd>S</kbd> throttle, <kbd>A</kbd><kbd>D</kbd> yaw, arrows for pitch and roll.</p>
 </div></div>
 
@@ -188,7 +195,10 @@ function readInput(dt){
   if(flying&&active&&(!p||p.id!==active)){gone+=dt;if(gone>.8){pause('Your controller dropped out. Press any button on it and the game carries on.');padLost=true}return}
   gone=0;
   if(state==='pause'){if(padLost&&p&&p.id===active)resume()}else active=p?p.id:null;
-  if(p){
+  if(touchOn&&(!p||thumbs.l||thumbs.r)){
+    const l=thumbAxis(thumbs.l),r=thumbAxis(thumbs.r),h=Math.min(.9,holdThrottle()??hoverThrottle()); st.src='touch';
+    st.t=l[1]>0?h+(1-h)*l[1]:h*(1+l[1]); st.y=l[0]; st.p=r[1]; st.r=r[0]; kbThr=null;
+  }else if(p){
     const kind=padKind(p), c=calFor(p)||(kind==='pad'?PADCAL:DEFCAL), dz=kind==='radio'?.01:.07; st.src=kind;
     const tv=clamp((p.axes[c.t.i]-c.t.min)/((c.t.max-c.t.min)||1),0,1); st.t=c.t.s>0?tv:1-tv;
     if(c.mid){const v=axis(p,c.t,dz),h=Math.min(.9,holdThrottle()??hoverThrottle());st.t=v>0?h+(1-h)*v:h*(1+v)} // a sprung throttle: the middle holds height
@@ -200,6 +210,31 @@ function readInput(dt){
     const e=(o,a,b)=>o+(((keys[a]?1:0)-(keys[b]?1:0))*.45-o)*Math.min(1,dt*10);
     st.y=e(st.y,'KeyD','KeyA'); st.p=e(st.p,'ArrowUp','ArrowDown'); st.r=e(st.r,'ArrowRight','ArrowLeft');
   }
+}
+
+/* ---------- touch: a stick appears under each thumb, left half of the screen and right half ---------- */
+const coarse=matchMedia('(pointer: coarse)').matches; let touchOn=coarse;
+const thumbs={l:null,r:null};
+const thumbR=()=>clamp(Math.min(innerWidth,innerHeight)*.17,52,80); // full travel, in page pixels
+const thumbRest=k=>{const r=thumbR(),m=r+26;return[k==='l'?m:innerWidth-m,innerHeight-r-(innerHeight>innerWidth?60:30)]};
+function setTouch(on){if(touchOn===on)return;touchOn=on;padTxt='';resize()}
+function thumbAxis(t){ // near a screen edge there is less room, so the travel shrinks to fit and full stick stays reachable
+  if(!t)return[0,0]; const R=thumbR(),room=(v,a,b)=>clamp(v>0?b:a,28,R),dx=t.x-t.x0,dy=t.y-t.y0,dz=.06;
+  const f=v=>{v=clamp(v,-1,1);const m=Math.abs(v);return m<dz?0:Math.sign(v)*(m-dz)/(1-dz)};
+  return[f(dx/room(dx,t.x0-8,innerWidth-t.x0-8)),f(-dy/room(dy,t.y0-8,innerHeight-t.y0-8))];
+}
+$('c').addEventListener('pointerdown',e=>{
+  if(e.pointerType==='mouse')return; setTouch(true);
+  if(state==='cine'){if(cine.t>2)cine.t=cine.dur;return}
+  const k=e.clientX<innerWidth/2?'l':'r'; if(!thumbs[k])thumbs[k]={id:e.pointerId,x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY};
+});
+addEventListener('pointermove',e=>{for(const k in thumbs){const t=thumbs[k];if(t&&t.id===e.pointerId){t.x=e.clientX;t.y=e.clientY}}});
+for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{for(const k in thumbs)if(thumbs[k]&&thumbs[k].id===e.pointerId)thumbs[k]=null});
+$('c').addEventListener('touchstart',e=>e.preventDefault(),{passive:false}); // no zoom, text selection or swipe-back while flying
+$('c').addEventListener('contextmenu',e=>{if(touchOn)e.preventDefault()});
+function goFull(){ // Android can fill the screen and turn sideways by itself; iPhones just skip this
+  const d=document.documentElement; if(!touchOn||document.fullscreenElement||!d.requestFullscreen)return;
+  d.requestFullscreen({navigationUI:'hide'}).then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')).catch(()=>{});
 }
 
 /* ---------- drone physics ---------- */
@@ -259,7 +294,7 @@ function audio(){
     out.connect(send).connect(dl).connect(lp).connect(comp);lp.connect(fb).connect(dl);
     noise=AC.createBuffer(1,AC.sampleRate*.05,AC.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3);
   }catch{AC=null;return}}
-  if(AC.state==='suspended')AC.resume();
+  if(AC.state!=='running')AC.resume(); // iPhones also use an "interrupted" state after a call or app switch
 }
 const soundOn=()=>AC&&S.snd==='1'&&AC.state==='running';
 function tone(f0,f1,d,v,delay=0,type='sine'){
@@ -432,7 +467,7 @@ let composing=null;
 const compose=()=>composing=composing||(async()=>{for(const n of[3,0,4,1,2])tracks[n+1]=await Promise.all([renderLayer(n,false),...(n<3?[renderLayer(n,true)]:[])])})().catch(()=>{composing=null});
 let focused=true;
 addEventListener('focus',()=>{focused=true});
-for(const e of['pointerdown','keydown'])addEventListener(e,()=>{focused=true;audio()}); // browsers keep a page silent until the first click or key
+for(const e of['pointerdown','pointerup','click','keydown'])addEventListener(e,()=>{focused=true;audio()}); // browsers keep a page silent until the first click or key
 /* bosses have their own tracks, training shares a calm one, and the waltz plays everywhere else */
 const musicFor=()=>state==='cine'?0:/play|count|pause/.test(state)?(mode==='boss'?(bossN<PER?level:0):CALM):WALTZ;
 function musicTick(){
@@ -457,7 +492,7 @@ const MODES={
 const bestKey=m=>['best',m,S.gun,S.flight,S.fire,S.size].join('.')+(S.view==='tank'?'.tank':'');
 let state='menu',mode='pop',targets=[],bits=[],shots=[],texts=[],score,streak,bestStreak,hits,misses,fired,onT,ranT,timeLeft,count,lives,spawnT,offT,sumHit,flowDir,trackC,flash=0,boss=null,bossN=0,bossWait=0,level=1,levelT=0,fireT=0,health=100,healthLag=100,bestOld=0,banner=0,passed=false,newBest=false,shown=0;
 function start(m){
-  audio(); mode=m; targets=[];bits=[];shots=[];texts=[];score=streak=bestStreak=hits=misses=fired=onT=ranT=spawnT=offT=sumHit=0;
+  audio(); goFull(); mode=m; targets=[];bits=[];shots=[];texts=[];score=streak=bestStreak=hits=misses=fired=onT=ranT=spawnT=offT=sumHit=0;
   timeLeft=m==='boss'?1e9:60;boss=null;bossN=0;level=1;levelT=0;bossWait=.6;fireT=0;health=healthLag=100;cine=null;bestOld=store.get(bestKey(m),0);banner=0;passed=newBest=false;count=3;lives=3;trackC=0;flowDir={y:0,e:0,h:rnd(0,6.28)}; if(!getPad())kbThr=trimThrottle();
   levelOut(); show(null); state='count'; if(document.activeElement)document.activeElement.blur();
 }
@@ -569,13 +604,13 @@ const glyphCol=(ch,c)=>{const k=ch.charCodeAt(0)-32;return k<0||k>94?0:parseInt(
 })();
 
 /* ---------- rendering: every pixel is drawn by hand on a small screen, then scaled up ---------- */
-const cv=$('c'),x=cv.getContext('2d',{alpha:false}); let W,H,F,img,px,camR=[1,0,0],camUp=[0,1,0],camB=[0,0,1],viewYaw=0;
+const cv=$('c'),x=cv.getContext('2d',{alpha:false}); let W,H,F,U=1,img,px,camR=[1,0,0],camUp=[0,1,0],camB=[0,0,1],viewYaw=0;
 const rgb=h=>{const n=parseInt(h,16);return(255<<24|(n&255)<<16|(n>>8&255)<<8|n>>16)>>>0};
 const P={black:rgb('08070c'),white:rgb('e8dcc0'),dim:rgb('8c849c'),yellow:rgb('d8a048'),orange:rgb('f07828'),red:rgb('b8303c'),blood:rgb('701c2c'),green:rgb('58d0c4'),teal2:rgb('2c7c80'),lilac:rgb('8c6cb0'),
   sky:rgb('100d1e'),sky2:rgb('1a152c'),sky3:rgb('2c1c38'),glow:rgb('4c2438'),crag:rgb('15111f'),crag2:rgb('1d182a'),rim:rgb('40365a'),cloud:rgb('241d36'),moon:rgb('e0d4b4'),moon2:rgb('b4a488'),halo:rgb('30284c'),
   g0:rgb('1a2a1c'),g1:rgb('233723'),g2:rgb('2d452a'),g3:rgb('3d5a34'),d1:rgb('3a3028'),d2:rgb('463a2e'),d3:rgb('2c2520'),far:rgb('33293e'),shade:rgb('0a0e0b'),steel:rgb('544e68'),steel2:rgb('302b40')};function resize(){
-  const d=devicePixelRatio||1,pw=Math.round(innerWidth*d),ph=Math.round(innerHeight*d),s=Math.max(1,Math.floor(Math.min(ph/216,pw/300)));
-  W=Math.max(1,Math.ceil(pw/s));H=Math.max(1,Math.ceil(ph/s));cv.width=W;cv.height=H;cv.style.width=W*s/d+'px';cv.style.height=H*s/d+'px';
+  const d=devicePixelRatio||1,pw=Math.round(innerWidth*d),ph=Math.round(innerHeight*d),s=Math.max(1,Math.floor(Math.min(ph/216,pw/300)),touchOn?Math.ceil(Math.sqrt(pw*ph/2e5)):1); // phones get fewer pixels to draw when held upright
+  U=d/s;W=Math.max(1,Math.ceil(pw/s));H=Math.max(1,Math.ceil(ph/s));cv.width=W;cv.height=H;cv.style.width=W*s/d+'px';cv.style.height=H*s/d+'px';
   img=x.createImageData(W,H);px=new Uint32Array(img.data.buffer);
 }
 addEventListener('resize',resize);resize();
@@ -604,7 +639,7 @@ function text(s,a,b,c,sc=1,al=0){ // al: 0 left, .5 centre, 1 right
   s=String(s);a=Math.round(a-(s.length*6-1)*sc*al);b=Math.round(b);
   for(const[o,n,k]of[[sc,sc,P.black],[1,0,P.black],[-1,0,P.black],[0,1,P.black],[0,-1,P.black],[0,0,c]])for(let i=0;i<s.length;i++)for(let u=0;u<5;u++){const g=glyphCol(s[i],u);for(let r=0;r<8;r++)if(g>>r&1)box(a+(i*6+u)*sc+o,b+r*sc+n,sc,sc,k)}
 }
-function wrapText(s,b,c){const m=Math.max(12,Math.floor((W-16)/6));let l='';for(const w0 of s.split(' ')){if((l+' '+w0).trim().length>m){text(l,W/2,b,c,1,.5);b+=11;l=w0}else l=(l+' '+w0).trim()}text(l,W/2,b,c,1,.5)}
+function wrapText(s,b,c,w=W){const m=Math.max(12,Math.floor((w-16)/6));let l='';for(const w0 of s.split(' ')){if((l+' '+w0).trim().length>m){text(l,W/2,b,c,1,.5);b+=11;l=w0}else l=(l+' '+w0).trim()}text(l,W/2,b,c,1,.5)}
 
 /* the sky, clouds and hills live in one wraparound picture */
 const SW=640,SK=100,SR=120,SKY=new Uint32Array(SW*SR);
@@ -1011,16 +1046,25 @@ function stick(a,b,sx,sy,mark){
   if(mark!=null){const y=b+r-Math.round(mark*2*r);box(a-r,y,7,1,P.green);box(a+r-6,y,7,1,P.green)}
   box(a+Math.round(sx*(r-2))-2,b-Math.round(sy*(r-2))-2,5,5,P.orange);
 }
+function thumbStick(k,sx,sy,label){ // see-through, so the fight stays visible behind it
+  const t=thumbs[k],[cx,cy]=t?[t.x0,t.y0]:thumbRest(k),a=Math.round(cx*U),b=Math.round(cy*U),r=Math.round(thumbR()*U),c=t?P.white:P.dim,n=Math.max(5,Math.round(r*.26));
+  for(const[g,e]of[[1,P.black],[0,c]]){box(a-r-g,b-r-g,2*r+1+2*g,1+2*g,e);box(a-r-g,b+r-g,2*r+1+2*g,1+2*g,e);box(a-r-g,b-r-g,1+2*g,2*r+1+2*g,e);box(a+r-g,b-r-g,1+2*g,2*r+1+2*g,e)}
+  line(a-r,b,a+r,b,c,4);line(a,b-r,a,b+r,c,4);
+  const u=a+Math.round(sx*(r-n)),v=b-Math.round(sy*(r-n));box(u-n-1,v-n-1,2*n+3,2*n+3,P.black);box(u-n,v-n,2*n+1,2*n+1,t?P.orange:P.steel);
+  if(label)text(label,a,b-r-12,P.yellow,1,.5);
+}
 function bar2(a,b,w0,h0,k,c,over){if(!over){box(a-2,b-2,w0+4,h0+4,P.black);box(a-1,b-1,w0+2,h0+2,P.steel);box(a,b,w0,h0,P.black)}box(a,b,Math.round(w0*clamp(k,0,1)),h0,c)}
 function hud(dt){
-  stick(26,H-26,st.y,st.t*2-1,S.gun==='path'?holdThrottle():null);stick(W-27,H-26,st.r,st.p);
+  const tt=st.src==='touch',B=tt&&H>W?Math.round(H-(2*thumbR()+84)*U):H; // B: the boss bar sits above the thumbs when the phone is upright
+  if(tt){const c=state==='count';thumbStick('l',st.y,thumbAxis(thumbs.l)[1],c&&'CLIMB + TURN');thumbStick('r',st.r,st.p,c&&'FLY + LEAN')}
+  else{stick(26,H-26,st.y,st.t*2-1,S.gun==='path'?holdThrottle():null);stick(W-27,H-26,st.r,st.p)}
   const mult=1+Math.min(4,Math.floor(streak/(mode==='track'?10:5)));
   text('SCORE',7,6,P.yellow);text(String(Math.round(score)).padStart(6,'0'),7,16,P.white);if(streak>=1)text('COMBO '+Math.floor(streak)+(mult>1?' X'+mult:''),7,28,P.white);
   text('TIME',W/2,6,P.yellow,1,.5);text(mode==='boss'?Math.floor(ranT/60)+':'+String(Math.floor(ranT%60)).padStart(2,'0'):Math.ceil(Math.max(0,timeLeft)),W/2,16,P.white,2,.5);
   if(mode==='boss'){
     healthLag+=(health-healthLag)*Math.min(1,dt*2.5);const hw=Math.min(110,Math.round(W*.26));text('HEALTH',7,41,P.yellow);text('LEVEL '+level,W-7,41,P.yellow,1,1);bar2(7,52,hw,6,healthLag/100,P.yellow);bar2(7,52,hw,6,health/100,P.red,true);
-    if(boss){const bw=Math.round(Math.min(230,W*.48)),bx=Math.round(W/2-bw/2);text(boss.n.toUpperCase(),bx,H-31,P.white);bar2(bx,H-20,bw,5,boss.hp/boss.max,P.red);bar2(bx,H-10,bw,2,boss.charge>0?1:boss.wrath,boss.charge>0&&performance.now()%160<80?P.white:P.orange);
-      text(boss.stun>0?'STUNNED':'WRATH',bx+bw,H-31,boss.stun>0?P.green:P.dim,1,1);if(boss.charge>0)text('IT STRIKES! HIT IT NOW',W/2,40,P.orange,1,.5);
+    if(boss){const bw=Math.round(Math.min(230,W*.48)),bx=Math.round(W/2-bw/2);text(boss.n.toUpperCase(),bx,B-31,P.white);bar2(bx,B-20,bw,5,boss.hp/boss.max,P.red);bar2(bx,B-10,bw,2,boss.charge>0?1:boss.wrath,boss.charge>0&&performance.now()%160<80?P.white:P.orange);
+      text(boss.stun>0?'STUNNED':'WRATH',bx+bw,B-31,boss.stun>0?P.green:P.dim,1,1);if(boss.charge>0)text('IT STRIKES! HIT IT NOW',W/2,40,P.orange,1,.5);
       if(boss.age<2.6&&state==='play')grand(boss.n,H*.42,P.white,Math.min(clamp(boss.age/.6,0,1),clamp((2.6-boss.age)/.6,0,1)),H*.12)}
     else if(levelT>0){grand('LEVEL '+level,H*.36,P.yellow,clamp(Math.min((3.2-levelT)*2,levelT*3),0,1),H*.2);if(levelT<2.6)text(level<LEVELS?'NEW BOSSES. EVERYTHING IS FASTER':'THE LAST NIGHT. EVERYTHING IS SUPER FAST',W/2,H*.5,P.white,1,.5)}
     else if(bossN>=PER){if(level<LEVELS)grand('LEVEL '+level+' CLEARED',H*.4,P.yellow,clamp(Math.min((3-bossWait)*2,bossWait*3),0,1),H*.15)}
@@ -1030,7 +1074,8 @@ function hud(dt){
   text(S.flight.toUpperCase(),W-7,6,P.yellow,1,1);text(len(vel).toFixed(1)+' M/S',W-7,16,P.white,1,1);
   if(mode==='rush')text('LIVES '+lives,W-7,28,P.white,1,1);if(mode==='track')text('ON '+(ranT?Math.round(100*onT/ranT):0)+'%',W-7,28,P.white,1,1);
   const my=Math.round(H*.3);
-  if(state==='count'){text(Math.ceil(count),W/2,my-14,P.yellow,5,.5);wrapText(mode==='boss'?'Stay on its head to stun it. Miss too often and it strikes back.':S.gun==='path'&&S.flight!=='acro'?'Throttle to the green mark. Hold pitch forward to keep flying.':S.gun==='path'?'Throttle to the green mark to hold your height.':'Sticks aim the gun. Throttle does nothing here.',my+34,P.white)}
+  if(state==='count'){text(Math.ceil(count),W/2,my-14,P.yellow,5,.5);wrapText(mode==='boss'?'Stay on its head to stun it. Miss too often and it strikes back.':tt?S.gun==='path'?'Push your right thumb up to fly forward. Let go on the left to hold your height.':'Your right thumb aims the gun. Your left thumb turns.':S.gun==='path'&&S.flight!=='acro'?'Throttle to the green mark. Hold pitch forward to keep flying.':S.gun==='path'?'Throttle to the green mark to hold your height.':'Sticks aim the gun. Throttle does nothing here.',my+34,P.white,tt&&W>H?W-2*(thumbRest('l')[0]+thumbR()+6)*U:W)}
+  if(state==='count'&&tt&&H>W)wrapText('Turn your phone sideways for a better view.',Math.round(H*.5),P.yellow);
   noticeT-=dt;if(noticeT>0)text(notice.toUpperCase(),W/2,my,P.yellow,1,.5);
   else if(offT>.6)wrapText('CROSSHAIR LOST. LEVELLING IN '+Math.ceil(3-offT),my,P.yellow);
   if(flash>0){flash-=dt*2.5;if(flash>.3)for(let j=0;j<H;j++)for(let i=j&1;i<W;i+=2)px[j*W+i]=P.red}
@@ -1050,7 +1095,7 @@ function pause(why){if(state!=='play'&&state!=='count')return;resumeTo=state;sta
 function resume(){audio();if(!padLost||!getPad())active=null;padLost=false;gone=0;show(null);state='count';count=2}
 $('again').onclick=()=>start(mode);$('toMenu').onclick=$('quit').onclick=menu;$('resume').onclick=resume;
 addEventListener('keydown',e=>{
-  const field=/INPUT|SELECT/.test(e.target.tagName);if(field)return; keys[e.code]=true;
+  const field=/INPUT|SELECT/.test(e.target.tagName);if(field)return; keys[e.code]=true;if(/^Key[WASD]$|^Arrow/.test(e.code))setTouch(false);
   if((state==='play'||state==='count')&&/Arrow|Space/.test(e.code))e.preventDefault();
   if(e.code==='Escape'){if(state==='pause')resume();else if(state==='cal')endCal();else pause()}
   if(e.code==='KeyR'&&state==='play')recover('Levelled out');
@@ -1058,7 +1103,10 @@ addEventListener('keydown',e=>{
   else if(e.code==='Enter'&&state==='over'&&e.target.tagName!=='BUTTON')start(mode);
 });
 addEventListener('keyup',e=>keys[e.code]=false);
-addEventListener('blur',()=>{for(const k in keys)keys[k]=false;pause('The window lost focus.');focused=false;musicTick()});
+addEventListener('blur',()=>{for(const k in keys)keys[k]=false;thumbs.l=thumbs.r=null;pause('The window lost focus.');focused=false;musicTick()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){thumbs.l=thumbs.r=null;pause('You left the game.');focused=false;musicTick()}else focused=true});
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&touchOn)pause('You left full screen.')});
+$('tPause').onclick=()=>pause();
 for(const e of['gamepadconnected','gamepaddisconnected'])addEventListener(e,()=>{padTxt=''});
 
 /* ---------- calibration ---------- */
@@ -1101,7 +1149,8 @@ function updateCal(dt){
 let padTxt='';
 function padStatus(){
   const p=getPad(),k=p&&padKind(p),c=p&&calFor(p),n=p&&padName(p);
-  const t=!p&&lastPad?(padKind({id:lastPad})==='radio'?'Waiting for your radio. Move a stick to wake it up.':padName({id:lastPad})+' remembered. Press any button on it to connect.')+' The keyboard works until then.'
+  const t=!p&&touchOn?'Touch controls ready. Put a thumb on each side of the screen and they work like the two sticks. Turn your phone sideways.'
+    :!p&&lastPad?(padKind({id:lastPad})==='radio'?'Waiting for your radio. Move a stick to wake it up.':padName({id:lastPad})+' remembered. Press any button on it to connect.')+' The keyboard works until then.'
     :!p?'No controller or radio found yet. Plug one in, then press a button or move a stick. The keyboard works until then.'
     :k==='radio'?(c?'Radio ready: ':'Radio found, calibrate it once before you play: ')+n
     :k==='pad'?n+' ready'+(c?', calibrated.':'. Calibrate only if it drifts or feels off.')
@@ -1134,6 +1183,7 @@ function tick(now){musicTick();
   else if(state==='cine'){cine.t+=dt;if(cine.t>=cine.dur)finish()}
   else if(state==='over'){if(shown<score){shown=Math.min(score,shown+Math.max(1,score*dt*1.1));$('overScore').textContent=Math.floor(shown)}}
   else if(state==='menu'){padStatus();if(!calm)levelOut(now*.00006)}else if(state==='cal')updateCal(dt);
+  $('tPause').classList.toggle('on',touchOn&&(state==='play'||state==='count'));
   render(state==='pause'?0:dt);
 }
 function loop(now){tick(now);requestAnimationFrame(loop)}
