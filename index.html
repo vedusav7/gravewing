@@ -141,6 +141,7 @@ canvas,#tPause{touch-action:none;-webkit-user-select:none;user-select:none;-webk
     <select data-n="Target size" data-s="size"><option value="1.5">Large</option><option value="1">Medium</option><option value="0.65">Small</option></select>
     <select data-n="Sound" data-s="snd"><option value="1">On</option><option value="0">Off</option></select>
     <select data-n="Music" data-s="mus"><option value="3">Loud</option><option value="2">Normal</option><option value="1">Quiet</option><option value="0">Off</option></select>
+    <select data-n="Vibration" data-s="buz"><option value="1">On</option><option value="0">Off</option></select>
     <button class="opt" data-go="hit"><span>Hit sound</span><b>Change</b></button>
     <button class="opt" data-go="drone"><span>Match my drone</span><b>Change</b></button>
   </div>
@@ -216,10 +217,11 @@ const $=id=>document.getElementById(id), D2R=Math.PI/180, clamp=(x,a,b)=>x<a?a:x
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('ss.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('ss.'+k,JSON.stringify(v))}catch{}}};
 
 /* ---------- settings ---------- */
-const DEF={view:'drone',gun:'path',flight:'angle',fire:'auto',size:'1',rc:70,rm:670,re:0,yc:70,ym:670,ye:0,alim:60,tilt:25,twr:5.3,fov:100,snd:'1',mus:'2',ctl:'auto',mspd:'0.07',touch:'tilt',tspd:'1.7'};
+const DEF={view:'drone',gun:'path',flight:'angle',fire:'auto',size:'1',rc:70,rm:670,re:0,yc:70,ym:670,ye:0,alim:60,tilt:25,twr:5.3,fov:100,snd:'1',mus:'2',ctl:'auto',mspd:'0.07',touch:'tilt',tspd:'1.7',buz:'1'};
 const S=Object.assign({},DEF,store.get('settings',{}),{fire:'auto'});
 if(!store.get('v2',false)){S.flight='angle';store.set('v2',true);store.set('settings',S)} // move older saves to the Air65 default once
 if(!store.get('v3',false)){if(S.twr===4)S.twr=DEF.twr;store.set('v3',true);store.set('settings',S)} // 4:1 was a guess; the published Air65 Freestyle figure is 5.26:1
+if(matchMedia('(pointer: coarse)').matches&&!navigator.vibrate)document.querySelector('[data-s=buz]').remove(); // no switch for something this phone cannot do
 document.querySelectorAll('[data-s]').forEach(el=>{
   const k=el.dataset.s; el.value=S[k];
   el.addEventListener('change',()=>{
@@ -356,6 +358,21 @@ function tiltTick(now){
 addEventListener('pointermove',e=>{const l=last[e.pointerId];if(!l||e.pointerType==='mouse')return;const a=e.clientX-l[0],b=e.clientY-l[1];l[0]=e.clientX;l[1]=e.clientY;if(tiltNow()&&e.target===$('c')&&/play|count/.test(state)){const k=S.fov*D2R/VW*1.5;tY+=a*k;tE-=b*k}});
 for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{delete last[e.pointerId]})}
 document.querySelector('[data-s=touch]').addEventListener('change',()=>{tiltOK=tiltSeen?true:null;padTxt=''}); // choosing it again tries the sensor again
+/* ---------- vibration: controllers rumble, Android phones buzz; iPhones do not let a web page do it ---------- */
+// [length in ms, heavy motor, light motor]; plain numbers are pauses
+const BUZZ={hit:[[170,1,.7]],warn:[[45,0,.5],65,[45,0,.5]],kill:[[70,.35,.5],50,[150,.7,.8]],big:[[90,.4,.5],50,[110,.6,.7],50,[320,1,1]],die:[[260,1,1],90,[200,.7,.4],110,[320,.4,.15]],win:[[80,.3,.6],70,[80,.4,.7],70,[80,.5,.8],70,[380,.9,1]],go:[[40,0,.4]]};
+let buzzT=[];
+function buzz(k){
+  if(S.buz==='0')return;buzzStop();const pat=BUZZ[k],p=S.ctl==='auto'?getPad():null,a=p&&p.vibrationActuator;
+  if(a&&a.playEffect){let t=0;for(const s of pat){if(typeof s==='number'){t+=s;continue}
+    const go=()=>{try{const r=a.playEffect('dual-rumble',{startDelay:0,duration:s[0],strongMagnitude:s[1],weakMagnitude:s[2]});if(r&&r.catch)r.catch(()=>{})}catch{}};
+    if(t)buzzT.push(setTimeout(go,t));else go();t+=s[0]}}
+  else if(touchOn&&navigator.vibrate)try{navigator.vibrate(pat.map(s=>typeof s==='number'?s:s[0]))}catch{}
+}
+function buzzStop(){buzzT.forEach(clearTimeout);buzzT=[]}
+function buzzOff(){buzzStop();try{if(touchOn&&navigator.vibrate)navigator.vibrate(0);const p=getPad(),a=p&&p.vibrationActuator;if(a&&a.reset){const r=a.reset();if(r&&r.catch)r.catch(()=>{})}}catch{}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)buzzOff()});
+{const b=document.querySelector('[data-s=buz]');if(b)b.addEventListener('change',()=>{if(S.buz==='0')buzzOff();else buzz('hit')})}
 /* ---------- touch: a stick appears under each thumb, left half of the screen and right half ---------- */
 const coarse=matchMedia('(pointer: coarse)').matches; let touchOn=coarse;
 let VW=innerWidth,VH=innerHeight,INS={t:0,r:0,b:0,l:0}; // page size, and how far notches and home bars reach in
@@ -876,7 +893,7 @@ function updateGame(dt){
   if(mode==='flow')while(targets.length<6)spawnFlow();
   if(mode==='rush'){
     spawnT-=dt;if(spawnT<=0){spawnRush();spawnT=Math.max(.75,2.1-ranT*.024)}
-    for(const t of[...targets]){t.dist-=t.spd*dt;place(t,norm(t.pos),Math.max(.1,t.dist));if(t.dist<7){lost(t);lives--;flash=1;cue='hit';if(lives<=0)return die()}}
+    for(const t of[...targets]){t.dist-=t.spd*dt;place(t,norm(t.pos),Math.max(.1,t.dist));if(t.dist<7){lost(t);lives--;flash=1;buzz('hit');cue='hit';if(lives<=0)return die()}}
   }
   if(mode==='track'){if(!targets.length)targets.push({r:baseR()*1.5,born:0,life:1e9,dwell:0,hue:'hot',pos:[0,0,-11],dist:11});trackC+=dt;place(targets[0],trackDir(trackC),11)}
 
@@ -1694,10 +1711,10 @@ function updateBoss(dt){
     if(boss.charge>0){boss.charge-=dt;if(boss.charge<=0){ // it strikes
       boss.wrath=.3;sndFoe('s');const yaw=headingOf(boss.pos),el=Math.asin(boss.pos[1]/boss.dist);
       for(let i=0;i<boss.volley;i++){const o=(i-(boss.volley-1)/2);const t={r:.62*Math.sqrt(parseFloat(S.size)),born:.05,life:1e9,dwell:0,hue:'fire',spd:(5.4+i*.8)*pace(),dmg:boss.dmg};place(t,dirOf(yaw+o*9*D2R,clamp(el+(boss.volley>2&&i!==1?-3:2)*D2R,-.1,.3)),BOSS_D-2);targets.push(t)}}}
-    else if(boss.wrath>=1&&boss.stun<=0){boss.charge=.95/pace();sndCharge()}
+    else if(boss.wrath>=1&&boss.stun<=0){boss.charge=.95/pace();sndCharge();buzz('warn')}
   }
   for(const t of[...targets]){t.dist-=t.spd*dt;place(t,norm(t.pos),Math.max(.1,t.dist));if(Math.random()<dt*22)bits.push({p:t.pos.slice(),v:[rnd(-1,1),rnd(0,2),rnd(-1,1)],t:.2,hue:'hot'});
-    if(t.dist<6.6){targets.splice(targets.indexOf(t),1);health-=t.dmg;hurtN++;flash=1;cue='hit';streak=0;if(health<=0){health=0;return die()}}}
+    if(t.dist<6.6){targets.splice(targets.indexOf(t),1);health-=t.dmg;hurtN++;flash=1;buzz('hit');cue='hit';streak=0;if(health<=0){health=0;return die()}}}
   fireT-=dt;if(fireT>0||!boss||boss.age<1.5)return; fireT+=.16;if(fireT<0)fireT=0; // the bat spits a steady stream; every miss feeds the boss's wrath
   fired++;const t=targets.filter(aimedAt).sort((a,b)=>a.dist-b.dist)[0];
   if(t)return kill(t);
@@ -1705,7 +1722,7 @@ function updateBoss(dt){
     boss.hp--;boss.dry=0;hits++;streak++;bestStreak=Math.max(bestStreak,streak);const pts=10*(1+Math.min(4,Math.floor(streak/5)))*level;score+=pts;
     if(boss.charge>0){boss.charge=0;boss.wrath=.4;texts.push({pos:boss.pos,s:'INTERRUPTED',t:0})}
     boss.stun=.4;boss.flash=.06;boss.wrath=Math.max(0,boss.wrath-.08);sndHit(false);if(boss.hp>0)sndFoe('h');const at=add(boss.pos,[rnd(-1,1),rnd(-1,1),0],.9);shots.push({pos:at,t:0});burst(at,3,4);
-    if(boss.hp<=0){const n=(boss.big?1000:250+bossN*50)*level;score+=n;texts.push({pos:boss.pos,s:'+'+n,t:-.6});burst(boss.pos,boss.big?90:45,boss.big?11:8);if(boss.big)sndBest();sndFoe('d');cue='win';targets=[];health=Math.min(100,health+20);bossN++;boss=null;bossWait=bossN<PER?2.4:level<LEVELS?3:1.6}
+    if(boss.hp<=0){const n=(boss.big?1000:250+bossN*50)*level;score+=n;texts.push({pos:boss.pos,s:'+'+n,t:-.6});burst(boss.pos,boss.big?90:45,boss.big?11:8);if(boss.big)sndBest();buzz(boss.big?'big':'kill');sndFoe('d');cue='win';targets=[];health=Math.min(100,health+20);bossN++;boss=null;bossWait=bossN<PER?2.4:level<LEVELS?3:1.6}
   }else{misses++;streak=Math.max(0,streak-1);boss.wrath=Math.min(1,boss.wrath+(boss.stun>0?0:boss.rage));shots.push({pos:aim.map(v=>v*40),t:0});}
 }
 /* big serif lettering for the dramatic moments, reduced to chunky dots */
@@ -1721,7 +1738,7 @@ function grand(str,cy,c,show2,want){ // show2 from 0 to 1 dissolves it in
 }
 function gloom(y0,y1,k,grey){for(let i=Math.max(0,y0|0)*W,e=Math.min(H,y1|0)*W;i<e;i++){const c=px[i];let r=c&255,g=c>>8&255,b=c>>16&255;if(grey){const l=(r+g+b)/3;r+=(l-r)*grey;g+=(l-g)*grey;b+=(l-b)*grey}px[i]=(255<<24|(b*k|0)<<16|(g*k|0)<<8|r*k|0)>>>0}}
 let cine=null;
-function endRound(str,c,dur,died){cine={str,c,dur,died,t:0};state='cine';targets=[];if(died)cue='death';else{if(actor.k!=='win')cue='win';sndBest()}}
+function endRound(str,c,dur,died){cine={str,c,dur,died,t:0};state='cine';targets=[];buzz(died?'die':'win');if(died)cue='death';else{if(actor.k!=='win')cue='win';sndBest()}}
 const DEATHS=[{l:['THE GRAVE','TAKES YOU'],c:'e8dcc0',d:'9c8c74'},{l:['CLAIMED','BY THE NIGHT'],c:'c83040',d:'6c1424'}];
 let lastDeath=Math.random()*2|0;
 const die=()=>{const k=lastDeath=Math.random()<.7?1-lastDeath:lastDeath;endRound(DEATHS[k].l.join(' '),0,5.9,true);cine.k=k};
@@ -1957,7 +1974,7 @@ document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=
 const leave=()=>{menuPage(mode==='boss'?'home':'train');menu()};
 function menu(){settle=q&&{q:q.slice(),y:viewYaw,t:0};state='menu';menuT=0;fxStop('boss',.2);targets=[];levelOut();drawModes();show('menu')}
 let resumeTo='play';
-function pause(why){if(state!=='play'&&state!=='count')return;resumeTo=state;state='pause';$('pauseWhy').textContent=why||'';show('pause')}
+function pause(why){if(state!=='play'&&state!=='count')return;resumeTo=state;state='pause';buzzOff();$('pauseWhy').textContent=why||'';show('pause')}
 function resume(){audio();if(!padLost||!getPad())active=null;padLost=false;gone=0;show(null);state='count';count=2;askTilt();grabMouse()}
 $('again').onclick=()=>start(mode);$('toMenu').onclick=$('quit').onclick=leave;$('resume').onclick=resume;
 addEventListener('keydown',e=>{
@@ -2056,7 +2073,7 @@ function tick(now){musicTick();fitScreen();
   if(mouseOn&&(state==='play'||state==='count'))flyMouse(dt);
   if(state==='play'&&mouseOn){setCam();updateGame(dt)}
   else if(state==='play'){const n=Math.max(1,Math.ceil(dt/.001));for(let i=0;i<n;i++)stepPhysics(dt/n);updateAim();setCam();updateGame(dt)}
-  else if(state==='count'){const c=Math.ceil(count);count-=dt;if(count<=0){state='play';sndGo()}else if(Math.ceil(count)!==c)sndTick()}
+  else if(state==='count'){const c=Math.ceil(count);count-=dt;if(count<=0){state='play';sndGo();buzz('go')}else if(Math.ceil(count)!==c)sndTick()}
   else if(state==='cine'){cine.t+=dt;if(cine.t>=cine.dur)finish()}
   else if(state==='over'){if(shown<score){shown=Math.min(score,shown+Math.max(1,score*dt*1.1));$('overScore').textContent=Math.floor(shown)}}
   else if(state==='menu'){padStatus();if(!calm){menuT+=dt;levelOut(.16*Math.sin(menuT*.11))}}else if(state==='cal')updateCal(dt);
