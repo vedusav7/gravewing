@@ -155,7 +155,7 @@ canvas,#tPause{touch-action:none;-webkit-user-select:none;user-select:none;-webk
     <select data-n="Flight mode" data-s="flight"><option value="angle">Angle (Air65)</option><option value="horizon">Horizon</option><option value="acro">Acro</option></select>
     <select data-n="Gun follows" data-s="gun"><option value="path">Flight path</option><option value="nose">Nose (easier)</option></select>
     <select data-n="Camera" data-s="view"><option value="drone">Drone (tilts)</option><option value="tank">Level (steady)</option></select>
-    <select data-n="Target size" data-s="size"><option value="1.5">Large</option><option value="1">Medium</option><option value="0.65">Small</option></select>
+    <select data-n="Training targets" data-s="size"><option value="1.5">Large</option><option value="1">Medium</option><option value="0.65">Small</option></select>
     <select data-n="Sound" data-s="snd"><option value="1">On</option><option value="0">Off</option></select>
     <select data-n="Music" data-s="mus"><option value="3">Loud</option><option value="2">Normal</option><option value="1">Quiet</option><option value="0">Off</option></select>
     <select data-n="Vibration" data-s="buz"><option value="1">On</option><option value="0">Off</option></select>
@@ -870,7 +870,7 @@ const MODES={
   rush:{n:'Rush',d:'Skulls fly at you. Hit them before they reach you. Three lives.'},
   boss:{n:'Boss hunt',d:'Three levels, four bosses each, and every level is faster. Your bat spits non-stop. Only the glowing spot counts, and it gets smaller with every boss. Hits stun it, but every miss feeds its wrath, and then it strikes back.'}
 };
-const bestKey=m=>mouseOn?'best.'+m+(touchOn?'.tilt.':'.mouse.')+S.size:['best',m,S.gun,S.flight,S.fire,S.size].join('.')+(S.view==='tank'?'.tank':'');
+const sizeOf=m=>m==='boss'?'1':S.size,bestKey=m=>mouseOn?'best.'+m+(touchOn?'.tilt.':'.mouse.')+sizeOf(m):['best',m,S.gun,S.flight,S.fire,sizeOf(m)].join('.')+(S.view==='tank'?'.tank':'');
 let state='menu',mode='pop',targets=[],bits=[],shots=[],texts=[],score,streak,bestStreak,hits,misses,fired,onT,ranT,timeLeft,count,lives,spawnT,offT,sumHit,flowDir,trackC,flash=0,boss=null,bossN=0,bossWait=0,level=1,levelT=0,fireT=0,health=100,healthLag=100,bestOld=0,banner=0,passed=false,newBest=false,shown=0;
 function start(m){
   audio(); fxStop('boss',.1); askTilt(); setMouse(wantMouse(S.ctl==='auto'?getPad():null)); grabMouse(); goFull(); mode=m; targets=[];bits=[];shots=[];texts=[];score=streak=bestStreak=hits=misses=fired=onT=ranT=spawnT=offT=sumHit=0;
@@ -1707,7 +1707,7 @@ function moveBoss(dt){ // a boss never rests, stunned or not, and gets faster as
   b.f=[Math.sin(yaw),0,-Math.cos(yaw)];b.right=[Math.cos(yaw),0,Math.sin(yaw)];b.pos=[b.f[0]*BOSS_D,y,b.f[2]*BOSS_D];b.sh=sh;b.dist=len(b.pos);if(b.puff){b.puff=false;burst(b.pos,16,5)}
 }
 /* the part of a boss that counts: a glowing area on its body. The first boss is all target, the last one only the middle of its eye */
-const spotR=(b,i)=>b.spot[i]/b.den*Math.sqrt(parseFloat(S.size)); // half width (1) or half height (2)
+const spotR=(b,i)=>b.spot[i]/b.den; // half width (1) or half height (2)
 const inSpot=(b,u,v,m=0)=>Math.pow(Math.abs(u)/(spotR(b,1)+m),b.spot[3]||2)+Math.pow(Math.abs(v)/(spotR(b,2)+m),b.spot[3]||2);
 function aimedAtBoss(b){const n=dot(aim,b.f);if(n<=.05)return false;const k=dot(b.pos,b.f)/n;return inSpot(b,dot(aim,b.right)*k,aim[1]*k-b.pos[1],.15)<1}
 function drawSpot(b){
@@ -1732,7 +1732,7 @@ function updateBoss(dt){
     boss.age+=dt;boss.dry+=dt;boss.flash=Math.max(0,(boss.flash||0)-dt);boss.stun=Math.max(0,boss.stun-dt);moveBoss(dt);
     if(boss.charge>0){boss.charge-=dt;if(boss.charge<=0){ // it strikes
       boss.wrath=.3;sndFoe('s');const yaw=headingOf(boss.pos),el=Math.asin(boss.pos[1]/boss.dist);
-      for(let i=0;i<boss.volley;i++){const o=(i-(boss.volley-1)/2);const t={r:.62*Math.sqrt(parseFloat(S.size)),born:.05,life:1e9,dwell:0,hue:'fire',spd:(5.4+i*.8)*pace(),dmg:boss.dmg};place(t,dirOf(yaw+o*9*D2R,clamp(el+(boss.volley>2&&i!==1?-3:2)*D2R,-.1,.3)),BOSS_D-2);targets.push(t)}}}
+      for(let i=0;i<boss.volley;i++){const o=(i-(boss.volley-1)/2);const t={r:.62,born:.05,life:1e9,dwell:0,hue:'fire',spd:(5.4+i*.8)*pace(),dmg:boss.dmg};place(t,dirOf(yaw+o*9*D2R,clamp(el+(boss.volley>2&&i!==1?-3:2)*D2R,-.1,.3)),BOSS_D-2);targets.push(t)}}}
     else if(boss.wrath>=1&&boss.stun<=0){boss.charge=.95/pace();sndCharge();buzz('warn')}
   }
   for(const t of[...targets]){t.dist-=t.spd*dt;place(t,norm(t.pos),Math.max(.1,t.dist));if(Math.random()<dt*22)bits.push({p:t.pos.slice(),v:[rnd(-1,1),rnd(0,2),rnd(-1,1)],t:.2,hue:'hot'});
@@ -2032,7 +2032,7 @@ for(const e of['gamepadconnected','gamepaddisconnected'])addEventListener(e,()=>
 // these two only say which database to talk to; what anyone may write is decided by the rules on the server
 const FB={key:'AIzaSyDOnRtXd5TZwYgT_YkiPe651zPsDBLGlj4',id:'gravewing-bee82'},TOP=25,MAXSCORE=62000;
 const lb=store.get('lb',null)||{name:'',skip:false,score:0,feats:0,beaten:0,played:0,by:''};
-if(!lb.score)try{for(const k in localStorage)if(k.startsWith('ss.best.boss.'))lb.score=Math.max(lb.score,Math.min(MAXSCORE,Math.round(+JSON.parse(localStorage[k])||0)))}catch{} // scores from before there was a board
+if(!lb.score)try{for(const k in localStorage)if(/^ss\.best\.boss\..*[a-z]\.1(\.tank)?$/.test(k))lb.score=Math.max(lb.score,Math.min(MAXSCORE,Math.round(+JSON.parse(localStorage[k])||0)))}catch{} // scores from before there was a board
 const lbSave=()=>store.set('lb',lb);
 const RUDE='shpx|fuvg|phag|avttre|avttn|snttbg|ovgpu|juber|uvgyre|anmv|cravf|chffl|cbea|ergneq'.replace(/[a-z]/g,c=>String.fromCharCode((c.charCodeAt(0)-84)%26+97));
 function nameProblem(n){
