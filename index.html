@@ -87,6 +87,10 @@ canvas,#tPause{touch-action:none;-webkit-user-select:none;user-select:none;-webk
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:12px 20px}.opts select{display:none}
 .opt{display:flex;justify-content:space-between;gap:12px;margin:0;text-align:left}.opt span{color:var(--dim)}.opt b{font-weight:400;white-space:nowrap}.opt.turn b::before{content:'< ';color:var(--brass)}.opt.turn b::after{content:' >';color:var(--brass)}
 #pg-how .radio{margin:0 4px 18px}#pg-how td,#pg-full td{vertical-align:top}#pg-how td:first-child{white-space:nowrap}
+#nameIn{--edge:var(--iron);border:0;box-shadow:0 -4px 0 var(--edge),0 4px 0 var(--edge),-4px 0 0 var(--edge),4px 0 0 var(--edge);background:var(--card);padding:10px 14px;margin:4px;width:18em;max-width:100%;min-width:0;flex:0 1 18em}#nameErr{color:#ff9a70;min-height:1.5em;margin:14px 4px 0}
+#boardList table{width:100%;margin:12px 0}#boardList th{font-weight:400;text-align:left;color:var(--brass);padding:4px 14px 8px 0}#boardList td{padding:6px 14px 6px 0;color:var(--text);white-space:nowrap}#boardList .n{color:var(--dim);width:2.5em}#boardList .sc,#boardList .n{text-align:right}#boardList .n{padding-right:12px}#boardList .sc{color:var(--brass);padding-right:22px}#boardList td.tm,#boardList td.by,#boardList td.bs{color:var(--dim)}
+#boardList tr.me td{background:#152428;color:var(--teal)}.badge{width:22px;height:22px;image-rendering:pixelated;margin-right:6px;vertical-align:-5px}.key{display:flex;flex-wrap:wrap;gap:6px 22px;margin:14px 0 0;max-width:none}.badge.no{filter:grayscale(1) brightness(.45);opacity:.5}
+@media(max-width:760px){#boardList .by{display:none}}@media(max-width:560px){#boardList .bs{display:none}#boardList td,#boardList th{padding-right:7px}#boardList .n{padding-right:7px;width:1.6em}#boardList .who{max-width:112px;overflow:hidden;text-overflow:ellipsis}#boardList .sc{padding-right:9px}#boardList .tm{padding-right:0}#boardList .badge{width:16px;height:16px;margin-right:2px;vertical-align:-3px}@media(max-width:380px){#boardList .who{max-width:20vw;white-space:normal;overflow-wrap:anywhere;line-height:1.1}#boardList .n,#boardList .who,#boardList .sc,#boardList .bd{padding-right:4px}#boardList .badge{margin-right:0}}@media(max-width:340px){#boardList .n{display:none}#boardList .badge{width:11px;height:11px;vertical-align:0}#boardList th.bd{font-size:0}#boardList .key .badge{width:16px;height:16px}#boardList .who{min-width:60px}}}
 @media(max-width:700px){.opts{grid-template-columns:1fr}}
 @media(max-width:560px),(max-height:480px){ /* phones: everything a size smaller */
   html,body{font-size:13px;line-height:18px}h2,details summary,.modes i,#mainGame i{font-size:13px}
@@ -120,6 +124,7 @@ canvas,#tPause{touch-action:none;-webkit-user-select:none;user-select:none;-webk
   <nav class="title">
     <div id="mainGame"></div>
     <button data-go="train">Training</button>
+    <button data-go="board">Leaderboard</button>
     <button data-go="set">Settings</button>
     <button data-go="how">Controls</button>
     <button class="fs">Full screen</button>
@@ -129,6 +134,18 @@ canvas,#tPause{touch-action:none;-webkit-user-select:none;user-select:none;-webk
 <div class="page wrap" id="pg-train">
   <header><h2>Training</h2><button data-go="home">Back</button></header>
   <div class="modes" id="modes"></div>
+</div>
+<div class="page wrap" id="pg-name">
+  <header><h2>Your nickname</h2><button id="nameSkip">Skip</button></header>
+  <p>It goes on the leaderboard with your best score, achievements and play time.</p>
+  <div class="row"><input id="nameIn" type="text" maxlength="14" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Nickname" placeholder="Nickname"><button class="go" id="nameOk">Save</button></div>
+  <p id="nameErr" role="alert"></p>
+</div>
+<div class="page wrap" id="pg-board">
+  <header><h2>Leaderboard</h2><button data-go="home">Back</button></header>
+  <p id="boardMe"></p>
+  <div id="boardList"></div>
+  <div class="row"><button id="boardAgain" hidden>Try again</button><button id="boardName">Pick a nickname</button><button id="boardGone" hidden>Remove me</button></div>
 </div>
 <div class="page wrap" id="pg-set">
   <header><h2>Settings</h2><button data-go="home">Back</button></header>
@@ -920,7 +937,7 @@ function updateGame(dt){
 function recover(msg){levelOut(mode==='boss'?(boss?headingOf(boss.pos):0):mode==='track'||mode==='flow'?headingOf(targets[0]?targets[0].pos:[0,0,-1]):headingOf(camF));offT=0;if(!getPad())kbThr=trimThrottle();notice=msg;noticeT=1.2}
 let notice='',noticeT=0;
 function finish(){
-  const died=!!(cine&&cine.died); state='over'; score=Math.round(score); newBest=score>bestOld&&bestOld>0; if(score>bestOld)store.set(bestKey(mode),score);
+  const died=!!(cine&&cine.died); state='over'; score=Math.round(score); newBest=score>bestOld&&bestOld>0; if(score>bestOld)store.set(bestKey(mode),score);lbRound(died);
   $('over').classList.toggle('best',newBest);$('over').classList.toggle('died',died);
   $('overTitle').textContent=died?DEATHS[cine.k].l.join(' ').toLowerCase().replace(/^./,c=>c.toUpperCase()):mode==='boss'?feat?FEATS[feat].n:'Night conquered':MODES[mode].n+' finished'; shown=0;$('overScore').textContent='0';for(const n of[1,2,3])$('over').classList.toggle('f'+n,!died&&feat===n);$('overFeat').textContent=!died&&feat?FEATS[feat].d():'';
   $('overBest').textContent=newBest?'You beat your old best of '+bestOld+' by '+(score-bestOld)+'.':bestOld?'Best: '+bestOld:'First score on this setup.';
@@ -1981,14 +1998,14 @@ function drawModes(){for(const id of['mainGame','modes'])$(id).innerHTML='';for(
 let navKeys=false;addEventListener('pointerdown',()=>{navKeys=false});
 const buttonsOn=()=>{const s=document.querySelector('.screen.on');return s?[...s.querySelectorAll('button')].filter(b=>b.offsetParent&&!b.disabled):[]};
 function menuPage(p){
-  $('menu').dataset.p=p;for(const e of document.querySelectorAll('#menu .page'))e.classList.toggle('on',e.id==='pg-'+p);$('menu').scrollTop=0;
+  $('menu').dataset.p=p;for(const e of document.querySelectorAll('#menu .page'))e.classList.toggle('on',e.id==='pg-'+p);$('menu').scrollTop=0;if(p==='board')boardLoad();
   if(navKeys){const l=buttonsOn(),b=l.find(b=>!b.closest('header'))||l[0];if(b)b.focus({focusVisible:true})}
 }
 function menuBack(){const b=document.querySelector('#menu .page.on header button');if(state==='menu'&&b){b.click();return true}}
 function menuStep(d){navKeys=true;const l=buttonsOn(),i=l.indexOf(document.activeElement),b=l[i<0?Math.max(0,l.findIndex(b=>!b.closest('header'))):(i+d+l.length)%l.length];if(b){b.focus({focusVisible:true});b.scrollIntoView({block:'nearest'})}}
 function menuSide(d){const b=document.activeElement;if(b&&b.turn)b.turn(d);else menuStep(d)}
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>menuPage(b.dataset.go)));
-const leave=()=>{menuPage(mode==='boss'?'home':'train');menu()};
+const leave=()=>{if(state==='pause'||state==='play'){lbSave();lbSend()}menuPage(mode==='boss'?'home':'train');menu()};
 function menu(){settle=q&&{q:q.slice(),y:viewYaw,t:0};state='menu';menuT=0;fxStop('boss',.2);targets=[];levelOut();drawModes();show('menu')}
 let resumeTo='play';
 function pause(why){if(state!=='play'&&state!=='count')return;resumeTo=state;state='pause';buzzOff();$('pauseWhy').textContent=why||'';show('pause')}
@@ -2011,6 +2028,86 @@ for(const n of['fullscreenchange','webkitfullscreenchange'])document.addEventLis
 $('tPause').onclick=()=>pause();
 for(const e of['gamepadconnected','gamepaddisconnected'])addEventListener(e,()=>{padTxt=''});
 
+/* ---------- leaderboard: nickname, best boss hunt, achievements and play time, kept in a small online database ---------- */
+// these two only say which database to talk to; what anyone may write is decided by the rules on the server
+const FB={key:'AIzaSyDOnRtXd5TZwYgT_YkiPe651zPsDBLGlj4',id:'gravewing-bee82'},TOP=25,MAXSCORE=62000;
+const lb=store.get('lb',null)||{name:'',skip:false,score:0,feats:0,beaten:0,played:0,by:''};
+if(!lb.score)try{for(const k in localStorage)if(k.startsWith('ss.best.boss.'))lb.score=Math.max(lb.score,Math.min(MAXSCORE,Math.round(+JSON.parse(localStorage[k])||0)))}catch{} // scores from before there was a board
+const lbSave=()=>store.set('lb',lb);
+const RUDE='shpx|fuvg|phag|avttre|avttn|snttbg|ovgpu|juber|uvgyre|anmv|cravf|chffl|cbea|ergneq'.replace(/[a-z]/g,c=>String.fromCharCode((c.charCodeAt(0)-84)%26+97));
+function nameProblem(n){
+  if(!n)return'Type a nickname first.';if(!/^[A-Za-z0-9 _.\-]+$/.test(n))return'Use letters, numbers, spaces, dots and dashes only.';if(!/[A-Za-z0-9]/.test(n))return'Use at least one letter or number.';
+  const p=n.toLowerCase().replace(/[013457]/g,c=>({0:'o',1:'i',3:'e',4:'a',5:'s',7:'t'})[c]).replace(/[^a-z]/g,'');return new RegExp(RUDE).test(p)?'Please pick a different nickname.':'';
+}
+let lbTok=null,lbTokEnd=0;
+async function lbAsk(url,body,tok){
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);
+  try{const r=await fetch(url,{method:'POST',signal:c.signal,headers:{'Content-Type':'application/json',...(tok?{Authorization:'Bearer '+tok}:{})},body:JSON.stringify(body)}),j=await r.json();if(!r.ok){const x=new Error('board '+r.status);x.status=r.status;throw x}return j}finally{clearTimeout(t)}
+}
+async function lbLogin(){ // each device gets its own anonymous pass: no e-mail, no password
+  if(lbTok&&Date.now()<lbTokEnd)return lbTok;
+  if(lb.ref)try{const j=await lbAsk('https://securetoken.googleapis.com/v1/token?key='+FB.key,{grant_type:'refresh_token',refresh_token:lb.ref});lbTok=j.id_token;lb.ref=j.refresh_token;lb.uid=j.user_id;lbTokEnd=Date.now()+(j.expires_in-120)*1000;lbSave();return lbTok}
+    catch(x){if(x.status!==400)throw x}
+  const j=await lbAsk('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key='+FB.key,{returnSecureToken:true});lbTok=j.idToken;lb.ref=j.refreshToken;lb.uid=j.localId;lbTokEnd=Date.now()+(j.expiresIn-120)*1000;lbSave();return lbTok;
+}
+const lbDocs=()=>'projects/'+FB.id+'/databases/(default)/documents',lbUrl=()=>'https://firestore.googleapis.com/v1/'+lbDocs();
+let lbBusy=false,lbAgain=false,lbSent=0,lbLater=0,lbRetry=true;
+async function lbSend(){ // at most once every 12 seconds, and only for people who chose a nickname
+  if(!FB.key||!lb.name||!lb.score)return;if(lbBusy){lbAgain=true;return}
+  const wait=lbSent+12000-Date.now();if(wait>0){clearTimeout(lbLater);lbLater=setTimeout(lbSend,wait);return}
+  lbBusy=true;lbAgain=false;
+  try{const tok=await lbLogin(),n=v=>({integerValue:String(Math.floor(v))});
+    await lbAsk(lbUrl()+':commit',{writes:[{update:{name:lbDocs()+'/players/'+lb.uid,fields:{name:{stringValue:lb.name},score:n(lb.score),feats:n(lb.feats),beaten:n(lb.beaten),played:n(lb.played),by:{stringValue:lb.by}}},updateTransforms:[{fieldPath:'at',setToServerValue:'REQUEST_TIME'}]}]},tok);
+    lbSent=Date.now();lbRetry=true;lbRows=null;if($('menu').dataset.p==='board'&&state==='menu')boardLoad()}
+  catch(x){lbSent=Date.now();if(x.status===403&&lbRetry){lbRetry=false;lbAgain=true}}finally{lbBusy=false;if(lbAgain)lbSend()} // no connection: the next round tries again
+}
+let lbTick=0,lbNow=0;
+function lbPlayed(now){const dt=Math.min(1,Math.max(0,(now-lbNow)/1000));lbNow=now;if(state!=='play')return;lb.played+=dt;if((lbTick+=dt)>5){lbTick=0;lbSave()}}
+function lbRound(died){ // a round is over
+  if(mode==='boss'){const n=(level-1)*PER+bossN,s=Math.min(MAXSCORE,Math.round(score));lb.beaten=Math.max(lb.beaten,Math.min(BOSSES.length,n));if(!died)lb.feats|=[0,1,2,7][feat];
+    if(s>lb.score){lb.score=s;const p=S.ctl==='auto'?getPad():null;lb.by=mouseOn?touchOn?'Phone motion':'Mouse':st.src==='touch'?'Thumb sticks':p?padKind(p)==='radio'?'Radio':'Controller':'Keyboard'}}
+  lbSave();lbSend();
+}
+let lbRows=null,lbAt=0,lbErr=false,lbGet=0;
+async function boardLoad(force){
+  boardDraw();if(!FB.key||!force&&lbRows&&Date.now()-lbAt<60000)return;const me=++lbGet;lbErr=false;if(!lbRows)boardDraw(true);
+  try{const f=n=>({field:{fieldPath:n},direction:'DESCENDING'}),j=await lbAsk(lbUrl()+':runQuery',{structuredQuery:{from:[{collectionId:'players'}],orderBy:[f('score')],limit:TOP}});if(me!==lbGet)return;
+    const i=v=>+(v&&v.integerValue||0),s=v=>v&&v.stringValue||'';
+    lbRows=j.filter(r=>r.document).map(r=>{const d=r.document.fields;return{id:r.document.name.split('/').pop(),name:s(d.name),score:i(d.score),feats:i(d.feats),beaten:i(d.beaten),played:i(d.played),by:s(d.by)}});lbAt=Date.now()}
+  catch{if(me!==lbGet)return;lbErr=true}
+  boardDraw();
+}
+const playedText=s=>s<60?'<1m':s<3600?Math.floor(s/60)+'m':Math.floor(s/3600)+'h '+Math.floor(s%3600/60)+'m';
+/* the three badges, drawn dot by dot */
+const BADGE=[['Untouched','no hits taken',{a:'8ca4dc',b:'e4ecff'},'...bbbbb...|..bbbbbaa..|.bbbaabbba.|bbbbaabbbba|bbbbbbbbbba|bbabbbbbbba|bbbbbbaabba|bbbbbbaabaa|.bbbbbbbba.|..bbbbbaa..|...aaaaa...'],
+  ['Dead eye','90% or more on target',{a:'c88828',b:'ffd860'},'.....b.....|.....b.....|...bbbbb...|..b..b..a..|..b.....a..|bbbb.b.aaaa|..b.....a..|..b..a..a..|...aaaaa...|.....a.....|.....a.....'],
+  ['Lord of the night','both in one run',{a:'ff6028',b:'ffc040',k:'08060c'},'.....a.....|.a..aba..a.|..abbbbba..|..bkkkkkb..|.abkkkkkba.|abbkkkkkbba|.abkkkkkba.|..bkkkkkb..|..abbbbba..|.a..aba..a.|.....a.....']].map(([n,d,c,p])=>{
+  const k=document.createElement('canvas');k.width=k.height=11;const g=k.getContext('2d');p.split('|').forEach((r,y)=>[...r].forEach((v,x)=>{if(c[v]){g.fillStyle='#'+c[v];g.fillRect(x,y,1,1)}}));return{n,d,src:k.toDataURL()}});function badgeRow(td,f){BADGE.forEach((b,i)=>{const m=document.createElement('img');m.src=b.src;m.className='badge'+(f>>i&1?'':' no');m.alt=f>>i&1?b.n:'';m.title=f>>i&1?b.n:'Not earned: '+b.n;td.append(m)})}
+function boardDraw(loading){
+  const box=$('boardList'),say=t=>{const p=document.createElement('p');p.textContent=t;box.append(p)};box.textContent='';
+  $('boardMe').textContent=lb.name?'You are playing as '+lb.name+'.':'Pick a nickname to get on the board.';$('boardName').textContent=lb.name?'Change nickname':'Pick a nickname';$('boardGone').hidden=!lb.name;$('boardAgain').hidden=!lbErr;
+  if(!FB.key)return say('The leaderboard is not switched on yet.');
+  if(lbErr&&!lbRows)return say('Could not load the leaderboard. Check your connection.');
+  if(loading||!lbRows)return say('Loading...');
+  if(!lbRows.length)return say('Nobody is on the board yet. Play a boss hunt to be the first.');
+  const t=document.createElement('table'),row=(c,cells,tag='td')=>{const r=t.insertRow();r.className=c;cells.forEach(([k,v])=>{const d=document.createElement(tag);d.className=k;if(typeof v==='function')v(d);else d.textContent=v;r.append(d)});return r};
+  row('',[['n',''],['who','Name'],['sc','Best'],['bd','Earned'],['bs','Bosses'],['tm','Played'],['by','Plays with']],'th');
+  const put=(p,n,me)=>row(me?'me':'',[['n',n],['who',p.name],['sc',p.score.toLocaleString('en')],['bd',d=>badgeRow(d,p.feats)],['bs',p.beaten?p.beaten+' of '+BOSSES.length:'-'],['tm',playedText(p.played)],['by',p.by||'-']]);
+  let rank=0;lbRows.forEach((p,i)=>{if(!i||p.score<lbRows[i-1].score)rank=i+1;put(p,rank,p.id===lb.uid&&!!lb.name)});
+  if(lb.name&&lb.score&&!lbRows.some(p=>p.id===lb.uid))put(lb,'-',true);
+  box.append(t);const l=document.createElement('p');l.className='key';BADGE.forEach(b=>{const s=document.createElement('span'),m=document.createElement('img');m.src=b.src;m.alt='';m.className='badge';s.append(m,b.n+': '+b.d);l.append(s)});box.append(l);
+}
+/* choosing a nickname */
+function nameOpen(){$('nameIn').value=lb.name;$('nameErr').textContent='';$('nameSkip').textContent=lb.name?'Cancel':'Skip';menuPage('name')}
+function nameDone(){const n=$('nameIn').value.trim().replace(/\s+/g,' '),p=nameProblem(n);if(p){$('nameErr').textContent=p;return}const fresh=!lb.name;lb.name=n;lb.skip=true;lbSave();lbSend();$('nameIn').blur();menuPage(fresh&&!nameBack?'home':'board')}
+let nameBack=false,goneSure=false;
+$('nameOk').onclick=nameDone;$('nameIn').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')nameDone();else if(e.key==='Escape')$('nameSkip').click()});$('nameIn').addEventListener('input',()=>{$('nameErr').textContent=''});
+$('nameSkip').onclick=()=>{lb.skip=true;lbSave();$('nameIn').blur();menuPage(nameBack?'board':'home')};
+$('boardName').onclick=()=>{nameBack=true;nameOpen()};$('boardAgain').onclick=()=>boardLoad(true);
+$('boardGone').onclick=async()=>{const b=$('boardGone');if(!goneSure){goneSure=true;b.textContent='Really remove me?';setTimeout(()=>{goneSure=false;b.textContent='Remove me'},4000);return}
+  goneSure=false;b.textContent='Remove me';clearTimeout(lbLater);
+  try{if(lb.ref){const tok=await lbLogin();await lbAsk(lbUrl()+':commit',{writes:[{delete:lbDocs()+'/players/'+lb.uid}]},tok)}lb.name='';lbSave();lbRows=null;boardLoad(true)}catch{$('boardMe').textContent='That did not work. Check your connection and try again.'}};
+if(FB.key&&!lb.name&&!lb.skip)nameOpen();
 /* ---------- calibration ---------- */
 const STEPS=[ // plain stick moves first, the flying word for each in the note. l and r: where the picture shows each stick
   {k:'rest',t:'Let go of both sticks',d:'Then press Next.',n:'This teaches the game where your sticks sit when you are not touching them.',l:[0,0],r:[0,0]},
@@ -2085,7 +2182,7 @@ const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let last=performance.now();
 function tick(now){musicTick();fitScreen();
   const dt=clamp((now-last)/1000,0,.05);last=now;readInput(dt);padButtons();
-  mouseTick(now);tiltTick(now);
+  mouseTick(now);tiltTick(now);lbPlayed(now);
   if(settle)mvX=mvY=0; // the view settles while the bat flies in
   if(mouseOn&&(state==='play'||state==='count'))flyMouse(dt);
   if(state==='play'&&mouseOn){setCam();updateGame(dt)}
