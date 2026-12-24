@@ -893,7 +893,7 @@ function updateGame(dt){
   if(mode==='flow')while(targets.length<6)spawnFlow();
   if(mode==='rush'){
     spawnT-=dt;if(spawnT<=0){spawnRush();spawnT=Math.max(.75,2.1-ranT*.024)}
-    for(const t of[...targets]){t.dist-=t.spd*dt;place(t,norm(t.pos),Math.max(.1,t.dist));if(t.dist<7){lost(t);lives--;flash=1;buzz('hit');cue='hit';if(lives<=0)return die()}}
+    for(const t of[...targets]){t.dist-=t.spd*dt;place(t,norm(t.pos),Math.max(.1,t.dist));if(t.dist<7){lost(t);lives--;flash=1;shakeHit();buzz('hit');cue='hit';if(lives<=0)return die()}}
   }
   if(mode==='track'){if(!targets.length)targets.push({r:baseR()*1.5,born:0,life:1e9,dwell:0,hue:'hot',pos:[0,0,-11],dist:11});trackC+=dt;place(targets[0],trackDir(trackC),11)}
 
@@ -1714,7 +1714,7 @@ function updateBoss(dt){
     else if(boss.wrath>=1&&boss.stun<=0){boss.charge=.95/pace();sndCharge();buzz('warn')}
   }
   for(const t of[...targets]){t.dist-=t.spd*dt;place(t,norm(t.pos),Math.max(.1,t.dist));if(Math.random()<dt*22)bits.push({p:t.pos.slice(),v:[rnd(-1,1),rnd(0,2),rnd(-1,1)],t:.2,hue:'hot'});
-    if(t.dist<6.6){targets.splice(targets.indexOf(t),1);health-=t.dmg;hurtN++;flash=1;buzz('hit');cue='hit';streak=0;if(health<=0){health=0;return die()}}}
+    if(t.dist<6.6){targets.splice(targets.indexOf(t),1);health-=t.dmg;hurtN++;flash=1;shakeHit();buzz('hit');cue='hit';streak=0;if(health<=0){health=0;return die()}}}
   fireT-=dt;if(fireT>0||!boss||boss.age<1.5)return; fireT+=.16;if(fireT<0)fireT=0; // the bat spits a steady stream; every miss feeds the boss's wrath
   fired++;const t=targets.filter(aimedAt).sort((a,b)=>a.dist-b.dist)[0];
   if(t)return kill(t);
@@ -1870,6 +1870,17 @@ function drawShot(s){ // a bolt that tapers toward its target
   for(let k=0;k<5;k++){const u=hash2(k,s.pos[0]*97|0),o=(hash2(k+9,s.pos[1]*97|0)-.5)*12*z*(1.2-f);box(a.x+dx*u+nx*o,a.y+dy*u+ny*o,1+(k&1),1+(k&1),k&1?P.green:P.white)}
   if(s.t<.06)for(const[r,c]of[[5,P.teal2],[3.6,P.green],[1.9,P.white]])for(let j=-r*z;j<=r*z;j++)for(let i=-r*z;i<=r*z;i++){const d=Math.hypot(i,j)/(r*z);if(d<.72+.28*Math.abs(Math.cos(Math.atan2(j,i)*3+s.t*40)))plot(a.x+i,a.y+j,c)}
 }
+/* ---------- the screen shakes when you are hit: only the finished picture moves, never the aim ---------- */
+let shakeT=0,shakeA=0;const SHAKE=.36;
+function shakeHit(){shakeT=SHAKE;shakeA=rnd(0,6.283)}
+function shakeOf(t){const k=t/SHAKE,g=SHAKE-t,a=Math.max(3,H*.024)*k*k;return[Math.round(Math.cos(shakeA)*a*Math.cos(g*82)+Math.sin(g*61)*a*.35),Math.round(Math.sin(shakeA)*a*Math.cos(g*82)+Math.cos(g*53)*a*.35)]}
+function shakeStep(dt){
+  if(shakeT<=0)return;if(calm||!/play|cine/.test(state)){if(state!=='pause')shakeT=0;return}
+  const[ox,oy]=shakeOf(shakeT);shakeT-=dt;if(!ox&&!oy)return;
+  for(let n=0;n<H;n++){const y=oy>0?H-1-n:n,s=clamp(y-oy,0,H-1)*W,d=y*W; // rows are taken in the order that never overwrites one still needed
+    px.copyWithin(d+Math.max(0,ox),s+Math.max(0,-ox),s+W-Math.max(0,ox));
+    if(ox>0)px.fill(px[d+ox],d,d+ox);else if(ox<0)px.fill(px[d+W-1+ox],d+W+ox,d+W)}
+}
 function render(dt){
   setCam();drawWorld();
   featSky();props.forEach(drawProp);drawTufts();
@@ -1894,6 +1905,7 @@ function render(dt){
     if(state==='cine')drawCine();else if(state!=='over'){crosshair();hud(dt)}
     if(state==='over'&&newBest){const n=performance.now()*.001;for(let i=0;i<60;i++){const a=(i*73.7+Math.sin(n+i)*9)%W,b=H-((n*(14+i%7*6)*ui+i*41)%(H+12)),c=i%4===0?P.white:i%2?P.yellow:P.orange;box(a,b,ui,ui,c);if(i%3)for(const[u,v]of[[2,0],[-2,0],[0,2],[0,-2]])box(a+u*ui/2,b+v*ui/2,1,1,c)}}
   }
+  shakeStep(dt);
   x.putImageData(img,0,0);
 }
 /* everything on the display is laid out in units of ui, so it keeps its size while its edges get finer */
