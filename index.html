@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0b0914">
 <title>Gravewing</title>
 <style>
 :root{color-scheme:dark;--text:#e8dcc0;--paper:#14111d;--card:#211c30;--dim:#a79db6;--brass:#d8a048;--iron:#544e68;--blood:#8c2434;--teal:#58d0c4}
@@ -33,7 +33,6 @@ summary:focus-visible{outline:4px solid var(--teal);outline-offset:4px}
 .modes b{font-size:32px;line-height:32px;font-weight:400}
 .modes span{color:var(--dim)}
 .modes i{font-style:normal;color:var(--teal);margin-top:auto;padding-top:8px}
-#mainGame b{font-size:48px;line-height:48px}
 .set{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px 28px;align-items:end;padding:0 4px}
 .set label{display:flex;flex-direction:column;gap:10px;color:var(--dim)}
 .set select,.set input{--edge:var(--iron);background:var(--card);padding:6px 10px;color:var(--text);width:100%;height:36px}
@@ -42,8 +41,6 @@ summary:focus-visible{outline:4px solid var(--teal);outline-offset:4px}
 .radio div{flex:1;min-width:200px}
 .row{display:flex;gap:16px;flex-wrap:wrap;margin-top:20px}
 .big{font-size:64px;line-height:64px;color:var(--brass);margin-bottom:16px}
-#mainGame button{padding:24px 20px;--edge:var(--blood);background:#2a1420}
-#mainGame button:hover,#mainGame button:focus-visible{--edge:var(--brass);background:#4a1a28}
 #newBest{display:none}
 .best #newBest{display:block;font-size:80px;line-height:88px;margin-bottom:12px;color:#ffe088;text-shadow:4px 4px 0 #a87434,8px 8px 0 var(--blood);animation:pop .5s steps(5),shine .9s steps(2) .5s infinite}
 .best .wrap{--edge:#ffe088;box-shadow:0 -8px 0 var(--edge),0 8px 0 var(--edge),-8px 0 0 var(--edge),8px 0 0 var(--edge)}
@@ -67,33 +64,90 @@ details summary{cursor:pointer}
 @media(max-height:480px){.best #newBest{font-size:48px;line-height:52px;margin-bottom:6px}.big,.best .big{font-size:56px;line-height:56px}table{margin:8px 0}.row{margin-top:12px}#over .row{position:sticky;bottom:-14px;margin:12px -8px -14px;padding:8px 4px 12px;background:var(--paper)}}
 canvas,#tPause{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}button,select,summary{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #tPause{display:none;position:fixed;top:4px;left:68%;margin:0 0 0 -22px;width:44px;height:44px;padding:0;gap:6px;align-items:center;justify-content:center;touch-action:manipulation}#tPause.on{display:flex}#tPause i{width:6px;height:18px;background:var(--text)}
+/* title screen and its pages */
+#fit{position:fixed;inset:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.screen{padding:calc(20px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left))}
+.screen>.wrap{max-width:860px;padding:22px 26px 26px}
+#cal,#over,#pause,#menu:not([data-p=home]){background:#0b0914a8}
+.screen.on:not(#menu),#menu.on:not([data-p=home]){display:flex}.screen>.wrap{margin:auto;width:100%}#pause>.wrap{max-width:460px}
+#menu .page{display:none}#menu .page.on{display:block}
+#menu header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}#menu header h2{margin:0;font-size:32px;line-height:36px;color:var(--text);text-shadow:3px 3px 0 var(--blood)}
+#menu[data-p=home]{background:linear-gradient(90deg,#0b0914e6,#0b0914b0 30%,#0b091400 62%)}
+#menu #pg-home.on{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;min-height:100%;padding-left:5vw}
+#pg-home h1{font-size:72px;line-height:76px;margin:0 0 36px}
+.title{display:flex;flex-direction:column;align-items:flex-start}
+.title button,#homeStatus{background:none!important;box-shadow:none!important;margin:0;text-align:left}
+.title button{position:relative;font-size:32px;line-height:36px;padding:8px 16px 8px 34px;color:var(--text);text-shadow:3px 3px 0 #000}
+.title button:hover,.title button:focus{outline:none;color:#ffc860}.title button:hover::before,.title button:focus::before{content:'>';position:absolute;left:6px;color:#f07828}
+#mainGame i{font-style:normal;font-size:16px;color:var(--teal);margin-left:18px;text-shadow:2px 2px 0 #000}
+#homeStatus{margin-top:26px;padding:4px 0 4px 34px;color:var(--dim);text-shadow:2px 2px 0 #000;max-width:26em}#homeStatus:hover,#homeStatus:focus-visible{color:var(--text)}#homeStatus.warn{color:#ffc860}
+.modes{grid-template-columns:1fr 1fr;gap:16px}.modes button{gap:6px;padding:14px 16px}.modes b{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.modes i{margin:0;padding:0;font-size:16px;line-height:20px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px 20px}.opts select{display:none}
+.opt{display:flex;justify-content:space-between;gap:12px;margin:0;text-align:left}.opt span{color:var(--dim)}.opt b{font-weight:400;white-space:nowrap}.opt.turn b::before{content:'< ';color:var(--brass)}.opt.turn b::after{content:' >';color:var(--brass)}
+#pg-how .radio{margin:0 4px 18px}#pg-how td,#pg-full td{vertical-align:top}#pg-how td:first-child{white-space:nowrap}
+@media(max-width:700px){.opts{grid-template-columns:1fr}}
+@media(max-width:560px),(max-height:480px){ /* phones: everything a size smaller */
+  html,body{font-size:13px;line-height:18px}h2,details summary,.modes i,#mainGame i{font-size:13px}
+  input{font-size:16px!important}
+  .screen{padding:calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left))}
+  .screen>.wrap{padding:12px 16px 14px}button{padding:9px 12px}
+  h1,#cal h1,.best h1{font-size:26px;line-height:30px;margin-bottom:8px}.big,.best .big{font-size:44px;line-height:46px;margin-bottom:6px}.best #newBest{font-size:34px;line-height:38px;margin-bottom:4px}
+  #menu header{margin-bottom:12px}#menu header h2{font-size:24px;line-height:26px}#menu header button{padding:6px 14px}
+  #pg-home h1{font-size:40px;line-height:44px;margin-bottom:14px}#mascot{width:63px;height:30px;display:inline;margin:0 14px 0 0;vertical-align:-4px}
+  .title button{font-size:20px;line-height:24px;padding:7px 14px 7px 26px}#homeStatus{margin-top:6px;padding-left:26px}
+  .modes{gap:12px 14px}.modes button{padding:9px 12px;gap:4px}.modes b{font-size:20px;line-height:22px}
+  .opts{gap:10px 16px}.opt{padding:9px 12px}td{padding:2px 16px 2px 0}table{margin:6px 0}.row{gap:12px;margin-top:12px}p{margin-bottom:8px}
+  #calPic{margin:12px 4px 40px}.stick{width:72px;height:72px}.stick i{width:20px;height:20px;margin:-10px}.stick span{top:82px}
+  .radio{padding:9px 12px}
+}
+@media(max-width:560px) and (min-height:481px){ /* phone held upright: title at the top, choices at the bottom, the bat in between */
+  #menu[data-p=home]{background:linear-gradient(0deg,#0b0914f0,#0b0914a0 40%,#0b091400 58%,#0b091400 72%,#0b0914c0)}
+  #menu #pg-home.on{padding:6px 4px}#pg-home h1{margin:0 0 auto}.title button{font-size:24px;line-height:28px}.modes{grid-template-columns:1fr}#pg-how td:first-child{white-space:normal}
+}
+@media(pointer:coarse){.kb{display:none}}
+#tPause{top:calc(4px + env(safe-area-inset-top))}
 </style>
 </head>
 <body>
-<canvas id="c"></canvas>
+<div id="fit"></div><canvas id="c"></canvas>
 <button id="tPause" aria-label="Pause"><i></i><i></i></button>
 
-<div class="screen on" id="menu"><div class="wrap">
+<div class="screen on" id="menu" data-p="home">
+<div class="page on" id="pg-home">
   <h1><img id="mascot" alt="">Gravewing</h1>
-  <p>The crosshair is where your drone would fly. Put it on a target and it fires by itself.</p>
-  <div class="radio"><div id="padStatus"></div><button id="calBtn">Calibrate controller</button></div>
-  <h2>Main game</h2>
-  <div class="modes" id="mainGame"></div>
-  <h2>Training</h2>
+  <nav class="title">
+    <div id="mainGame"></div>
+    <button data-go="train">Training</button>
+    <button data-go="set">Settings</button>
+    <button data-go="how">Controls</button>
+    <button class="fs">Full screen</button>
+  </nav>
+  <button id="homeStatus" data-go="how"></button>
+</div>
+<div class="page wrap" id="pg-train">
+  <header><h2>Training</h2><button data-go="home">Back</button></header>
   <div class="modes" id="modes"></div>
-  <h2>Setup</h2>
-  <div class="set">
-    <label>Gun points along<select data-s="gun"><option value="path">Flight path</option><option value="nose">Nose (easier)</option></select></label>
-    <label>Flight mode<select data-s="flight"><option value="angle">Angle (Air65)</option><option value="horizon">Horizon</option><option value="acro">Acro</option></select></label>
-    <label>Camera<select data-s="view"><option value="drone">Drone (tilts)</option><option value="tank">Level (steady)</option></select></label>
-    <label>Target size<select data-s="size"><option value="1.5">Large</option><option value="1">Medium</option><option value="0.65">Small</option></select></label>
-    <label>Sound<select data-s="snd"><option value="1">On</option><option value="0">Off</option></select></label>
-    <label>Music<select data-s="mus"><option value="3">Loud</option><option value="2">Normal</option><option value="1">Quiet</option><option value="0">Off</option></select></label>
+</div>
+<div class="page wrap" id="pg-set">
+  <header><h2>Settings</h2><button data-go="home">Back</button></header>
+  <div class="opts">
+    <select data-n="Flight mode" data-s="flight"><option value="angle">Angle (Air65)</option><option value="horizon">Horizon</option><option value="acro">Acro</option></select>
+    <select data-n="Gun follows" data-s="gun"><option value="path">Flight path</option><option value="nose">Nose (easier)</option></select>
+    <select data-n="Camera" data-s="view"><option value="drone">Drone (tilts)</option><option value="tank">Level (steady)</option></select>
+    <select data-n="Target size" data-s="size"><option value="1.5">Large</option><option value="1">Medium</option><option value="0.65">Small</option></select>
+    <select data-n="Sound" data-s="snd"><option value="1">On</option><option value="0">Off</option></select>
+    <select data-n="Music" data-s="mus"><option value="3">Loud</option><option value="2">Normal</option><option value="1">Quiet</option><option value="0">Off</option></select>
+    <button class="opt" data-go="hit"><span>Hit sound</span><b>Change</b></button>
+    <button class="opt" data-go="drone"><span>Match my drone</span><b>Change</b></button>
   </div>
-  <h2>Hit sound</h2>
+</div>
+<div class="page wrap" id="pg-hit">
+  <header><h2>Hit sound</h2><button data-go="set">Back</button></header>
   <p id="hitInfo"></p>
-  <div class="row" style="margin-top:0"><button id="hitPlay">Play hit sound</button><button id="hitPick">Use my own file</button><button id="hitReset">Use the built-in one</button><input type="file" id="hitFile" accept="audio/*,video/mp4,video/webm" hidden></div>
-  <details><summary>Match my drone</summary>
+  <div class="row"><button id="hitPlay">Play hit sound</button><button id="hitPick">Use my own file</button><button id="hitReset">Use the built-in one</button><input type="file" id="hitFile" accept="audio/*,video/mp4,video/webm" hidden></div>
+</div>
+<div class="page wrap" id="pg-drone">
+  <header><h2>Match my drone</h2><button data-go="set">Back</button></header>
   <p>Copy your Actual Rates from Betaflight Configurator so the muscle memory carries over.</p>
   <div class="set">
     <label>Roll and pitch: center sensitivity<input type="number" data-s="rc" min="10" max="500"></label>
@@ -102,15 +156,33 @@ canvas,#tPause{touch-action:none;-webkit-user-select:none;user-select:none;-webk
     <label>Yaw: center sensitivity<input type="number" data-s="yc" min="10" max="500"></label>
     <label>Yaw: max rate (deg/s)<input type="number" data-s="ym" min="100" max="1500"></label>
     <label>Yaw: expo<input type="number" data-s="ye" min="0" max="1" step="0.01"></label>
-    <label>Angle limit in Angle and Horizon (degrees)<input type="number" data-s="alim" min="10" max="80"></label>
+    <label>Angle limit (degrees)<input type="number" data-s="alim" min="10" max="80"></label>
     <label>Camera uptilt (degrees)<input type="number" data-s="tilt" min="0" max="60"></label>
     <label>Thrust to weight ratio<input type="number" data-s="twr" min="1.5" max="10" step="0.1"></label>
     <label>Field of view (degrees)<input type="number" data-s="fov" min="60" max="130"></label>
-  </div></details>
-  <h2>Controls</h2>
-  <p>On a phone: your left thumb climbs, sinks and turns (throttle and yaw). Your right thumb leans the drone (pitch and roll): push up to fly forward.</p>
-  <p><kbd>Esc</kbd> pause &nbsp; <kbd>R</kbd> level out &nbsp; <kbd>Enter</kbd> replay. On a controller: Options or Menu pauses, the D-pad and Cross or A work the menus. Without either: <kbd>W</kbd><kbd>S</kbd> throttle, <kbd>A</kbd><kbd>D</kbd> yaw, arrows for pitch and roll.</p>
-</div></div>
+  </div>
+</div>
+<div class="page wrap" id="pg-how">
+  <header><h2>Controls</h2><button data-go="home">Back</button></header>
+  <div class="radio"><div id="padStatus"></div><button id="calBtn">Calibrate controller</button></div>
+  <p>The crosshair is where your drone would fly. Put it on a target and it fires by itself.</p>
+  <table>
+    <tr><td>Left stick or thumb</td><td>Up and down: height. Sideways: turn.</td></tr>
+    <tr><td>Right stick or thumb</td><td>Up: fly forward. Sideways: lean.</td></tr>
+    <tr class="kb"><td>Controller</td><td>Options or Menu pauses. D-pad and Cross or A work the menus.</td></tr>
+    <tr class="kb"><td>Keyboard</td><td>W S height, A D turn, arrows fly. Esc pause, R level out, F full screen.</td></tr>
+  </table>
+</div>
+<div class="page wrap" id="pg-full">
+  <header><h2>Full screen</h2><button data-go="home">Back</button></header>
+  <p>This browser does not let a game fill the screen by itself. Put Gravewing on your home screen and it opens without the browser bars.</p>
+  <table>
+    <tr><td>1</td><td>Tap the Share button in Safari.</td></tr>
+    <tr><td>2</td><td>Choose Add to Home Screen.</td></tr>
+    <tr><td>3</td><td>Open Gravewing from its new icon.</td></tr>
+  </table>
+</div>
+</div>
 
 <div class="screen" id="cal"><div class="wrap">
   <p id="calStep"></p><h1 id="calTitle"></h1><p id="calText"></p><div id="calPic" aria-hidden="true"></div><p id="calNote"></p>
@@ -126,7 +198,7 @@ canvas,#tPause{touch-action:none;-webkit-user-select:none;user-select:none;-webk
 
 <div class="screen" id="pause"><div class="wrap">
   <h1>Paused</h1><p id="pauseWhy"></p>
-  <div class="row"><button class="go" id="resume">Resume</button><button id="quit">Menu</button></div>
+  <div class="row"><button class="go" id="resume">Resume</button><button class="fs">Full screen</button><button id="quit">Menu</button></div>
 </div></div>
 
 <script>
@@ -145,6 +217,11 @@ document.querySelectorAll('[data-s]').forEach(el=>{
     if(el.type==='number'){const v=parseFloat(el.value);S[k]=Number.isFinite(v)?clamp(v,+el.min,+el.max):DEF[k];el.value=S[k]}else S[k]=el.value;
     store.set('settings',S);drawModes();if(k==='snd'||k==='mus'){audio();if(AC)compose()}
   });
+});
+
+document.querySelectorAll('.opts select').forEach(el=>{ // each setting is one row that steps through its choices
+  const b=document.createElement('button'),draw=()=>{b.innerHTML=`<span>${el.dataset.n}</span><b>${(el.selectedOptions[0]||el.options[0]).text}</b>`};
+  b.className='opt turn';b.turn=d=>{el.selectedIndex=(Math.max(0,el.selectedIndex)+d+el.length)%el.length;el.dispatchEvent(new Event('change'));draw()};b.onclick=()=>b.turn(1);el.after(b);draw();
 });
 
 /* ---------- vectors: x right, y up, z back (forward is -z) ---------- */
@@ -214,29 +291,41 @@ function readInput(dt){
 
 /* ---------- touch: a stick appears under each thumb, left half of the screen and right half ---------- */
 const coarse=matchMedia('(pointer: coarse)').matches; let touchOn=coarse;
+let VW=innerWidth,VH=innerHeight,INS={t:0,r:0,b:0,l:0}; // page size, and how far notches and home bars reach in
+function measure(){const f=$('fit'),c=getComputedStyle(f),n=k=>parseFloat(c['padding'+k])||0;VW=Math.max(innerWidth,f.clientWidth);VH=Math.max(innerHeight,f.clientHeight);INS={t:n('Top'),r:n('Right'),b:n('Bottom'),l:n('Left')}}
 const thumbs={l:null,r:null};
-const thumbR=()=>clamp(Math.min(innerWidth,innerHeight)*.17,52,80); // full travel, in page pixels
-const thumbRest=k=>{const r=thumbR(),m=r+26;return[k==='l'?m:innerWidth-m,innerHeight-r-(innerHeight>innerWidth?60:30)]};
+const thumbR=()=>clamp(Math.min(VW,VH)*.17,52,80); // full travel, in page pixels
+const thumbRest=k=>{const r=thumbR(),m=r+26;return[k==='l'?m+INS.l:VW-m-INS.r,VH-r-(VH>VW?60:30)-INS.b]};
 function setTouch(on){if(touchOn===on)return;touchOn=on;padTxt='';resize()}
 function thumbAxis(t){ // near a screen edge there is less room, so the travel shrinks to fit and full stick stays reachable
   if(!t)return[0,0]; const R=thumbR(),room=(v,a,b)=>clamp(v>0?b:a,28,R),dx=t.x-t.x0,dy=t.y-t.y0,dz=.06;
   const f=v=>{v=clamp(v,-1,1);const m=Math.abs(v);return m<dz?0:Math.sign(v)*(m-dz)/(1-dz)};
-  return[f(dx/room(dx,t.x0-8,innerWidth-t.x0-8)),f(-dy/room(dy,t.y0-8,innerHeight-t.y0-8))];
+  return[f(dx/room(dx,t.x0-8,VW-t.x0-8)),f(-dy/room(dy,t.y0-8,VH-t.y0-8))];
 }
 $('c').addEventListener('pointerdown',e=>{
   if(e.pointerType==='mouse')return; setTouch(true);
   if(state==='cine'){if(cine.t>2)cine.t=cine.dur;return}
-  const k=e.clientX<innerWidth/2?'l':'r'; if(!thumbs[k])thumbs[k]={id:e.pointerId,x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY};
+  const k=e.clientX<VW/2?'l':'r'; if(!thumbs[k])thumbs[k]={id:e.pointerId,x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY};
 });
 addEventListener('pointermove',e=>{for(const k in thumbs){const t=thumbs[k];if(t&&t.id===e.pointerId){t.x=e.clientX;t.y=e.clientY}}});
 for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{for(const k in thumbs)if(thumbs[k]&&thumbs[k].id===e.pointerId)thumbs[k]=null});
 $('c').addEventListener('touchstart',e=>e.preventDefault(),{passive:false}); // no zoom, text selection or swipe-back while flying
 $('c').addEventListener('contextmenu',e=>{if(touchOn)e.preventDefault()});
-function goFull(){ // Android can fill the screen and turn sideways by itself; iPhones just skip this
-  const d=document.documentElement; if(!touchOn||document.fullscreenElement||!d.requestFullscreen)return;
-  d.requestFullscreen({navigationUI:'hide'}).then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')).catch(()=>{});
+/* ---------- full screen, on anything that allows it ---------- */
+const root=document.documentElement, fsNow=()=>document.fullscreenElement||document.webkitFullscreenElement, canFull=()=>!!(root.requestFullscreen||root.webkitRequestFullscreen);
+const installed=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+let wantFull=store.get('full',coarse); // remembered, so every round starts the way you left it
+function enterFull(){
+  if(fsNow()||!canFull())return; const side=()=>touchOn&&screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape');
+  try{const p=root.requestFullscreen?root.requestFullscreen({navigationUI:'hide'}):root.webkitRequestFullscreen();if(p&&p.then)p.then(side).catch(()=>{})}catch{}
 }
-
+function goFull(){if(wantFull)enterFull()}
+function toggleFull(){
+  if(!canFull()){if(state==='menu')menuPage('full');else if(state==='pause')$('pauseWhy').textContent='This browser needs Gravewing on your home screen for that. The main menu shows how.';return}
+  wantFull=!fsNow();store.set('full',wantFull);if(wantFull)enterFull();else(document.exitFullscreen||document.webkitExitFullscreen).call(document);
+}
+function drawFull(){for(const b of document.querySelectorAll('.fs')){b.textContent=fsNow()?'Exit full screen':'Full screen';b.style.display=installed?'none':''}}
+document.querySelectorAll('.fs').forEach(b=>b.onclick=toggleFull);drawFull();
 /* ---------- drone physics ---------- */
 const G=9.81, K1=.5, K2=.15;            // linear and quadratic drag per unit mass (ducted whoop, approximate)
 const TAU_RATE=.022, TAU_MOTOR=.035;    // rate-loop and motor spool lag, seconds
@@ -609,10 +698,12 @@ const rgb=h=>{const n=parseInt(h,16);return(255<<24|(n&255)<<16|(n>>8&255)<<8|n>
 const P={black:rgb('08070c'),white:rgb('e8dcc0'),dim:rgb('8c849c'),yellow:rgb('d8a048'),orange:rgb('f07828'),red:rgb('b8303c'),blood:rgb('701c2c'),green:rgb('58d0c4'),teal2:rgb('2c7c80'),lilac:rgb('8c6cb0'),
   sky:rgb('100d1e'),sky2:rgb('1a152c'),sky3:rgb('2c1c38'),glow:rgb('4c2438'),crag:rgb('15111f'),crag2:rgb('1d182a'),rim:rgb('40365a'),cloud:rgb('241d36'),moon:rgb('e0d4b4'),moon2:rgb('b4a488'),halo:rgb('30284c'),
   g0:rgb('1a2a1c'),g1:rgb('233723'),g2:rgb('2d452a'),g3:rgb('3d5a34'),d1:rgb('3a3028'),d2:rgb('463a2e'),d3:rgb('2c2520'),far:rgb('33293e'),shade:rgb('0a0e0b'),steel:rgb('544e68'),steel2:rgb('302b40')};function resize(){
-  const d=devicePixelRatio||1,pw=Math.round(innerWidth*d),ph=Math.round(innerHeight*d),s=Math.max(1,Math.floor(Math.min(ph/216,pw/300)),touchOn?Math.ceil(Math.sqrt(pw*ph/2e5)):1); // phones get fewer pixels to draw when held upright
+  measure();if(scrollX||scrollY)scrollTo(0,0);
+  const d=devicePixelRatio||1,pw=Math.round(VW*d),ph=Math.round(VH*d),s=Math.max(1,Math.floor(Math.min(ph/216,pw/300)),touchOn?Math.ceil(Math.sqrt(pw*ph/2e5)):1); // phones get fewer pixels to draw when held upright
   U=d/s;W=Math.max(1,Math.ceil(pw/s));H=Math.max(1,Math.ceil(ph/s));cv.width=W;cv.height=H;cv.style.width=W*s/d+'px';cv.style.height=H*s/d+'px';
   img=x.createImageData(W,H);px=new Uint32Array(img.data.buffer);
 }
+let seen='';const fitScreen=()=>{const k=innerWidth+'x'+innerHeight+'x'+$('fit').clientHeight+'x'+devicePixelRatio+'x'+scrollY;if(k!==seen){seen=k;resize()}}; // checked every frame: phones report a turn or a hidden browser bar late, which left a black strip
 addEventListener('resize',resize);resize();
 function setCam(){
   F=(W/2)/Math.tan(S.fov*D2R/2); let c;
@@ -1054,27 +1145,27 @@ function thumbStick(k,sx,sy,label){ // see-through, so the fight stays visible b
   if(label)text(label,a,b-r-12,P.yellow,1,.5);
 }
 function bar2(a,b,w0,h0,k,c,over){if(!over){box(a-2,b-2,w0+4,h0+4,P.black);box(a-1,b-1,w0+2,h0+2,P.steel);box(a,b,w0,h0,P.black)}box(a,b,Math.round(w0*clamp(k,0,1)),h0,c)}
-function hud(dt){
-  const tt=st.src==='touch',B=tt&&H>W?Math.round(H-(2*thumbR()+84)*U):H; // B: the boss bar sits above the thumbs when the phone is upright
+function hud(dt){const LX=7+Math.round(INS.l*U),RX=W-7-Math.round(INS.r*U),TY=Math.round(INS.t*U);
+  const tt=st.src==='touch',B=tt&&H>W?Math.round(H-(2*thumbR()+84+INS.b)*U):H-Math.round(INS.b*U); // B: the boss bar sits above the thumbs when the phone is upright
   if(tt){const c=state==='count';thumbStick('l',st.y,thumbAxis(thumbs.l)[1],c&&'CLIMB + TURN');thumbStick('r',st.r,st.p,c&&'FLY + LEAN')}
   else{stick(26,H-26,st.y,st.t*2-1,S.gun==='path'?holdThrottle():null);stick(W-27,H-26,st.r,st.p)}
   const mult=1+Math.min(4,Math.floor(streak/(mode==='track'?10:5)));
-  text('SCORE',7,6,P.yellow);text(String(Math.round(score)).padStart(6,'0'),7,16,P.white);if(streak>=1)text('COMBO '+Math.floor(streak)+(mult>1?' X'+mult:''),7,28,P.white);
-  text('TIME',W/2,6,P.yellow,1,.5);text(mode==='boss'?Math.floor(ranT/60)+':'+String(Math.floor(ranT%60)).padStart(2,'0'):Math.ceil(Math.max(0,timeLeft)),W/2,16,P.white,2,.5);
+  text('SCORE',LX,TY+6,P.yellow);text(String(Math.round(score)).padStart(6,'0'),LX,TY+16,P.white);if(streak>=1)text('COMBO '+Math.floor(streak)+(mult>1?' X'+mult:''),LX,TY+28,P.white);
+  text('TIME',W/2,TY+6,P.yellow,1,.5);text(mode==='boss'?Math.floor(ranT/60)+':'+String(Math.floor(ranT%60)).padStart(2,'0'):Math.ceil(Math.max(0,timeLeft)),W/2,TY+16,P.white,2,.5);
   if(mode==='boss'){
-    healthLag+=(health-healthLag)*Math.min(1,dt*2.5);const hw=Math.min(110,Math.round(W*.26));text('HEALTH',7,41,P.yellow);text('LEVEL '+level,W-7,41,P.yellow,1,1);bar2(7,52,hw,6,healthLag/100,P.yellow);bar2(7,52,hw,6,health/100,P.red,true);
+    healthLag+=(health-healthLag)*Math.min(1,dt*2.5);const hw=Math.min(110,Math.round(W*.26));text('HEALTH',LX,TY+41,P.yellow);text('LEVEL '+level,RX,TY+41,P.yellow,1,1);bar2(LX,TY+52,hw,6,healthLag/100,P.yellow);bar2(LX,TY+52,hw,6,health/100,P.red,true);
     if(boss){const bw=Math.round(Math.min(230,W*.48)),bx=Math.round(W/2-bw/2);text(boss.n.toUpperCase(),bx,B-31,P.white);bar2(bx,B-20,bw,5,boss.hp/boss.max,P.red);bar2(bx,B-10,bw,2,boss.charge>0?1:boss.wrath,boss.charge>0&&performance.now()%160<80?P.white:P.orange);
-      text(boss.stun>0?'STUNNED':'WRATH',bx+bw,B-31,boss.stun>0?P.green:P.dim,1,1);if(boss.charge>0)text('IT STRIKES! HIT IT NOW',W/2,40,P.orange,1,.5);
+      text(boss.stun>0?'STUNNED':'WRATH',bx+bw,B-31,boss.stun>0?P.green:P.dim,1,1);if(boss.charge>0)text('IT STRIKES! HIT IT NOW',W/2,TY+40,P.orange,1,.5);
       if(boss.age<2.6&&state==='play')grand(boss.n,H*.42,P.white,Math.min(clamp(boss.age/.6,0,1),clamp((2.6-boss.age)/.6,0,1)),H*.12)}
     else if(levelT>0){grand('LEVEL '+level,H*.36,P.yellow,clamp(Math.min((3.2-levelT)*2,levelT*3),0,1),H*.2);if(levelT<2.6)text(level<LEVELS?'NEW BOSSES. EVERYTHING IS FASTER':'THE LAST NIGHT. EVERYTHING IS SUPER FAST',W/2,H*.5,P.white,1,.5)}
     else if(bossN>=PER){if(level<LEVELS)grand('LEVEL '+level+' CLEARED',H*.4,P.yellow,clamp(Math.min((3-bossWait)*2,bossWait*3),0,1),H*.15)}
     else if(bossN>0&&bossWait>.4)grand('FOE VANQUISHED',H*.42,P.yellow,clamp((2.4-bossWait)*2,0,1),H*.11);
   }
   if(banner>0){banner-=dt;grand('NEW BEST',H*.3,performance.now()%300<150?P.yellow:P.white,clamp(Math.min(banner*2,(2.2-banner)*4),0,1),H*.17)}
-  text(S.flight.toUpperCase(),W-7,6,P.yellow,1,1);text(len(vel).toFixed(1)+' M/S',W-7,16,P.white,1,1);
-  if(mode==='rush')text('LIVES '+lives,W-7,28,P.white,1,1);if(mode==='track')text('ON '+(ranT?Math.round(100*onT/ranT):0)+'%',W-7,28,P.white,1,1);
+  text(S.flight.toUpperCase(),RX,TY+6,P.yellow,1,1);text(len(vel).toFixed(1)+' M/S',RX,TY+16,P.white,1,1);
+  if(mode==='rush')text('LIVES '+lives,RX,TY+28,P.white,1,1);if(mode==='track')text('ON '+(ranT?Math.round(100*onT/ranT):0)+'%',RX,TY+28,P.white,1,1);
   const my=Math.round(H*.3);
-  if(state==='count'){text(Math.ceil(count),W/2,my-14,P.yellow,5,.5);wrapText(mode==='boss'?'Stay on its head to stun it. Miss too often and it strikes back.':tt?S.gun==='path'?'Push your right thumb up to fly forward. Let go on the left to hold your height.':'Your right thumb aims the gun. Your left thumb turns.':S.gun==='path'&&S.flight!=='acro'?'Throttle to the green mark. Hold pitch forward to keep flying.':S.gun==='path'?'Throttle to the green mark to hold your height.':'Sticks aim the gun. Throttle does nothing here.',my+34,P.white,tt&&W>H?W-2*(thumbRest('l')[0]+thumbR()+6)*U:W)}
+  if(state==='count'){text(Math.ceil(count),W/2,my-14,P.yellow,5,.5);wrapText(mode==='boss'?'Stay on its head to stun it. Miss too often and it strikes back.':tt?S.gun==='path'?'Push your right thumb up to fly forward. Let go on the left to hold your height.':'Your right thumb aims the gun. Your left thumb turns.':S.gun==='path'&&S.flight!=='acro'?'Throttle to the green mark. Hold pitch forward to keep flying.':S.gun==='path'?'Throttle to the green mark to hold your height.':'Sticks aim the gun. Throttle does nothing here.',my+34,P.white,tt&&W>H?W-2*(thumbRest(INS.l>INS.r?'l':'r')[0]*(INS.l>INS.r?1:-1)+(INS.l>INS.r?0:VW)+thumbR()+6)*U:W)}
   if(state==='count'&&tt&&H>W)wrapText('Turn your phone sideways for a better view.',Math.round(H*.5),P.yellow);
   noticeT-=dt;if(noticeT>0)text(notice.toUpperCase(),W/2,my,P.yellow,1,.5);
   else if(offT>.6)wrapText('CROSSHAIR LOST. LEVELLING IN '+Math.ceil(3-offT),my,P.yellow);
@@ -1088,16 +1179,29 @@ function hud(dt){
 })();
 /* ---------- screens ---------- */
 function show(id){for(const s of['menu','cal','over','pause'])$(s).classList.toggle('on',s===id)}
-function drawModes(){for(const id of['mainGame','modes'])$(id).innerHTML='';for(const k in MODES){const b=document.createElement('button'),v=store.get(bestKey(k),0);b.innerHTML=`<b>${MODES[k].n}</b><span>${MODES[k].d}</span><i>${v?'Best '+v:'No score yet'}</i>`;b.onclick=()=>start(k);$(k==='boss'?'mainGame':'modes').append(b)}}
+function drawModes(){for(const id of['mainGame','modes'])$(id).innerHTML='';for(const k in MODES){const b=document.createElement('button'),v=store.get(bestKey(k),0),m=MODES[k];b.innerHTML=k==='boss'?`${m.n}${v?`<i>Best ${v}</i>`:''}`:`<b>${m.n}<i>${v?'Best '+v:''}</i></b><span>${m.d}</span>`;b.onclick=()=>start(k);$(k==='boss'?'mainGame':'modes').append(b)}}
+let navKeys=false;addEventListener('pointerdown',()=>{navKeys=false});
+const buttonsOn=()=>{const s=document.querySelector('.screen.on');return s?[...s.querySelectorAll('button')].filter(b=>b.offsetParent&&!b.disabled):[]};
+function menuPage(p){
+  $('menu').dataset.p=p;for(const e of document.querySelectorAll('#menu .page'))e.classList.toggle('on',e.id==='pg-'+p);$('menu').scrollTop=0;
+  if(navKeys){const l=buttonsOn(),b=l.find(b=>!b.closest('header'))||l[0];if(b)b.focus({focusVisible:true})}
+}
+function menuBack(){const b=document.querySelector('#menu .page.on header button');if(state==='menu'&&b){b.click();return true}}
+function menuStep(d){navKeys=true;const l=buttonsOn(),i=l.indexOf(document.activeElement),b=l[i<0?Math.max(0,l.findIndex(b=>!b.closest('header'))):(i+d+l.length)%l.length];if(b){b.focus({focusVisible:true});b.scrollIntoView({block:'nearest'})}}
+function menuSide(d){const b=document.activeElement;if(b&&b.turn)b.turn(d);else menuStep(d)}
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>menuPage(b.dataset.go)));
+const leave=()=>{menuPage(mode==='boss'?'home':'train');menu()};
 function menu(){state='menu';targets=[];levelOut();drawModes();show('menu')}
 let resumeTo='play';
 function pause(why){if(state!=='play'&&state!=='count')return;resumeTo=state;state='pause';$('pauseWhy').textContent=why||'';show('pause')}
 function resume(){audio();if(!padLost||!getPad())active=null;padLost=false;gone=0;show(null);state='count';count=2}
-$('again').onclick=()=>start(mode);$('toMenu').onclick=$('quit').onclick=menu;$('resume').onclick=resume;
+$('again').onclick=()=>start(mode);$('toMenu').onclick=$('quit').onclick=leave;$('resume').onclick=resume;
 addEventListener('keydown',e=>{
-  const field=/INPUT|SELECT/.test(e.target.tagName);if(field)return; keys[e.code]=true;if(/^Key[WASD]$|^Arrow/.test(e.code))setTouch(false);
+  const field=/INPUT|SELECT/.test(e.target.tagName);if(field)return; keys[e.code]=true;if(/^Key[WASD]$|^Arrow/.test(e.code)&&!coarse)setTouch(false);
   if((state==='play'||state==='count')&&/Arrow|Space/.test(e.code))e.preventDefault();
-  if(e.code==='Escape'){if(state==='pause')resume();else if(state==='cal')endCal();else pause()}
+  if(/^Arrow/.test(e.code)&&document.querySelector('.screen.on')&&state!=='cal'){e.preventDefault();if(/Up|Down/.test(e.code))menuStep(e.code==='ArrowDown'?1:-1);else menuSide(e.code==='ArrowRight'?1:-1)}
+  if(e.code==='KeyF'&&!e.repeat&&!e.ctrlKey&&!e.metaKey)toggleFull();
+  if(e.code==='Escape'){if(menuBack());else if(state==='pause')resume();else if(state==='cal')endCal();else pause()}
   if(e.code==='KeyR'&&state==='play')recover('Levelled out');
   if(e.code==='Enter'&&state==='cine')cine.t=cine.dur;
   else if(e.code==='Enter'&&state==='over'&&e.target.tagName!=='BUTTON')start(mode);
@@ -1105,7 +1209,7 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>keys[e.code]=false);
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;thumbs.l=thumbs.r=null;pause('The window lost focus.');focused=false;musicTick()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){thumbs.l=thumbs.r=null;pause('You left the game.');focused=false;musicTick()}else focused=true});
-document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&touchOn)pause('You left full screen.')});
+for(const n of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(n,()=>{drawFull();if(!fsNow())pause('You left full screen.')});
 $('tPause').onclick=()=>pause();
 for(const e of['gamepadconnected','gamepaddisconnected'])addEventListener(e,()=>{padTxt=''});
 
@@ -1156,7 +1260,8 @@ function padStatus(){
     :k==='pad'?n+' ready'+(c?', calibrated.':'. Calibrate only if it drifts or feels off.')
     :(c?'Controller ready: ':'Controller found, calibrate it once before you play: ')+n;
   const l=k==='radio'?'Calibrate radio':'Calibrate controller';if($('calBtn').textContent!==l)$('calBtn').textContent=l;$('calBtn').style.display=p?'':'none';
-  if(t!==padTxt){padTxt=t;$('padStatus').textContent=t}
+  if(t!==padTxt){padTxt=t;$('padStatus').textContent=t;const raw=p&&k!=='pad'&&!c,h=$('homeStatus');h.classList.toggle('warn',!!raw); // the title screen gets the short version
+    h.textContent=raw?(k==='radio'?'Radio':'Controller')+' found. Calibrate it first':p?(k==='radio'?'Radio':n)+' ready':touchOn?'Touch controls ready':'Keyboard ready. Or plug in a controller'}
 }
 
 /* ---------- controller buttons: the D-pad moves through a menu, Cross or A presses, Options or Menu pauses ---------- */
@@ -1164,19 +1269,18 @@ let padDown=[];
 function padButtons(){
   const p=getPad();if(!p||p.mapping!=='standard'||padKind(p)!=='pad'){padDown=[];return}
   const now=p.buttons.map(b=>b.pressed);if(AC&&AC.state==='suspended'&&now.some(Boolean))audio();const hit=i=>now[i]&&padDown.length&&!padDown[i],scr=document.querySelector('.screen.on');
-  const a=hit(0),st9=hit(9),step=hit(13)||hit(15)?1:hit(12)||hit(14)?-1:0;padDown=now;
+  const a=hit(0),st9=hit(9),step=hit(13)?1:hit(12)?-1:0,side=hit(15)?1:hit(14)?-1:0,back=hit(1);padDown=now;
   if(st9){if(state==='pause')resume();else pause();return}
   if(a&&state==='cine'){cine.t=cine.dur;return}
-  if(!scr||(!a&&!step))return;
-  const l=[...scr.querySelectorAll('button')].filter(b=>b.offsetParent&&!b.disabled),i=l.indexOf(document.activeElement);
-  if(step){const b=l[i<0?0:(i+step+l.length)%l.length];if(b){b.focus({focusVisible:true});b.scrollIntoView({block:'nearest'})}}
-  else{const b=i>=0?l[i]:scr.querySelector('#mainGame button')||scr.querySelector('.go');if(b)b.click()}
+  if(!scr)return; if(back&&menuBack())return;
+  if(step)menuStep(step);else if(side)menuSide(side);
+  else if(a){navKeys=true;const l=buttonsOn(),b=l.includes(document.activeElement)?document.activeElement:l.find(b=>b.classList.contains('go'))||l.find(b=>!b.closest('header'));if(b)b.click()}
 }
 
 /* ---------- loop ---------- */
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let last=performance.now();
-function tick(now){musicTick();
+function tick(now){musicTick();fitScreen();
   const dt=clamp((now-last)/1000,0,.05);last=now;readInput(dt);padButtons();
   if(state==='play'){const n=Math.max(1,Math.ceil(dt/.001));for(let i=0;i<n;i++)stepPhysics(dt/n);updateAim();setCam();updateGame(dt)}
   else if(state==='count'){const c=Math.ceil(count);count-=dt;if(count<=0){state='play';sndGo()}else if(Math.ceil(count)!==c)sndTick()}
