@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0b0914">
-<meta name="apple-mobile-web-app-title" content="Gravewing"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png"><link rel="icon" type="image/png" sizes="540x540" href="icon.png">
+<link rel="manifest" href="manifest.json"><meta name="apple-mobile-web-app-title" content="Gravewing"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png"><link rel="icon" type="image/png" sizes="540x540" href="icon.png">
 <title>Gravewing</title>
 <style>
 :root{color-scheme:dark;--text:#e8dcc0;--paper:#14111d;--card:#211c30;--dim:#a79db6;--brass:#d8a048;--iron:#544e68;--blood:#8c2434;--teal:#58d0c4}
@@ -88,6 +88,7 @@ canvas,#tPause{touch-action:none;-webkit-user-select:none;user-select:none;-webk
 .opt{display:flex;justify-content:space-between;gap:12px;margin:0;text-align:left}.opt span{color:var(--dim)}.opt b{font-weight:400;white-space:nowrap}.opt.turn b::before{content:'< ';color:var(--brass)}.opt.turn b::after{content:' >';color:var(--brass)}
 #pg-how .radio{margin:0 4px 18px}#pg-how td,#pg-full td{vertical-align:top}#pg-how td:first-child{white-space:nowrap}
 #nameIn{--edge:var(--iron);border:0;box-shadow:0 -4px 0 var(--edge),0 4px 0 var(--edge),-4px 0 0 var(--edge),4px 0 0 var(--edge);background:var(--card);padding:10px 14px;margin:4px;width:18em;max-width:100%;min-width:0;flex:0 1 18em}#nameErr{color:#ff9a70;min-height:1.5em;margin:14px 4px 0}
+#appSteps{list-style:none;margin:18px 0;padding:0;max-width:640px}#appSteps[hidden]{display:none}#appSteps li{display:flex;gap:14px;padding:9px 0}#appSteps i{font-style:normal;color:var(--brass);flex:none;width:1em}#appSteps b{font-weight:400;color:var(--teal)}.ic{width:16.5px;height:19.5px;fill:var(--brass);vertical-align:-3px;margin:0 3px;shape-rendering:crispEdges}#appNot{white-space:nowrap}#appAdd{margin:10px 4px}#appNote{color:var(--dim)}
 #boardList table{width:100%;margin:12px 0}#boardList th{font-weight:400;text-align:left;color:var(--brass);padding:4px 14px 8px 0}#boardList td{padding:6px 14px 6px 0;color:var(--text);white-space:nowrap}#boardList .n{color:var(--dim);width:2.5em}#boardList .sc,#boardList .n{text-align:right}#boardList .n{padding-right:12px}#boardList .sc{color:var(--brass);padding-right:22px}#boardList td.tm,#boardList td.by,#boardList td.bs{color:var(--dim)}
 #boardList tr.me td{background:#152428;color:var(--teal)}.badge{width:22px;height:22px;image-rendering:pixelated;margin-right:6px;vertical-align:-5px}.key{display:flex;flex-wrap:wrap;gap:6px 22px;margin:14px 0 0;max-width:none}.badge.no{filter:grayscale(1) brightness(.45);opacity:.5}
 @media(max-width:760px){#boardList .by{display:none}}@media(max-width:560px){#boardList .bs{display:none}#boardList td,#boardList th{padding-right:7px}#boardList .n{padding-right:7px;width:1.6em}#boardList .who{max-width:112px;overflow:hidden;text-overflow:ellipsis}#boardList .sc{padding-right:9px}#boardList .tm{padding-right:0}#boardList .badge{width:16px;height:16px;margin-right:2px;vertical-align:-3px}@media(max-width:380px){#boardList .who{max-width:20vw;white-space:normal;overflow-wrap:anywhere;line-height:1.1}#boardList .n,#boardList .who,#boardList .sc,#boardList .bd{padding-right:4px}#boardList .badge{margin-right:0}}@media(max-width:340px){#boardList .n{display:none}#boardList .badge{width:11px;height:11px;vertical-align:0}#boardList th.bd{font-size:0}#boardList .key .badge{width:16px;height:16px}#boardList .who{min-width:60px}}}
@@ -135,6 +136,14 @@ canvas,#tPause{touch-action:none;-webkit-user-select:none;user-select:none;-webk
   <header><h2>Training</h2><button data-go="home">Back</button></header>
   <div class="modes" id="modes"></div>
 </div>
+<div class="page wrap" id="pg-app">
+  <header><h2>Get the app</h2><button id="appNot">Not now</button></header>
+  <p id="appWhy"></p>
+  <button class="go" id="appAdd" hidden>Add to home screen</button>
+  <p id="appOr" hidden>Or do it by hand:</p>
+  <ol id="appSteps"></ol>
+  <p id="appNote">Do this before you pick a nickname. The app on your home screen keeps its own nickname and scores.</p>
+</div>
 <div class="page wrap" id="pg-name">
   <header><h2>Your nickname</h2><button id="nameSkip">Skip</button></header>
   <p>It goes on the leaderboard with your best score, achievements and play time.</p>
@@ -160,6 +169,7 @@ canvas,#tPause{touch-action:none;-webkit-user-select:none;user-select:none;-webk
     <select data-n="Music" data-s="mus"><option value="3">Loud</option><option value="2">Normal</option><option value="1">Quiet</option><option value="0">Off</option></select>
     <select data-n="Vibration" data-s="buz"><option value="1">On</option><option value="0">Off</option></select>
     <button class="opt" data-go="hit"><span>Hit sound</span><b>Change</b></button>
+    <button class="opt" id="appHow" hidden><span>Home screen app</span><b>How to</b></button>
     <button class="opt" data-go="drone"><span>Match my drone</span><b>Change</b></button>
   </div>
 </div>
@@ -414,7 +424,7 @@ $('c').addEventListener('touchstart',e=>e.preventDefault(),{passive:false}); // 
 $('c').addEventListener('contextmenu',e=>{if(touchOn)e.preventDefault()});
 /* ---------- full screen, on anything that allows it ---------- */
 const root=document.documentElement, fsNow=()=>document.fullscreenElement||document.webkitFullscreenElement, canFull=()=>!!(root.requestFullscreen||root.webkitRequestFullscreen);
-const installed=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+const installed=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches;
 let wantFull=store.get('full',coarse); // remembered, so every round starts the way you left it
 function enterFull(){
   if(fsNow()||!canFull())return; const side=()=>touchOn&&screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape');
@@ -422,7 +432,7 @@ function enterFull(){
 }
 function goFull(){if(wantFull)enterFull()}
 function toggleFull(){
-  if(!canFull()){if(state==='menu')menuPage('full');else if(state==='pause')$('pauseWhy').textContent='This browser needs Gravewing on your home screen for that. The main menu shows how.';return}
+  if(!canFull()){if(state==='menu')phone?appOpen(false):menuPage('full');else if(state==='pause')$('pauseWhy').textContent='This browser needs Gravewing on your home screen for that. The main menu shows how.';return}
   wantFull=!fsNow();store.set('full',wantFull);if(wantFull)enterFull();else(document.exitFullscreen||document.webkitExitFullscreen).call(document);
 }
 function drawFull(){for(const b of document.querySelectorAll('.fs')){b.textContent=fsNow()?'Exit full screen':'Full screen';b.style.display=installed?'none':''}}
@@ -2107,7 +2117,40 @@ $('boardName').onclick=()=>{nameBack=true;nameOpen()};$('boardAgain').onclick=()
 $('boardGone').onclick=async()=>{const b=$('boardGone');if(!goneSure){goneSure=true;b.textContent='Really remove me?';setTimeout(()=>{goneSure=false;b.textContent='Remove me'},4000);return}
   goneSure=false;b.textContent='Remove me';clearTimeout(lbLater);
   try{if(lb.ref){const tok=await lbLogin();await lbAsk(lbUrl()+':commit',{writes:[{delete:lbDocs()+'/players/'+lb.uid}]},tok)}lb.name='';lbSave();lbRows=null;boardLoad(true)}catch{$('boardMe').textContent='That did not work. Check your connection and try again.'}};
-if(FB.key&&!lb.name&&!lb.skip)nameOpen();
+/* ---------- first visit on a phone: how to put the game on the home screen ---------- */
+function phoneKind(ua,touches){ // which steps fit this browser; '' on a computer
+  const ios=/iPhone|iPod/.test(ua)?'iphone':/iPad/.test(ua)||/Macintosh/.test(ua)&&touches>1?'ipad':'',inside=/FBAN|FBAV|Instagram|Snapchat|musical_ly|TikTok|BytedanceWebview|LinkedInApp|\bLine\//.test(ua);
+  if(ios){if(inside||!/Safari\//.test(ua))return'inside';if(/CriOS|FxiOS|EdgiOS|OPT\/|OPiOS|DuckDuckGo/.test(ua))return'iother';if(ios==='ipad')return'ipad';const v=/Version\/(\d+)/.exec(ua);return v&&+v[1]<26?'iold':'inew'}
+  if(!/Android/.test(ua))return'';return inside||/; wv\)/.test(ua)?'ainside':/SamsungBrowser/.test(ua)?'samsung':/Firefox/.test(ua)?'firefox':'android';
+}
+const SHARE='<svg class="ic" viewBox="0 0 11 13" role="img" aria-label="Share symbol"><path d="M5 0h1v8H5zM4 1h1v1H4zM6 1h1v1H6zM3 2h1v1H3zM7 2h1v1H7zM1 5h2v1H2v6h7V6H8V5h2v8H1z"/></svg>',DOTS='<svg class="ic" viewBox="0 0 11 13" role="img" aria-label="three dots"><path d="M1 6h2v2H1zM5 6h2v2H5zM9 6h2v2H9z"/></svg>',DOTSUP='<svg class="ic" viewBox="0 0 11 13" role="img" aria-label="three dots"><path d="M5 2h2v2H5zM5 6h2v2H5zM5 10h2v2H5z"/></svg>',LINES='<svg class="ic" viewBox="0 0 11 13" role="img" aria-label="three lines"><path d="M1 3h9v1H1zM1 6h9v1H1zM1 9h9v1H1z"/></svg>';
+const iAdd='Scroll down and tap <b>Add to Home Screen</b>. If you do not see it, tap <b>View More</b> first.',iKeep='Leave <b>Open as Web App</b> on if it is shown, then tap <b>Add</b>.',iconOpen='Open Gravewing from its new icon.';
+const APPSTEPS={
+  inew:[`Tap the three dots ${DOTS} next to the address bar, then tap <b>Share</b> ${SHARE}. If you see ${SHARE} straight away, tap that.`,iAdd,iKeep,iconOpen],
+  iold:[`Tap the Share button ${SHARE} at the bottom of Safari.`,'Scroll down and tap <b>Add to Home Screen</b>.','Tap <b>Add</b>.',iconOpen],
+  ipad:[`Tap the Share button ${SHARE} at the top right of Safari.`,iAdd,iKeep,iconOpen],
+  iother:[`Tap the Share button ${SHARE}. In Chrome it is in the address bar. In other browsers it can be in the menu.`,iAdd,iKeep,iconOpen],
+  inside:['Open this page in <b>Safari</b> first: tap the menu or the compass symbol here and choose to open it in your browser.',`In Safari, tap Share ${SHARE}. It may be behind the three dots ${DOTS}.`,iAdd,'Tap <b>Add</b>, then open Gravewing from its new icon.'],
+  android:[`Tap the three dots ${DOTSUP} at the top right of the browser.`,'Tap <b>Add to home screen</b>. It may be called <b>Install app</b>.','Tap <b>Install</b> or <b>Add</b>.',iconOpen],
+  samsung:[`Tap the menu ${LINES} at the bottom right.`,'Tap <b>Add to</b> or <b>Add page to</b>, then <b>Home screen</b>.','Tap <b>Add</b>.',iconOpen],
+  firefox:[`Tap the three dots ${DOTSUP} in Firefox.`,'Tap <b>Install</b> or <b>Add to Home screen</b>. It may be under <b>More</b>.','Tap <b>Add</b>.',iconOpen],
+  ainside:['Open this page in <b>Chrome</b> first: tap the menu here and choose to open it in your browser.',`In Chrome, tap the three dots ${DOTSUP} at the top right.`,'Tap <b>Add to home screen</b>, then <b>Install</b>.',iconOpen]};
+const phone=installed?'':phoneKind(navigator.userAgent,navigator.maxTouchPoints||0);
+let appAsk=null,appDone=false,appFirst=false;
+function appDraw(k=phone){
+  $('appSteps').innerHTML=(APPSTEPS[k]||[]).map((s,i)=>`<li><i>${i+1}</i><span>${s}</span></li>`).join('');
+  $('appSteps').hidden=appDone;$('appAdd').hidden=!appAsk||appDone;$('appOr').hidden=!appAsk||appDone;
+  $('appWhy').textContent=appDone?'All set. Close this page and open Gravewing from its new icon.':'For the best experience, put Gravewing on your home screen. It gets its own icon and opens like an app, without the browser bars.';
+  $('appNote').hidden=appDone||!/^i/.test(k); // an iPhone home screen app keeps its own nickname and scores
+  $('appNot').textContent=appFirst?'Not now':'Back';
+}
+function appOpen(first){appFirst=first;appDraw();menuPage('app')}
+$('appNot').onclick=()=>{store.set('appSeen',true);if(appFirst){appFirst=false;if(!lb.name&&!lb.skip)return nameOpen()}menuPage('home')};
+$('appAdd').onclick=async()=>{const a=appAsk;if(!a)return;appAsk=null;try{await a.prompt();const c=await a.userChoice;if(c&&c.outcome==='accepted')appDone=true}catch{}appDraw()};
+addEventListener('beforeinstallprompt',e=>{if(!phone)return;e.preventDefault();appAsk=e;appDraw()}); // Android browsers that can add the game with one tap
+addEventListener('appinstalled',()=>{appDone=true;appDraw()});
+if(phone){$('appHow').hidden=false;$('appHow').onclick=()=>appOpen(false)}
+if(FB.key&&!lb.name&&!lb.skip){if(phone&&!store.get('appSeen',false))appOpen(true);else nameOpen()}
 /* ---------- calibration ---------- */
 const STEPS=[ // plain stick moves first, the flying word for each in the note. l and r: where the picture shows each stick
   {k:'rest',t:'Let go of both sticks',d:'Then press Next.',n:'This teaches the game where your sticks sit when you are not touching them.',l:[0,0],r:[0,0]},
