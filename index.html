@@ -131,6 +131,8 @@ canvas,#tPause{touch-action:none;-webkit-user-select:none;user-select:none;-webk
 <div class="page wrap" id="pg-set">
   <header><h2>Settings</h2><button data-go="home">Back</button></header>
   <div class="opts">
+    <select data-n="Control with" data-s="ctl"><option value="auto">Automatic</option><option value="mouse">Mouse</option><option value="keys">Keyboard</option></select>
+    <select data-n="Mouse speed" data-s="mspd"><option value="0.03">Very slow</option><option value="0.05">Slow</option><option value="0.07">Normal</option><option value="0.1">Fast</option><option value="0.15">Very fast</option></select>
     <select data-n="Flight mode" data-s="flight"><option value="angle">Angle (Air65)</option><option value="horizon">Horizon</option><option value="acro">Acro</option></select>
     <select data-n="Gun follows" data-s="gun"><option value="path">Flight path</option><option value="nose">Nose (easier)</option></select>
     <select data-n="Camera" data-s="view"><option value="drone">Drone (tilts)</option><option value="tank">Level (steady)</option></select>
@@ -170,7 +172,8 @@ canvas,#tPause{touch-action:none;-webkit-user-select:none;user-select:none;-webk
     <tr><td>Left stick or thumb</td><td>Up and down: height. Sideways: turn.</td></tr>
     <tr><td>Right stick or thumb</td><td>Up: fly forward. Sideways: lean.</td></tr>
     <tr class="kb"><td>Controller</td><td>Options or Menu pauses. D-pad and Cross or A work the menus.</td></tr>
-    <tr class="kb"><td>Keyboard</td><td>W S height, A D turn, arrows fly. Esc pause, R level out, F full screen.</td></tr>
+    <tr class="kb"><td>Mouse</td><td>Just point. Your bat shoots by itself. Esc pauses.</td></tr>
+    <tr class="kb"><td>Keyboard</td><td>Choose it in Settings. W S height, A D turn, arrows fly. Esc pause, R level out, F full screen.</td></tr>
   </table>
 </div>
 <div class="page wrap" id="pg-full">
@@ -207,7 +210,7 @@ const $=id=>document.getElementById(id), D2R=Math.PI/180, clamp=(x,a,b)=>x<a?a:x
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('ss.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('ss.'+k,JSON.stringify(v))}catch{}}};
 
 /* ---------- settings ---------- */
-const DEF={view:'drone',gun:'path',flight:'angle',fire:'auto',size:'1',rc:70,rm:670,re:0,yc:70,ym:670,ye:0,alim:60,tilt:25,twr:5.3,fov:100,snd:'1',mus:'2'};
+const DEF={view:'drone',gun:'path',flight:'angle',fire:'auto',size:'1',rc:70,rm:670,re:0,yc:70,ym:670,ye:0,alim:60,tilt:25,twr:5.3,fov:100,snd:'1',mus:'2',ctl:'auto',mspd:'0.07'};
 const S=Object.assign({},DEF,store.get('settings',{}),{fire:'auto'});
 if(!store.get('v2',false)){S.flight='angle';store.set('v2',true);store.set('settings',S)} // move older saves to the Air65 default once
 if(!store.get('v3',false)){if(S.twr===4)S.twr=DEF.twr;store.set('v3',true);store.set('settings',S)} // 4:1 was a guess; the published Air65 Freestyle figure is 5.26:1
@@ -267,11 +270,13 @@ function axis(p,c,dz=.01){
 /* a wireless controller can blink out for a moment: ride over short gaps, pause on long ones, carry on when it returns */
 let active=null,gone=0,padLost=false,lastPad=store.get('lastPad',null);
 function readInput(dt){
-  const p=getPad(), flying=state==='play'||state==='count';
+  const p=S.ctl==='auto'?getPad():null, flying=state==='play'||state==='count';
   if(p&&p.id!==lastPad){lastPad=p.id;store.set('lastPad',lastPad)}
   if(flying&&active&&(!p||p.id!==active)){gone+=dt;if(gone>.8){pause('Your controller dropped out. Press any button on it and the game carries on.');padLost=true}return}
   gone=0;
   if(state==='pause'){if(padLost&&p&&p.id===active)resume()}else active=p?p.id:null;
+  if(state==='count'||state==='menu'||state==='cal')setMouse(wantMouse(p)); // settled before the round begins, then it stays
+  if(mouseOn){st.src='mouse';kbThr=null;return}
   if(touchOn&&(!p||thumbs.l||thumbs.r)){
     const l=thumbAxis(thumbs.l),r=thumbAxis(thumbs.r),h=Math.min(.9,holdThrottle()??hoverThrottle()); st.src='touch';
     st.t=l[1]>0?h+(1-h)*l[1]:h*(1+l[1]); st.y=l[0]; st.p=r[1]; st.r=r[0]; kbThr=null;
@@ -287,6 +292,35 @@ function readInput(dt){
     const e=(o,a,b)=>o+(((keys[a]?1:0)-(keys[b]?1:0))*.45-o)*Math.min(1,dt*10);
     st.y=e(st.y,'KeyD','KeyA'); st.p=e(st.p,'ArrowUp','ArrowDown'); st.r=e(st.r,'ArrowRight','ArrowLeft');
   }
+}
+
+/* ---------- mouse: point and it shoots. For playing without a controller, with its own best scores ---------- */
+let mouseOn=false,mYaw=0,mEl=0,mvX=0,mvY=0,mRate=[0,0],lockAt=0,unlockAt=-1e9,fullAt=-1e9,lockFails=0,mAt=null;
+const wantMouse=p=>!touchOn&&(S.ctl==='mouse'||S.ctl==='auto'&&!p), locked=()=>document.pointerLockElement===$('c');
+function setMouse(on){
+  if(on===mouseOn)return; mouseOn=on;mvX=mvY=0;mRate=[0,0];
+  if(state==='count'){if(on){mYaw=headingOf(camF);mEl=Math.asin(clamp(camF[1],-1,1));poseMouse()}else levelOut(headingOf(camF));bestOld=store.get(bestKey(mode),0)}
+}
+function grabMouse(){ // the pointer is held inside the game, so you can keep turning without hitting the edge of the screen
+  const c=$('c');if(!mouseOn||locked()||!c.requestPointerLock)return; lockAt=performance.now();
+  try{const p=c.requestPointerLock({unadjustedMovement:true});if(p&&p.catch)p.catch(e=>{if(e.name==='NotSupportedError'){const r=c.requestPointerLock();if(r&&r.catch)r.catch(()=>{})}})}catch{}
+}
+function poseMouse(){q=qmul(qax(0,1,0,-mYaw),qax(1,0,0,mEl-S.tilt*D2R));w=[mRate[1]*.8,-mRate[0]*.3,-mRate[0]];vel=camF?camF.map(v=>v*9):[0,0,-9];viewYaw=mYaw;updateAim()}
+function flyMouse(dt){
+  const k=S.mspd*D2R,push=v=>v<.12?(v-.12)/.12:v>.88?(v-.88)/.12:0,z=!locked()&&mAt&&dt?dt*2.2:0; // where the browser will not hold the pointer, resting it near an edge keeps turning that way
+  const dy=mvX*k+(z?clamp(push(mAt[0]),-1,1)*z:0),de=-mvY*k-(z?clamp(push(mAt[1]),-1,1)*z*.5:0),e0=mEl;mvX=mvY=0;
+  mYaw+=dy;mEl=clamp(mEl+de,-.9,1.1);
+  if(dt>0){const a=1-Math.exp(-dt*14);mRate[0]+=(clamp(dy/dt,-9,9)-mRate[0])*a;mRate[1]+=(clamp((mEl-e0)/dt,-6,6)-mRate[1])*a} // the bat leans into each turn; the aim itself has no delay
+  st.t=.35+Math.min(.35,Math.hypot(...mRate)*.05);st.y=st.p=st.r=0;poseMouse();
+}
+addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'){setTouch(false);if(e.target===$('c')&&/play|count/.test(state))grabMouse()}},true);
+addEventListener('mousemove',e=>{if(!mouseOn||!/play|count/.test(state))return;const a=e.movementX,b=e.movementY;mAt=[e.clientX/VW,e.clientY/VH];if(Math.abs(a)<900&&Math.abs(b)<900){mvX+=a;mvY+=b}});
+document.addEventListener('pointerlockerror',()=>{lockFails++});
+document.addEventListener('pointerlockchange',()=>{if(locked()){lockFails=0;mAt=null;return}unlockAt=performance.now();if(mouseOn&&/play|count/.test(state)&&unlockAt-fullAt>800)pause()});
+function mouseTick(now){ // the pointer comes back as soon as there is something to click
+  const on=mouseOn&&/play|count|cine/.test(state);$('c').style.cursor=on?'none':'';
+  if(!on){if(locked())document.exitPointerLock();mvX=mvY=0}
+  else if(state==='count'&&!locked()&&now-lockAt>500)grabMouse();
 }
 
 /* ---------- touch: a stick appears under each thumb, left half of the screen and right half ---------- */
@@ -342,11 +376,11 @@ const actualRate=(x,c,m,e)=>{const a=Math.abs(x);return x*c+Math.sign(x)*Math.ma
 function levelOut(yaw=0){
   const t=cruiseTilt(); q=qmul(qax(0,1,0,-yaw),qax(1,0,0,-t)); w=[0,0,0]; horizonLv=.75;
   const a=G*Math.tan(t), v=(-K1+Math.sqrt(K1*K1+4*K2*a))/(2*K2);
-  vel=[Math.sin(yaw)*v,0,-Math.cos(yaw)*v]; mot=1/(S.twr*Math.cos(t)); viewYaw=yaw; updateAim();
+  vel=[Math.sin(yaw)*v,0,-Math.cos(yaw)*v]; mot=1/(S.twr*Math.cos(t)); viewYaw=yaw; updateAim();if(mouseOn){mYaw=yaw;mEl=0;mRate=[0,0];poseMouse()}
 }
 function updateAim(){
   const a=S.tilt*D2R; camF=qrot(q,[0,Math.sin(a),-Math.cos(a)]);
-  if(S.gun==='nose'){aim=camF;return}
+  if(mouseOn||S.gun==='nose'){aim=camF;return}
   // below walking pace the flight path is undefined, so fade to the nose
   const k=Math.max(0,1.5-len(vel)); aim=norm([vel[0]+camF[0]*k,vel[1]+camF[1]*k,vel[2]+camF[2]*k]);
 }
@@ -382,6 +416,7 @@ function audio(){
     const send=AC.createGain(),dl=AC.createDelay(.5),fb=AC.createGain(),lp=AC.createBiquadFilter(); send.gain.value=.22;dl.delayTime.value=.17;fb.gain.value=.32;lp.type='lowpass';lp.frequency.value=2600;
     out.connect(send).connect(dl).connect(lp).connect(comp);lp.connect(fb).connect(dl);
     noise=AC.createBuffer(1,AC.sampleRate*.05,AC.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3);
+    fxSetup();
   }catch{AC=null;return}}
   if(AC.state!=='running')AC.resume(); // iPhones also use an "interrupted" state after a call or app switch
 }
@@ -415,15 +450,199 @@ function sndMiss(){if(soundOn())tone(190,60,.25,.2,0,'square')}
 function sndTrack(){if(soundOn()&&!playCustom(.25,1))tick1(0,.2,1)}
 function sndTick(){if(soundOn())mallet(2,.18)}
 function sndGo(){if(soundOn()){mallet(5,.25);mallet(7,.25,.07)}}
-function sndSpit(){if(soundOn())tick1(0,.07,.6)}
 function sndRise(){if(soundOn()){tone(55,82,1.4,.3,0,'sawtooth');tone(58,110,1.3,.14,.1,'square')}}
 function sndCharge(){if(soundOn())tone(70,420,.95,.2,0,'sawtooth')}
-function sndRoar(){if(soundOn()){tone(260,48,.6,.35,0,'sawtooth');tone(130,40,.7,.3,.03,'square')}}
-function sndHurt(){if(soundOn()){tone(120,38,.45,.5,0,'square');tone(70,30,.5,.5)}}
-function sndBossDown(){if(soundOn()){[9,7,5,3,2,0].forEach((n,i)=>mallet(n,.28,i*.08));tone(90,28,1.4,.55)}}
 function sndDied(){if(soundOn()){for(const[f,d]of[[36.7,0],[73.4,.05],[87.3,.12],[110,.2]]){tone(f,f*.97,3.4,.4,d);tone(f*2.01,f*1.95,2.4,.07,d,'sawtooth')}}}
 function sndBest(){if(soundOn()){[0,2,3,5,7,8,10].forEach((n,i)=>mallet(n,.28,i*.085));for(const n of[5,8,10])tone(noteHz(n),noteHz(n),1.5,.13,.62,'triangle')}}
 function sndEnd(){if(soundOn())[0,2,3,5,7].forEach((n,i)=>mallet(n,.24,i*.09))}
+/* ---------- every ambience, bat and boss sound, made from scratch. Runs on its own (in a worker), returns plain samples ---------- */
+function synthLib(){
+  const SR=32000,TAU=Math.PI*2,clamp=(x,a,b)=>x<a?a:x>b?b:x;
+  let seed=1;const rn=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},rr=(a,b)=>a+rn()*(b-a),wn=()=>rn()*2-1;
+  const buf=d=>new Float32Array(Math.ceil(d*SR));
+  // smooth curves through [time,value]; gl() moves evenly in pitch
+  const cv=(...k)=>t=>{if(t<=k[0][0])return k[0][1];const n=k.length-1;if(t>=k[n][0])return k[n][1];let i=0;while(t>k[i+1][0])i++;let x=(t-k[i][0])/(k[i+1][0]-k[i][0]);x=x*x*(3-2*x);return k[i][1]+(k[i+1][1]-k[i][1])*x};
+  const gl=(...k)=>{const f=cv(...k.map(([t,v])=>[t,Math.log(v)]));return t=>Math.exp(f(t))};
+  const val=(f,t)=>typeof f==='function'?f(t):f;
+  class Svf{constructor(){this.a=this.b=0;this.bp=this.lp=this.hp=0}set(f,q){const g=Math.tan(Math.PI*clamp(f,15,SR*.46)/SR);this.k=1/q;this.a1=1/(1+g*(g+this.k));this.a2=g*this.a1;this.a3=g*this.a2;return this}
+    go(x){const v3=x-this.b,v1=this.a1*this.a+this.a2*v3,v2=this.b+this.a2*this.a+this.a3*v3;this.a=2*v1-this.a;this.b=2*v2-this.b;this.bp=v1*this.k;this.lp=v2;this.hp=x-this.bp-v2;return this.bp}}
+  const add=(o,s,at=0,g=1)=>{const p=Math.round(at*SR);for(let i=Math.max(0,-p),e=Math.min(s.length,o.length-p);i<e;i++)o[p+i]+=s[i]*g;return o};
+  const mix=(d,...parts)=>{const o=buf(d);for(const[s,at=0,g=1]of parts)add(o,s,at,g);return o};
+  const filt=(s,type,f,q=.7)=>{const v=new Svf();for(let i=0;i<s.length;i++){if(!(i&31))v.set(val(f,i/SR),q);v.go(s[i]);s[i]=v[type]}return s};
+  const drive=(s,k)=>{for(let i=0;i<s.length;i++)s[i]=Math.tanh(s[i]*k);return s};
+  const level=(s,p=1)=>{let m=0;for(const v of s)m=Math.max(m,Math.abs(v));if(m)for(let i=0;i<s.length;i++)s[i]*=p/m;return s};
+  const fade=(s,a=.004,z=.02)=>{const n=a*SR|0,m=z*SR|0,L=s.length;for(let i=0;i<n;i++)s[i]*=i/n;for(let i=0;i<m;i++)s[L-1-i]*=i/m;return s};
+
+  // air: noise through one moving filter
+  const air=(d,f,q,amp,type='bp')=>{const o=buf(d),v=new Svf();for(let i=0;i<o.length;i++){const t=i/SR;if(!(i&31))v.set(val(f,t),val(q,t));v.go(wn());o[i]=v[type]*val(amp,t)}return o};
+  // throat: a buzzing source with wobble and roughness, breath, and a mouth shape (formants)
+  function throat({d,f,amp,breath=.1,jit=.01,rough=0,growl=0,vib=[0,5],bright=6,mouth,shift=1,sub=0}){
+    const o=buf(d),fs=mouth.map(()=>new Svf()),lp=new Svf(),bs=new Svf().set(1800,.6);let ph=rn(),cyc=0,jk=1,sh=1,gp=rn()*9,wob=0;const vp=rn()*6;
+    for(let i=0;i<o.length;i++){
+      const t=i/SR,ro=val(rough,t),base=val(f,t);wob+=(wn()-wob)*.0009;const f0=base*jk*(1+vib[0]*Math.sin(TAU*vib[1]*t+vp)+wob*jit*18),dp=f0/SR;
+      if(!(i&31)){lp.set(Math.min(14000,f0*val(bright,t)),.6);const s=val(shift,t);mouth.forEach((m,j)=>fs[j].set(m[0]*s,m[1]))}
+      ph+=dp;if(ph>=1){ph-=1;cyc++;jk=1+wn()*(jit+ro*.05);sh=1-ro*(cyc&1?.75*rn():.15*rn())}
+      let x=1-2*ph;if(ph<dp){const u=ph/dp;x-=1-(2*u-u*u)}else if(ph>1-dp){const u=(ph-1)/dp;x+=(u*u+2*u+1)} // softened corner, so high notes stay clean
+      if(sub)x+=sub*Math.sin(Math.PI*(cyc%2+ph));
+      gp+=TAU*(24+9*Math.sin(t*7+vp))/SR;const g=1-val(growl,t)*(.5+.5*Math.sin(gp+2*wob));
+      lp.go(x*sh*g);const src=lp.lp+(bs.go(wn()),bs.lp+bs.bp)*val(breath,t)*(.45+.55*(1-ph));
+      let y=0;for(let j=0;j<fs.length;j++)y+=fs[j].go(src)*mouth[j][2];
+      o[i]=y*val(amp,t);
+    }return o}
+  // struck things: bells, metal, bone, glass, wood
+  const ring=(d,ps,strike=.0)=>{const o=buf(d);for(const[f,a,dec]of ps){if(f>SR*.45)continue;const w=TAU*f/SR,r=Math.exp(-6.9/(dec*SR)),c=2*r*Math.cos(w);let y1=0,y2=-a*Math.sin(w)/r;y1=0;let e=a,p=rn()*.6;const n=Math.min(o.length,dec*1.15*SR|0);for(let i=0;i<n;i++){o[i]+=e*Math.sin(p);p+=w;e*=r}}if(strike){const n=.012*SR;for(let i=0;i<n&&i<o.length;i++)o[i]+=wn()*strike*(1-i/n)**2}return fade(o,.0008,.01)};
+  const bell=(f,d,a=1)=>ring(d,[[f*.5,.55,d],[f*1.003,.8,d*.8],[f*1.2,.75,d*.62],[f*1.5,.35,d*.4],[f*2,.8,d*.42],[f*2.007,.3,d*.4],[f*2.51,.3,d*.22],[f*3.01,.34,d*.2],[f*4.17,.2,d*.12],[f*5.43,.12,d*.07]].map(([x,y,z])=>[x,y*a,z]),.12*a);
+  const metal=(f,d,a=1)=>ring(d,[1,1.47,2.09,2.56,3.39,4.08,5.2].map((m,i)=>[f*m*rr(.985,1.015),a/(1+i*.45),d*(1-i*.11)]),.35*a);
+  const knock=(f,a=1,d=.05)=>ring(d+.02,[[f,a,d],[f*1.71,a*.6,d*.7],[f*2.63,a*.35,d*.45]],.5*a);
+  const thud=(f0,f1,d,a=1)=>{const o=buf(d);let p=0;const v=new Svf().set(420,.7);for(let i=0;i<o.length;i++){const t=i/SR;p+=TAU*(f1+(f0-f1)*Math.exp(-t*26))/SR;v.go(wn());o[i]=a*(Math.sin(p)*Math.exp(-t*5.5/d)+v.lp*.8*Math.exp(-t*32))}return fade(o,.001,.02)};
+  // things that stick and slip: hinges, wood, stone
+  const creak=(d,rate,modes,amp,irr=.25)=>{const o=buf(d),fs=modes.map(m=>new Svf().set(m[0],m[1]));let ph=0,next=1,k=0;for(let i=0;i<o.length;i++){const t=i/SR;ph+=val(rate,t)/SR;let x=0;if(ph>=next){next=ph+1+wn()*irr;k=rr(.5,1)}k*=.93;x=k*wn()*.6+k*.7;let y=0;for(let j=0;j<fs.length;j++)y+=fs[j].go(x)*modes[j][2];o[i]=y*val(amp,t)}return o};
+  // leather membrane: many tiny slaps riding on a puff of air
+  const skin=(d,amp,dens=170,f=1300)=>{const o=buf(d),v=new Svf().set(f,1.1),l=new Svf().set(f*.36,.8);let e=0;for(let i=0;i<o.length;i++){const t=i/SR,a=val(amp,t);if(rn()<dens*a/SR)e=rr(.4,1);e*=.9935;const n=wn();v.go(n*e);l.go(n*e);o[i]=(v.bp*.8+l.bp*1.2)*Math.sqrt(Math.max(0,a))}return o};
+  const flap=(size=1,soft=1)=>{const d=.3*size,b=rr(.9,1.1);return mix(d,
+    [air(d,gl([0,170*b],[.075*size,560*b],[.17*size,230*b],[d,160]),.75,cv([0,0],[.06*size,1],[.12*size,.42],[.2*size,.18],[d,0])),0,1.5],
+    [skin(d,cv([0,0],[.035*size,.8],[.1*size,.3],[.16*size,.12],[d*.9,0]),150,1050*b),0,.55*soft],
+    [thud(96,52,.13*size,.42),.03*size,.6])};
+  const crackle=(d,dens,amp=1)=>{const o=buf(d);for(let t=0;t<d;){t+=-Math.log(1-rn())/val(dens,t);if(t<d-.03)add(o,ring(.02,[[rr(900,4200),rr(.15,1)**2,rr(.004,.014)]],rr(.1,.6)),t,amp)}return o};
+  const bubbles=(d,dens,lo,hi,amp=1)=>{const o=buf(d);for(let t=0;t<d;){t+=-Math.log(1-rn())/val(dens,t);const n=rr(.03,.09);if(t<d-n){const s=buf(n),f=rr(lo,hi);let p=0;for(let i=0;i<s.length;i++){const u=i/s.length;p+=TAU*f*(1+u*u*1.1)/SR;s[i]=Math.sin(p)*Math.sin(Math.PI*Math.min(1,u*5+.02)*.5)*Math.exp(-u*4.2)}add(o,fade(s,.001,.005),t,rr(.3,1)*val(amp,t))}}return o};
+  const rattle=(d,rate,lo,hi,amp)=>{const o=buf(d);for(let t=.01;t<d-.06;t+=rr(.6,1.4)/val(rate,t))add(o,knock(rr(lo,hi),1,rr(.018,.045)),t,val(amp,t)*rr(.35,1));return o};
+  const AAH=[[800,5,1],[1250,6,.6],[2700,8,.28],[3600,9,.12]],OOH=[[380,4,1],[820,6,.4],[2500,9,.05]],ROAR=[[420,2.2,1],[860,2.8,.8],[1700,3.5,.4],[2900,4,.18]],BEAK=[[1150,4,1],[1900,5,.85],[3200,6,.4]],WOLF=[[620,1.5,1],[1250,2.5,.22],[2600,4,.05]];
+  const loop=(d,make,x=1.2)=>{const n=d*SR|0,m=x*SR|0,s=make(d+x),o=new Float32Array(n);for(let i=0;i<n;i++)o[i]=i<m?s[i]*Math.sin(i/m*Math.PI/2)+s[n+i]*Math.cos(i/m*Math.PI/2):s[i];return o};
+
+  /* ---------- the graveyard ---------- */
+  const howl=(f,d,o={})=>{const b=o.brk??1.13;return throat({d,f:gl([0,f*.58],[d*.09,f*.8],[d*.22,f*b],[d*.3,f],[d*.62,f*1.015],[d*.8,f*.9],[d,f*.55]),amp:cv([0,0],[d*.1,.45],[d*.25,1],[d*.62,.85],[d*.85,.35],[d,0]),breath:.05,jit:.004,rough:o.rough||0,vib:[.007,5.2],bright:2.6,mouth:WOLF,shift:cv([0,.75],[d*.25,1.1],[d*.7,1],[d,.7])})};
+  const trill=(f,d=.042)=>{const o=buf(d);for(let i=0;i<o.length;i++){const u=i/o.length;o[i]=Math.sin(TAU*f*i/SR*(1-.012*u))*Math.sin(Math.PI*u)**.8*(.55+.45*Math.sin(TAU*u*2.5-1))}return o};
+  const AMB={
+    volcano:()=>[loop(24,d=>mix(d,[air(d,t=>105+30*Math.sin(TAU*t/12)+16*Math.sin(TAU*t/8+1),.8,t=>.7+.2*Math.sin(TAU*t/12+2)+.1*Math.sin(TAU*t/4.8),'lp'),0,1],[air(d,t=>230+50*Math.sin(TAU*t/8),.8,t=>.5+.2*Math.sin(TAU*t/6)),0,.3]),2)],
+    cricket1:()=>{const o=buf(.32);for(let q=0;q<3;q++)add(o,trill(4350),.01+q*.062,.7+q*.15);return[o]},
+    cricket2:()=>{const o=buf(.95);for(const[t,f,g]of[[0,4350,1],[.5,4290,.75]])for(let q=0;q<3;q++)add(o,trill(f),.01+t+q*.062,g*(.7+q*.15));return[o]},
+    cricket3:()=>{const o=buf(.4);for(let q=0;q<5;q++)add(o,trill(4720,.034),.01+q*.052,.6+q*.1);return[o]},
+  };
+
+  /* ---------- the bat: sounds follow its animations beat for beat ---------- */
+  const squeal=(d,a,b,c,o={})=>throat({d,f:gl([0,a],[d*.3,b],[d,c]),amp:cv([0,0],[.012,1],[d*.55,.75],[d,0]),breath:o.breath??.3,jit:.012,rough:o.rough??.5,growl:o.growl||0,vib:o.vib||[.02,31],bright:4,mouth:[[2900,1.6,1],[4700,2.5,.6],[7200,3,.25]]});
+  const peep=(f0,f1,d)=>{const o=buf(d);let p=0;for(let i=0;i<o.length;i++){const u=i/o.length;p+=TAU*f0*Math.pow(f1/f0,u)/SR;o[i]=(Math.sin(p)+.25*Math.sin(2*p))*Math.sin(Math.PI*Math.sqrt(u))}return o};
+  const BATS={
+    flap1:()=>[flap()],flap2:()=>[flap(.94)],flap3:()=>[flap(1.06)],
+    chirp:()=>{const o=buf(.42);for(let i=0;i<5;i++)add(o,peep(rr(7400,8200),rr(3300,3800),.013),i*(.075-i*.008),.5+i*.12);return[o]},
+    shoot:()=>[mix(.24,[air(.2,gl([0,3600],[.05,1700],[.2,480]),1.1,cv([0,0],[.008,1],[.05,.5],[.2,0])),0,1],[peep(2500,760,.09),0,.38],[ring(.22,[[784,.3,.2],[1175,.2,.16],[1568,.1,.1]]),.012,.6],[thud(150,80,.07,.4),0,.7])],
+    hit:()=>[mix(.95,[thud(170,62,.17,1),0,1],[skin(.3,cv([0,1],[.08,.5],[.3,0]),420,900),0,.9],[level(squeal(.4,2300,3150,1350)),.015,.8],[flap(.75),.42,.5],[flap(.7),.63,.4]) ],
+    win:()=>[mix(3.1,[flap(1),.05,.6],
+      [air(1.05,gl([0,230],[.5,620],[.95,1500],[1.05,900]),1.4,t=>cv([0,0],[.3,.45],[.9,1],[1.05,0])(t)*(.62+.38*Math.sin(TAU*(1.6+t*2.4)*t))),.25,1],
+      [skin(.4,cv([0,0],[.03,1],[.1,.35],[.4,0]),600,850),1.3,1.5],[thud(120,44,.34,1),1.32,.9],[air(.35,gl([0,900],[.35,260]),.7,cv([0,0],[.03,1],[.35,0])),1.3,1.1],
+      [level(squeal(.82,1750,2650,2050,{rough:.32,growl:.45,breath:.22,vib:[.035,12]})),1.38,.85],[level(squeal(.26,2500,3300,2300,{rough:.25,growl:.2})),2.26,.42],[flap(),2.42,.6],[flap(.95),2.78,.5]) ],
+    death:()=>[mix(3.2,[thud(150,50,.2,1),0,1],[skin(.3,cv([0,1],[.3,0]),420,900),0,.8],[level(squeal(.62,2500,2900,980,{rough:.7})),.02,.85],[flap(1.1,1.4),.26,.55],[flap(1.05,1.4),.74,.42],[level(squeal(.34,1500,1650,1050,{rough:.35})),.82,.32],
+      [air(.86,gl([0,330],[.82,1250],[.86,1000]),2.2,t=>cv([0,0],[.7,1],[.82,1],[.86,0])(t)*(.7+.3*Math.sin(TAU*t*17))),1.08,.8],[skin(.78,t=>(.25+.75*t)*(Math.sin(TAU*t*8.5)>0?1:.25),330,1100),1.14,.55],
+      [thud(105,38,.42,1.3),1.94,1.15],[skin(.55,cv([0,1],[.12,.35],[.55,0]),700,3300),1.95,.7],[skin(.2,cv([0,1],[.2,0]),420,760),2.06,.7],[air(.7,gl([0,900],[.7,420]),1.6,cv([0,0],[.18,1],[.7,0])),2.42,.13],[level(peep(1500,1050,.16)),2.44,.09]) ],
+    wake:()=>[mix(2.3,[peep(4200,5400,.03),.14,.22],[peep(4500,5900,.03),.21,.28],[level(squeal(.13,2100,2700,2300,{rough:.1,breath:.15})),.34,.3],[level(creak(.5,cv([0,26],[.5,80]),[[420,7,1],[760,8,.8],[1300,8,.4]],cv([0,0],[.2,.7],[.5,0]),.6)),.66,.3],[skin(.52,cv([0,.1],[.3,.7],[.46,1],[.52,0]),380,900),.7,.7],
+      [air(.5,gl([0,240],[.4,700],[.5,400]),.8,cv([0,0],[.38,1],[.5,0])),.76,.7],[level(squeal(.24,2200,3000,2400,{rough:.2,breath:.2})),1.08,.5],[flap(1.15,1.2),1.2,1],[flap(1),1.64,.75]) ],
+    low:()=>[mix(1.5,[thud(66,44,.16,1),.02,.9],[thud(58,40,.18,1),.27,.65],[air(.5,gl([0,1500],[.5,2300]),2.2,t=>cv([0,0],[.2,1],[.5,0])(t)*(.75+.25*Math.sin(TAU*31*t))),.1,.26],[air(.62,gl([0,1700],[.62,850]),1.8,t=>cv([0,0],[.12,1],[.62,0])(t)*(.7+.3*Math.sin(TAU*24*t))),.72,.34],[level(squeal(.15,1750,1950,1500,{rough:.5})),.74,.1]) ]
+  };
+
+  /* ---------- the bosses: a arrives, s strikes, h is hurt, d dies. Each is built from what it is made of, not from a shared growl ---------- */
+  const say=(d,p,e,o)=>level(throat({breath:.15,jit:.012,rough:.4,bright:8,mouth:ROAR,...o,d,f:gl(...p),amp:cv(...e)}));
+  const breathy=(d,syl)=>{const o=buf(d);for(const[t,n,m,g=1]of syl){const s=buf(n),fs=m.map(f=>new Svf().set(f,5)),e=cv([0,0],[n*.3,1],[n,0]);for(let i=0;i<s.length;i++){const x=wn();s[i]=(fs[0].go(x)+.8*fs[1].go(x)+.45*fs[2].go(x)+x*.03)*e(i/SR)}add(o,s,t,g)}return level(o)};
+  const shing=(a=1)=>mix(1.7,[air(.34,gl([0,2300],[.3,7200],[.34,6000]),3,cv([0,0],[.27,1],[.34,0])),0,1.1*a],[ring(1.4,[[2210,.5,1.3],[3370,.4,1.1],[5120,.3,.8],[6890,.2,.5]]),.27,.5*a]);
+  const swish=(d,lo,hi)=>air(d,gl([0,lo],[d*.55,hi],[d,lo]),1.3,cv([0,0],[d*.55,1],[d,0]));
+  const smash=(n=26,spread=.12)=>{const o=buf(1.1);add(o,air(.05,5200,.6,cv([0,1],[.05,0])),0,1.2);for(let i=0;i<n;i++){const t=i<8?rr(0,.02):spread*-Math.log(1-rn())*1.4;if(t<.85)add(o,ring(.22,[[rr(2300,8800),rr(.2,1),rr(.04,.2)],[rr(3000,11000),rr(.1,.6),rr(.03,.12)]]),t,.45*Math.exp(-t*2.2))}return level(o)};
+  const sing=(d,fs,p,e,o={})=>{const s=buf(d);for(const f of fs)add(s,throat({d,f:gl(...p.map(([t,k])=>[t,f*k*rr(.995,1.005)])),amp:cv(...e),breath:.12,jit:.004,rough:.01,vib:[.011,rr(4.6,6)],bright:5,mouth:AAH,...o}));return level(s)};
+  const boulder=(f=1)=>mix(.7,[thud(92*f,34*f,.5,1),0,1],[knock(240*f,.8,.09),0,.8],[skin(.3,cv([0,1],[.3,0]),420,620*f),0,.9]);
+  const crack=()=>mix(.3,[knock(rr(700,1000),1,.04),0,1],[air(.12,1900,.6,cv([0,1],[.12,0])),0,.9],[knock(rr(380,560),.8,.07),.012,.9]);
+  const pebbles=(d,dens,amp)=>{const o=buf(d);for(let t=0;t<d-.08;){t+=-Math.log(1-rn())/val(dens,t);if(t<d-.08)add(o,knock(rr(300,1300),rr(.2,1),rr(.015,.05)),t,val(amp,t))}return o};
+  const splash=(d=.7)=>mix(d,[air(d,gl([0,1500],[d,650]),.6,cv([0,0],[.02,1],[.15,.4],[d,0])),0,1],[thud(130,55,.25,.8),0,.8],[bubbles(d,cv([0,70],[d,14]),320,1500),.04,.7]);
+  const whale=(d,...p)=>{const o=buf(d),f=gl(...p),e=cv([0,0],[d*.18,1],[d*.7,.8],[d,0]);let a=0;for(let i=0;i<o.length;i++){const t=i/SR;a+=TAU*f(t)*(1+.012*Math.sin(TAU*5.5*t))/SR;o[i]=e(t)*(Math.sin(a)+.45*Math.sin(2*a+.4)+.22*Math.sin(3*a)+.1*Math.sin(5*a))}return level(o)};
+  const fm=(d,f,ratio,idx,e)=>{const o=buf(d);let c=0,m=0;for(let i=0;i<o.length;i++){const t=i/SR,q=val(f,t);m+=TAU*q*val(ratio,t)/SR;c+=TAU*q/SR;o[i]=Math.sin(c+val(idx,t)*Math.sin(m))*val(e,t)}return o};
+  const spine=(n,f0,f1,gap,bounce=0)=>{const d=n*gap*1.6+.4,o=buf(d);let t=.01;for(let i=0;i<n;i++){const u=i/(n-1),f=f0*Math.pow(f1/f0,u);add(o,ring(.17,[[f,1,.13],[f*2.76,.45,.05],[f*5.4,.2,.025]],.25),t,rr(.65,1));t+=gap*(1+u*bounce)*rr(.85,1.15)}return o};
+  const snake=(d,e,r=34)=>{const o=buf(d),v=new Svf().set(5200,1.4);for(let i=0;i<o.length;i++){const t=i/SR,q=(t*val(r,t))%1;v.go(wn()*(q<.35?1-q/.35:0));o[i]=v.bp*val(e,t)}return level(o)};
+  const wheeze=(d,a,b,r)=>level(air(d,gl([0,a],[d,b]),3,t=>cv([0,0],[d*.45,1],[d,0])(t)*(.62+.38*Math.sin(TAU*r*t))));
+  const cough=(f=1)=>mix(.34,[say(.2,[[0,190*f],[.05,240*f],[.2,120*f]],[[0,0],[.012,1],[.2,0]],{breath:1.4,rough:.9,mouth:[[520,3,1],[1100,4,.8],[1900,5,.3]]}),.02,.8],[air(.09,1500,.7,cv([0,1],[.09,0])),0,.9]);
+  const ha=(f,d=.27)=>say(d,[[0,f*.92],[d*.25,f*1.22],[d,f*.74]],[[0,0],[d*.16,1],[d*.55,.6],[d,0]],{breath:.45,rough:.45,sub:.5,bright:13,mouth:[[560,3,1],[1000,4,.75],[2300,5,.25]]});
+  const bugle=(d,k=1)=>level(throat({d,f:gl([0,340*k],[d*.2,620*k],[d*.36,1330*k],[d*.68,1420*k],[d*.84,820*k],[d,360*k]),amp:cv([0,0],[d*.15,.55],[d*.38,1],[d*.7,.85],[d,0]),breath:.22,jit:.012,rough:.12,vib:[.012,9],bright:2.4,mouth:[[760,1,1],[1500,1.4,.8],[2900,3,.25]]}));
+  const fire=(d,e,k=1)=>mix(d,[air(d,gl([0,190*k],[d*.25,620*k],[d,210*k]),.6,t=>e(t)*(.75+.25*Math.sin(t*41)*Math.sin(t*17))),0,1.3],[air(d,2300,.5,t=>.3*e(t)**2),0,1],[crackle(d,t=>8+50*e(t)),0,.7]);
+  const clank=(f,a=1)=>mix(.8,[metal(f,.6,a),0,1],[thud(120,60,.12,.5),0,.8]);
+  const rev=s=>s.slice().reverse();
+  const B=[
+    // The Gravewarden: a cold whisper with no voice in it, and a scythe
+    k=>k==='a'?mix(3.4,[breathy(2.3,[[0,.7,[420,1000,2500],.8],[.62,.42,[700,1500,2700],1],[1.05,.3,[330,2100,3000],.8],[1.35,.9,[380,850,2300],1]]),0,.9],[shing(.9),1.75,.75]):k==='s'?mix(1.9,[swish(.4,420,2600),0,1.3],[shing(),.16,.8],[breathy(.5,[[0,.5,[760,1300,2600]]]),.2,.6]):k==='h'?mix(.75,[breathy(.7,[[0,.7,[290,640,1350]]]),.02,.8],[knock(980,.8,.05),0,.9],[knock(760,.7,.05),.1,.7],[knock(610,.6,.06),.22,.6]):mix(3.6,[breathy(2.8,[[0,.6,[800,1500,2700],1],[.6,2.1,[420,800,2200],.9]]),0,.9],[metal(1650,1,.5),1.6,.55],[metal(1230,.7,.5),1.86,.4],[air(.4,gl([0,900],[.4,160]),.8,cv([0,0],[.04,1],[.4,0])),2.75,.8]),
+    // Mother Ash: fire catching, and the bugle of a stag
+    k=>k==='a'?mix(3.2,[fire(3.1,cv([0,0],[.12,1],[.6,.55],[2,.6],[3.1,0])),0,.75],[bugle(2.2),.55,.62]):k==='s'?mix(1.4,[fire(1.35,cv([0,0],[.1,1],[.5,.75],[1.35,0]),1.5),0,1.2],[thud(95,38,.5,1),.03,.8]):k==='h'?mix(.6,[air(.5,gl([0,6200],[.5,3000]),.8,cv([0,0],[.01,1],[.12,.4],[.5,0])),0,.8],[crackle(.55,90),0,1.3]):mix(3.7,[bugle(1.7,.86),0,.6],[fire(3.5,cv([0,.9],[.9,.7],[2,.22],[3.5,0])),0,.8],[crackle(1.6,cv([0,30],[1.6,4])),2,.9]),
+    // The Iron Saint: steel boots, a drawn sword, a church bell, monks
+    k=>k==='a'?mix(4,[clank(330),0,.8],[clank(300),.52,.85],[clank(350),1.04,.9],[bell(131,2.8,.7),1.1,.7],[sing(2.4,[98,146.8,196],[[0,1],[2.4,1]],[[0,0],[.7,1],[1.6,.8],[2.4,0]],{mouth:OOH,bright:6}),1.1,.42]):k==='s'?mix(1.7,[swish(.3,500,1900),0,1],[metal(880,1.3,1),.27,1],[metal(1320,.9,.6),.275,.6],[thud(110,45,.25,1),.27,.8]):k==='h'?mix(.55,[metal(610,.42,1),0,1],[knock(900,.7,.05),0,.6]):mix(4.4,...[[0,520,1],[.34,390,.8],[.6,610,.7],[.78,450,.8],[.9,700,.5],[1.02,330,.9],[1.3,560,.45],[1.5,810,.3]].map(([t,f,g])=>[clank(f),t,g*.8]),[bell(98,3,.8),1.3,.85]),
+    // The Hollow King: a giant, slowly laughing
+    k=>k==='a'?mix(4,...[[0,72],[.46,69],[.9,66],[1.32,62],[1.8,56]].map(([t,f],i)=>[ha(f,.36+i*.03),t,1-i*.06]),[say(1.6,[[0,52],[.4,58],[1.6,38]],[[0,0],[.3,1],[1.6,0]],{breath:.35,rough:.7,growl:.6,sub:.7,bright:16}),2.3,.8],[thud(70,30,.8,1),0,.7]):k==='s'?mix(1.7,[drive(say(1.5,[[0,58],[.2,104],[.8,92],[1.5,44]],[[0,0],[.05,1],[.8,.85],[1.5,0]],{breath:.35,rough:.7,growl:.45,sub:.6,bright:18}),1.7),0,.9],[thud(75,28,.9,1.2),0,.9]):k==='h'?mix(.6,[ha(94,.3),0,1],[knock(330,.9,.09),0,.6]):mix(4.6,...[[0,88,.28],[.42,79,.32],[.95,68,.38],[1.65,54,.5],[2.5,40,.8]].map(([t,f,d],i)=>[ha(f,d),t,1-i*.1]),[pebbles(2,cv([0,8],[.8,24],[2,5]),cv([0,.5],[.8,1],[2,.2])),2.4,.7],[thud(66,24,1.1,1.3),3.1,1]),
+    // The Plague Doctor: a mask that wheezes, a cane, a bottle of something foul
+    k=>k==='a'?mix(3.5,[knock(820,1,.06),0,1],[knock(790,1,.06),.42,1],[knock(840,1,.06),.84,1],[wheeze(.95,800,1700,36),1.15,.6],[wheeze(1.25,1350,520,27),2.15,.75]):k==='s'?mix(1.9,[swish(.28,500,1500),0,.7],[smash(),.26,.9],[air(1.4,gl([0,6500],[1.4,3600]),.8,cv([0,0],[.06,.8],[.5,.5],[1.4,0])),.32,.5]):k==='h'?mix(.65,[cough(1.1),0,1],[cough(.95),.26,.75]):mix(4,[cough(1.05),0,1],[cough(1),.27,.9],[cough(.93),.6,.85],[cough(.84),1.1,.7],[wheeze(1.3,1300,430,17),1.6,.7],...[2.95,3.13,3.25,3.33,3.385].map((t,i)=>[knock(700+i*45,1,.06),t,.95-i*.17])),
+    // The Widow: legs skittering, and a lullaby
+    k=>k==='a'?mix(3.8,[rattle(1.5,cv([0,8],[.9,34],[1.5,22]),2100,4200,cv([0,.4],[.9,1],[1.5,.5])),0,.75],...[[1.1,523,.5],[1.6,622,.5],[2.1,587,.45],[2.55,415,1]].map(([t,f,d])=>[level(throat({d:d+.12,f:gl([0,f*.96],[.09,f],[d,f*.99]),amp:cv([0,0],[.1,1],[d*.7,.8],[d+.12,0]),breath:.2,jit:.004,vib:[.013,5.6],bright:2.6,mouth:[[560,1.4,1],[1150,3,.2]]})),t,.5])):k==='s'?mix(1.1,[rattle(.4,cv([0,30],[.4,70]),2300,4600,cv([0,.5],[.4,1])),0,1],[air(.22,6800,1.6,cv([0,0],[.03,1],[.22,0])),.14,.6],[fm(.22,gl([0,3400],[.2,480],[.22,470]),1,.6,cv([0,0],[.01,1],[.22,0])),.42,.55],[skin(.2,cv([0,1],[.2,0]),700,3300),.44,1]):k==='h'?mix(.45,[say(.26,[[0,1500],[.06,2050],[.26,1300]],[[0,0],[.01,1],[.26,0]],{rough:.55,breath:.3,bright:4,mouth:[[1900,1.6,1],[3700,3,.6]]}),0,.8],[rattle(.4,40,2400,4200,cv([0,.8],[.4,.2])),0,.5]):mix(3.7,[say(1.1,[[0,1250],[.15,1900],[.6,1500],[1.1,620]],[[0,0],[.02,1],[.6,.8],[1.1,0]],{rough:.6,breath:.35,vib:[.05,21],bright:4,mouth:[[1700,1.5,1],[3300,3,.6]]}),0,.7],[rattle(2.9,cv([0,38],[1.2,20],[2.9,2.5]),1700,3900,cv([0,.6],[1.2,1],[2.9,.5])),.7,.75]),
+    // The Bone Wyrm: a spine played like a xylophone, and a rattlesnake's tail
+    k=>k==='a'?mix(3.6,[spine(22,1250,260,.045),0,.8],[spine(18,300,1050,.042),1.15,.8],[snake(1.7,cv([0,0],[.5,1],[1.2,.9],[1.7,0]),cv([0,18],[.6,38],[1.7,30])),1.75,.6]):k==='s'?mix(1.3,[snake(.5,cv([0,.4],[.4,1],[.5,0]),44),0,.7],[knock(620,1,.09),.46,1.1],[knock(410,1,.12),.475,1.1],[spine(9,900,380,.03),.52,.7]):k==='h'?mix(.5,[spine(4,760,520,.05),0,1]):mix(4.2,[spine(16,1150,330,.04),0,.8],...Array.from({length:13},(_,i)=>{const t=.9+2.3*(1-Math.pow(1-i/13,1.7));return[spine(4,rr(420,1300),rr(380,1100),.07,-.9),t,.85-i*.045]}),[snake(1.3,cv([0,.8],[1.3,0]),cv([0,26],[1.3,5])),2.7,.4]),
+    // The Gargoyle Lord: stone that wakes up
+    k=>{const slab=(d,e)=>{const s=level(creak(d,t=>30+22*Math.sin(t*4.7)+10*Math.sin(t*13),[[150,2.5,1],[310,3,.9],[640,3,.5],[1400,2,.18]],e,.95));return add(s,level(air(d,430,.5,t=>e(t)*(.4+.6*Math.abs(Math.sin(t*23)*Math.sin(t*9.3))))),0,.7)};
+      return k==='a'?mix(4,[crack(),0,.7],[crack(),.31,.85],[slab(1.7,cv([0,0],[.3,1],[1.3,.9],[1.7,0])),.5,.8],[boulder(),2.25,1],[flap(2.4,.7),2.5,1],[flap(2.4,.7),3.15,.9],[pebbles(1.6,cv([0,22],[1.6,3]),cv([0,1],[1.6,.3])),2.3,.5]):k==='s'?mix(1.6,[slab(.5,cv([0,.4],[.45,1],[.5,0])),0,.7],[boulder(1.05),.48,1.3],[crack(),.49,1],[pebbles(1,cv([0,34],[1,4]),cv([0,1],[1,.2])),.55,.6]):k==='h'?mix(.6,[crack(),0,1.1],[pebbles(.5,30,cv([0,.9],[.5,.1])),.05,.7]):mix(4.6,[crack(),0,1],[crack(),.4,1],[crack(),.68,1],[slab(1.1,cv([0,.3],[.9,1],[1.1,0])),.5,.6],...[1.5,1.78,1.98,2.3,2.5,2.95].map((t,i)=>[boulder(1.3-i*.11),t,.7+(i===5?.5:0)]),[pebbles(3,cv([0,20],[.9,70],[3,3]),cv([0,.5],[.9,1],[3,.15])),1.3,.7])},
+    // The Moonbeast: an animal, nothing else
+    k=>k==='a'?level(howl(330,3.4,{rough:.22,brk:1.2})):k==='s'?mix(1.5,[say(.62,[[0,82],[.5,118],[.62,110]],[[0,0],[.15,.7],[.55,1],[.62,0]],{breath:.5,rough:1,growl:.85,bright:17,mouth:[[620,2.5,1],[1350,3,.9],[2500,3.5,.55]]}),0,.8],...[[.6,1],[.92,.9]].map(([t,g])=>[mix(.3,[say(.21,[[0,210],[.05,330],[.21,150]],[[0,0],[.012,1],[.12,.7],[.21,0]],{breath:.5,rough:.85,bright:13,mouth:[[700,2.5,1],[1450,3,.8],[2600,4,.4]]}),0,1],[knock(1350,.5,.03),.2,.6]),t,g])):k==='h'?say(.36,[[0,480],[.07,900],[.36,420]],[[0,0],[.015,1],[.2,.7],[.36,0]],{breath:.12,rough:.12,bright:3.4,mouth:[[1000,1.5,1],[2100,3,.4]]}):mix(4,[level(howl(300,2.3,{rough:.5,brk:1.3})),0,.9],...[[2.45,520,.32,.5],[2.95,470,.36,.38],[3.45,410,.42,.24]].map(([t,f,d,g])=>[say(d,[[0,f],[d*.3,f*1.25],[d,f*.7]],[[0,0],[.05,1],[d,0]],{breath:.15,rough:.05,bright:2.4,mouth:[[900,1.3,1],[1900,3,.2]]}),t,g])),
+    // The Drowned Priest: something calling from deep water
+    k=>k==='a'?mix(4,[whale(2.9,[0,120],[.8,205],[1.5,165],[2.2,310],[2.9,140]),.2,.75],[bubbles(3.8,cv([0,6],[1.5,26],[3.8,5]),240,1000),0,.75],[filt(air(3.8,320,.6,t=>.5+.5*Math.sin(t*2.1-1)),'lp',700),0,.7]):k==='s'?mix(1.5,[swish(.32,240,900),0,1.1],[splash(1),.26,1.2],[whale(.8,[0,330],[.2,390],[.8,130]),.24,.5]):k==='h'?mix(.55,[splash(.4),0,.9],[bubbles(.5,46,380,1500),0,1],[fm(.14,gl([0,150],[.14,560]),1,.3,cv([0,0],[.02,1],[.14,0])),.02,.7]):mix(4.5,[whale(2.6,[0,300],[.4,340],[1.5,170],[2.6,62]),0,.8],[bubbles(3.6,cv([0,16],[1.4,52],[3.6,4]),200,1250),.2,.9],[air(2.4,t=>300+240*Math.sin(TAU*(1.5*t+1.5*t*t)),3,cv([0,0],[1,.8],[2.2,1],[2.4,0])),1.7,.7]),
+    // The Fallen Seraph: glass, feathers and a choir gone wrong
+    k=>{const harp=(fs,gap,g=1)=>mix(fs.length*gap+1.5,...fs.map((f,i)=>[ring(1.4,[[f,.6,1.3],[f*2.001,.25,.8],[f*3.01,.12,.4]]),i*gap,g]));
+      return k==='a'?mix(4.4,[harp([587,698,880,1175,1397,1760,2349,2794],.075),0,.55],[sing(3.2,[587.3,698.5,880,1174.7],[[0,1],[1.9,1],[2.5,1.03],[3.2,1.04]],[[0,0],[.9,1],[2.3,.9],[3.2,0]]),.6,.65],[flap(1.6,.8),.1,.5],[flap(1.5,.8),.62,.4]):k==='s'?mix(1.9,[rev(harp([2349,2489,3322],.01)).slice(-.5*SR|0),0,.8],[sing(.75,[880,932,1245,1319],[[0,1],[.75,1.03]],[[0,0],[.03,1],[.4,.8],[.75,0]],{rough:.15,bright:7}),.46,.75],[smash(18,.2),.48,.55]):k==='h'?mix(.9,[ring(.8,[[1976,.6,.7],[2093,.55,.6],[4120,.25,.3]],.15),0,1]):mix(4.6,[sing(3,[587.3,698.5,880,1174.7],[[0,1],[.6,.98],[3,.42]],[[0,0],[.05,1],[1.6,.8],[3,0]],{vib:[.03,6.5]}),0,.7],[harp([2794,2217,1865,1480,1109,880,659,466],.17,.9),.5,.5],[smash(30,.25),2.7,.6],[skin(1.6,cv([0,.2],[.6,.7],[1.6,0]),260,2600),2.8,.6])},
+    // The Eclipse: not alive, not natural. Sound that runs backwards and then stops
+    k=>k==='a'?mix(4.4,[level(fm(2.5,gl([0,55],[2.5,98]),1.414,cv([0,.5],[2.5,9]),t=>(t/2.5)**2.6)),0,.8],[level(air(2.5,gl([0,240],[2.5,5200]),1.6,t=>(t/2.5)**5)),0,.5],[thud(98,32,1.3,1.4),2.72,1.2],[level(fm(1.6,gl([0,73],[1.6,69]),2.76,cv([0,6],[1.6,.2]),cv([0,1],[1.6,0]))),2.72,.7]):k==='s'?mix(1.6,[level(fm(.42,gl([0,180],[.42,1500]),1.31,3,t=>(t/.42)**2)),0,.5],[level(fm(1.05,gl([0,1900],[.25,420],[1.05,62]),.503,cv([0,2],[.3,8],[1.05,3]),cv([0,1],[.5,.7],[1.05,0]))),.44,.85],[thud(90,30,.7,1),.44,.8]):k==='h'?mix(.5,...[0,.07,.12,.2].map((t,i)=>[level(fm(.055+.02*(i&1),[620,310,930,205][i],1.73,5,cv([0,1],[.06,1],[.075,0]))),t,.8])):mix(5,[level((()=>{const o=buf(3.4);for(let j=0;j<6;j++){let p=rn()*6;for(let i=0;i<o.length;i++){const t=i/SR,u=((j/6)-t*.16*(1+t*.5)%1+2)%1,f=48*Math.pow(2,u*5.5);p+=TAU*f/SR;o[i]+=Math.sin(p+1.5*Math.sin(p*1.414))*Math.sin(Math.PI*u)**2}}for(let i=0;i<o.length;i++)o[i]*=cv([0,.4],[.2,.8],[3.3,1],[3.4,0])(i/SR);return o})()),0,.75],[level(rev(air(1.5,gl([0,4200],[1.5,200]),1.2,cv([0,1],[1.5,0])))),1.9,.45],[thud(84,26,1.3,1.5),3.65,1.3]) ];
+  const make=n=>{seed=[...n].reduce((a,c)=>Math.imul(a,31)+c.charCodeAt(0)|0,7);const m=/^b(\d+)([ashd])$/.exec(n),ch=(m?[B[+m[1]](m[2])]:(AMB[n]||BATS[n])()).map(s=>Float32Array.from(s)),isLoop=/^(wind|crickets|torch|volcano)$/.test(n);
+    // take away rumble too low to hear, then bring every sound to the same strength
+    let pk=0;for(const s of ch){if(!isLoop){const v=new Svf().set(28,.7);for(let i=0;i<s.length;i++){v.go(s[i]);s[i]=v.hp}fade(s,.002,.03)}for(const v of s)pk=Math.max(pk,Math.abs(v))}
+    let hot=0;for(const s of ch){const w=.05*SR|0;let e=0;for(let i=0;i<s.length;i++){e+=s[i]*s[i]-(i>=w?s[i-w]**2:0);hot=Math.max(hot,e/w)}}
+    const g=Math.min(.92/pk,.3/Math.sqrt(hot||1));for(const s of ch)for(let i=0;i<s.length;i++)s[i]*=g;return ch};
+  return{SR,make,names:[...Object.keys(AMB),...Object.keys(BATS),...B.flatMap((_,i)=>[...'ashd'].map(k=>'b'+i+k))]};
+}
+/* ---------- night, bat and boss sounds: made in the background at the start, played through their own hall ---------- */
+const FX={raw:{},buf:{},live:new Set(),out:null,hall:null,made:false};
+function fxSetup(){ // once the sound system exists
+  if(FX.out)return; const c=AC.createDynamicsCompressor();c.threshold.value=-10;c.ratio.value=4;c.connect(AC.destination);FX.out=AC.createGain();FX.out.connect(c);
+  const n=AC.sampleRate*3|0,b=AC.createBuffer(2,n,AC.sampleRate);for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);let l=0;for(let i=0;i<n;i++){const k=i/n;l+=(Math.random()*2-1-l)*(.5-.42*k);d[i]=l*Math.pow(1-k,3.4)*Math.min(1,i/900)}}
+  FX.hall=AC.createConvolver();FX.hall.buffer=b;FX.hall.connect(FX.out);
+  if(FX.made)return;FX.made=true;
+  const order=synthLib().names,slow=()=>{const L=synthLib(),l=order.filter(k=>!FX.raw[k]);(function next(){const k=l.shift();if(k){FX.raw[k]=L.make(k);setTimeout(next,60)}})()}; // for browsers that refuse a worker
+  try{const u=URL.createObjectURL(new Blob([synthLib.toString()+';const L=synthLib();onmessage=e=>{for(const n of e.data){const c=L.make(n);postMessage([n,c],c.map(a=>a.buffer))}}'],{type:'text/javascript'})),k=new Worker(u);let left=order.length;
+    k.onmessage=e=>{FX.raw[e.data[0]]=e.data[1];if(!--left){k.terminate();URL.revokeObjectURL(u)}};k.onerror=()=>{k.terminate();slow()};k.postMessage(order)}catch{slow()}
+}
+function fx(n,{g=1,echo=0,pan=0,loop=false,rate=1,tag='',at=0}={}){
+  if(!soundOn()||!FX.raw[n])return null;
+  if(!FX.buf[n]){const c=FX.raw[n],b=AC.createBuffer(c.length,c[0].length,32000);c.forEach((s,i)=>b.copyToChannel(s,i));FX.buf[n]=b}
+  const t=AC.currentTime,s=AC.createBufferSource(),v=AC.createGain(),p=AC.createStereoPanner();s.buffer=FX.buf[n];s.loop=loop;s.playbackRate.value=rate;p.pan.value=clamp(pan,-1,1);
+  if(loop){v.gain.value=0;v.gain.setTargetAtTime(g,t,.5)}else v.gain.value=g;
+  s.connect(p).connect(v).connect(FX.out);if(echo){const e=AC.createGain();e.gain.value=echo;v.connect(e).connect(FX.hall)}
+  const o={n,tag,stop(d=.15){FX.live.delete(o);const t=AC.currentTime;v.gain.cancelScheduledValues(t);v.gain.setTargetAtTime(0,t,d);s.stop(t+d*6)}};
+  s.onended=()=>FX.live.delete(o);s.start(t,at);FX.live.add(o);return o;
+}
+const fxStop=(tag,d)=>{for(const o of[...FX.live])if(o.tag===tag)o.stop(d)};
+/* the graveyard at night: a volcano far away, and one or two cricket chirps every 5 to 10 seconds. It plays with the music off too */
+let bed=null,cricketAt=0,cricketN=0;
+function nightSound(){
+  const on=soundOn()&&focused&&!!FX.raw.volcano;
+  if(!on){if(bed){bed.stop(.1);bed=null}return}
+  if(!bed){bed=fx('volcano',{g:.16,echo:.06,loop:true});cricketAt=AC.currentTime+3}
+  if(AC.currentTime>=cricketAt){cricketAt=AC.currentTime+rnd(5,10);cricketN=(cricketN+1+(Math.random()*2|0))%3;fx('cricket'+(cricketN+1),{g:.13*rnd(.6,1),echo:.12,pan:rnd(-.85,.85),rate:rnd(.95,1.05)})}
+}
+/* bosses: a arrives, s strikes, h is hurt, d dies. LV is how loud each one came out, so all twelve end up equally loud */
+const LV=[[-17,-16,-19,-16],[-13,-16,-22,-13],[-18,-20,-26,-17],[-18,-17,-24,-19],[-24,-20,-21,-22],[-15,-17,-21,-15],[-16,-21,-23,-18],[-19,-20,-28,-19],[-13,-18,-20,-13],[-13,-14,-21,-13],[-13,-17,-23,-13],[-17,-15,-19,-18]];
+let bossCry=0;
+function sndFoe(k,b=boss){
+  const i=b.i,hurt=k==='h';if(hurt){if(!AC||AC.currentTime<bossCry)return;bossCry=AC.currentTime+rnd(1.5,2.3)}else{fxStop('boss',.05);if(AC)bossCry=AC.currentTime+1}
+  fx('b'+i+k,{g:(hurt?.55:.8)*clamp(Math.pow(10,((hurt?-21:-16)-LV[i]['ashd'.indexOf(k)])/20),.65,1.6),echo:hurt?.12:.3,pan:.6*dot(norm(b.pos),camR),tag:'boss'});
+}
+/* the bat: its sounds start with its animations */
+const BATG={hit:.8,win:.8,death:.95,wake:.6};
+let flapN=0,squeakIn=6,poundIn=0,shotIn=0;
+function sndBat(k){if(!BATG[k])return;fxStop('bat',.03);fx(k,{g:BATG[k],echo:.05,tag:'bat',at:actor.t})}
+function batSounds(dt,beat0){
+  if(!dt)return; const k=actor.k;
+  if((k==='fly'||k==='low')&&Math.floor(beat0-.1)!==Math.floor(actor.beat-.1)){flapN=(flapN+1+(Math.random()*2|0))%3;fx('flap'+(flapN+1),{g:.1*rnd(.85,1.15),rate:rnd(.94,1.06)})}
+  if(k==='low'){poundIn-=dt;if(poundIn<=0){poundIn=1.6;fx('low',{g:.6,tag:'bat'})}}else poundIn=0;
+  if(k==='fly'&&(squeakIn-=dt)<0){squeakIn=rnd(9,16);fx('chirp',{g:.22,echo:.05})}
+  shotIn-=dt;if(shotIn<=0&&shots.some(s=>s.t===0)){shotIn=.1;fx('shoot',{g:.4,echo:.05,rate:rnd(.95,1.05)})}
+}
+
 /* ---------- own hit sound: keeps only the first hit in the file ---------- */
 let custom=store.get('hit',null),customBuf=null; // {name,rate,pcm: base64 of 16-bit mono}
 function playCustom(v,rate){
@@ -560,6 +779,7 @@ for(const e of['pointerdown','pointerup','click','keydown'])addEventListener(e,(
 /* bosses have their own tracks, training shares a calm one, and the waltz plays everywhere else */
 const musicFor=()=>state==='cine'?0:/play|count|pause/.test(state)?(mode==='boss'?(bossN<PER?level:0):CALM):WALTZ;
 function musicTick(){
+  nightSound();
   const lv=musicFor(), on=lv>0&&soundOn()&&S.mus!=='0';
   if(mus&&(!on||mus.lv!==lv)){const m=mus,t=AC.currentTime;mus=null;m.g.gain.cancelScheduledValues(t);m.g.gain.setTargetAtTime(0,t,.35);for(const a of m.src)a.stop(t+2.5)}
   if(!on)return;
@@ -578,10 +798,10 @@ const MODES={
   rush:{n:'Rush',d:'Skulls fly at you. Hit them before they reach you. Three lives.'},
   boss:{n:'Boss hunt',d:'Three levels, four bosses each, and every level is faster. Your bat spits non-stop. Only the head counts, and it never stops moving. Hits stun it, but every miss feeds its wrath, and then it strikes back.'}
 };
-const bestKey=m=>['best',m,S.gun,S.flight,S.fire,S.size].join('.')+(S.view==='tank'?'.tank':'');
+const bestKey=m=>mouseOn?'best.'+m+'.mouse.'+S.size:['best',m,S.gun,S.flight,S.fire,S.size].join('.')+(S.view==='tank'?'.tank':'');
 let state='menu',mode='pop',targets=[],bits=[],shots=[],texts=[],score,streak,bestStreak,hits,misses,fired,onT,ranT,timeLeft,count,lives,spawnT,offT,sumHit,flowDir,trackC,flash=0,boss=null,bossN=0,bossWait=0,level=1,levelT=0,fireT=0,health=100,healthLag=100,bestOld=0,banner=0,passed=false,newBest=false,shown=0;
 function start(m){
-  audio(); goFull(); mode=m; targets=[];bits=[];shots=[];texts=[];score=streak=bestStreak=hits=misses=fired=onT=ranT=spawnT=offT=sumHit=0;
+  audio(); fxStop('boss',.1); setMouse(wantMouse(S.ctl==='auto'?getPad():null)); grabMouse(); goFull(); mode=m; targets=[];bits=[];shots=[];texts=[];score=streak=bestStreak=hits=misses=fired=onT=ranT=spawnT=offT=sumHit=0;
   timeLeft=m==='boss'?1e9:60;boss=null;bossN=0;level=1;levelT=0;bossWait=.6;fireT=0;health=healthLag=100;cine=null;bestOld=store.get(bestKey(m),0);banner=0;passed=newBest=false;count=3;lives=3;trackC=0;flowDir={y:0,e:0,h:rnd(0,6.28)}; if(!getPad())kbThr=trimThrottle();
   levelOut(); show(null); state='count'; cue='wake'; if(document.activeElement)document.activeElement.blur();
 }
@@ -717,7 +937,7 @@ let seen='';const fitScreen=()=>{const k=innerWidth+'x'+innerHeight+'x'+$('fit')
 addEventListener('resize',resize);resize();
 function setCam(){
   F=(W/2)/Math.tan(S.fov*D2R/2); let c;
-  if(S.view==='tank'){ // level camera behind the drone, turning only when the gun nears the edge
+  if(S.view==='tank'&&!mouseOn){ // level camera behind the drone, turning only when the gun nears the edge
     if(Math.abs(aim[1])<.9){const lim=S.fov*.28*D2R,e=headingOf(aim)-viewYaw,d=Math.atan2(Math.sin(e),Math.cos(e));if(Math.abs(d)>lim)viewYaw+=d-Math.sign(d)*lim}
     c=qmul(qax(0,1,0,-viewYaw),qax(1,0,0,-3*D2R));
   }else c=qmul(q,qax(1,0,0,S.tilt*D2R));
@@ -1128,11 +1348,11 @@ function dronePos(){return add(add([0,0,0],camUp,-2.1),camB,-5.4)}
 const actor=new BAT.Actor(),BSIZE=.86;let aimW=1,sinceShot=9,shotPose=null,lastBatT=0;
 function drawBat(dt){
   // the body follows the real attitude, seen from a little higher up and leaning into each stick move; the head looks along the true flight direction. None of the animations touch the flight itself
-  if(cue){if(cue!==actor.k||cue==='hit')actor.play(cue);cue=''}
+  if(cue){if(cue!==actor.k||cue==='hit'){actor.play(cue);sndBat(cue)}cue=''}
   else if((state==='menu'||state==='cal')&&actor.k!=='fly')actor.play('fly');
   else if(actor.k==='fly'||actor.k==='low'){const weak=(state==='play'||state==='pause')&&(mode==='boss'?health<30:mode==='rush'&&lives===1);if(weak!==(actor.k==='low'))actor.play(weak?'low':'fly')}
-  const t0=actor.t,k0=actor.k;actor.step(dt,(7+(state==='play'?st.t:.4)*17)/6.2832);
-  const at=dronePos(),a=len(w),lift=(S.view==='tank'?34:S.tilt+24)*D2R,sl=Math.sin(lift),cl=Math.cos(lift);
+  const t0=actor.t,k0=actor.k,beat0=actor.beat;actor.step(dt,(7+(state==='play'?st.t:.4)*17)/6.2832);
+  const at=dronePos(),a=len(w),lift=(S.view==='tank'&&!mouseOn?34:S.tilt+24)*D2R,sl=Math.sin(lift),cl=Math.cos(lift);
   const qv=a>.01?qmul(q,qax(w[0]/a,w[1]/a,w[2]/a,Math.min(.45,a*.05))):q; let A=[[1,0,0],[0,1,0],[0,0,-1]].map(v=>{const p=qrot(qv,v),c=cross(camR,p),d=dot(camR,p);return[0,1,2].map(i=>p[i]*cl+c[i]*sl+camR[i]*d*(1-cl))});
   const o={...actor.now},was=(t,k)=>k0===k&&actor.k===k&&t0<t&&actor.t>=t;
   if(actor.k==='death'){ // the fall is straight down and always ends on the ground
@@ -1143,6 +1363,7 @@ function drawBat(dt){
   }
   if(was(1.3,'win'))for(let i=0;i<60;i++){const n=i/60*6.2832,v=rnd(3,6);bits.push({p:add(at,camUp,.4),v:[0,1,2].map(j=>(camR[j]*Math.cos(n)+camUp[j]*Math.sin(n))*v),t:rnd(-.4,0),hue:'ember'})}
   if(was(.02,'hit')||was(.02,'death'))for(let i=0;i<14;i++)bits.push({p:at.map(x0=>x0+rnd(-.3,.3)),v:[rnd(-3,3),rnd(-1,4),rnd(-3,3)],t:rnd(-.1,.1),hue:'fur'});
+  batSounds(dt,beat0);
   // every shot jolts the head and body a little, on top of whatever the bat is doing
   sinceShot+=dt;if(shots.some(s=>s.t===0))sinceShot=0;const sp=BAT.ANIM.shoot.at(Math.min(sinceShot,.3),0);shotPose=shotPose||{};for(const n of['reach','z','mouth','nod','ear','pitch']){shotPose[n]=(shotPose[n]||0)+(sp[n]-(shotPose[n]||0))*(1-Math.exp(-dt*60));o[n]+=shotPose[n]}o.mouth=Math.min(1,o.mouth);
   aimW+=((actor.k==='fly'||actor.k==='low'||actor.k==='hit'?1:0)-aimW)*(1-Math.exp(-dt*9));
@@ -1250,7 +1471,7 @@ const BOSSES=[
   {n:'The Fallen Seraph',hp:38,r:1.1,hy:76,den:16.5,way:'sweep',v:1,rage:.08,volley:2,dmg:16,art:trim(seraph())},
   {n:'The Eclipse',hp:70,r:1.75,hy:92,den:18,way:'all',v:1,rage:.1,volley:3,dmg:17,big:true,art:trim(eclipse())}], PER=4, LEVELS=BOSSES.length/PER;
 const BOSS_D=17, pace=()=>[1,1.3,1.65][level-1]; // every level: faster bosses, quicker wrath, shorter warnings, faster skulls
-function spawnBoss(){const b=BOSSES[(level-1)*PER+bossN];boss={...b,v:b.v*pace(),rage:b.rage*Math.sqrt(pace()),max:b.hp,r:b.r*Math.sqrt(parseFloat(S.size)),born:9,age:0,clock:0,stun:0,charge:0,wrath:0,yaw:0,el:8,mid:headingOf(camF)/D2R,leg:null,wait:0,phase:b.way,phaseT:0};moveBoss(0);sndRise()}
+function spawnBoss(){const i=(level-1)*PER+bossN,b=BOSSES[i];boss={...b,i,v:b.v*pace(),rage:b.rage*Math.sqrt(pace()),max:b.hp,r:b.r*Math.sqrt(parseFloat(S.size)),born:9,age:0,clock:0,stun:0,charge:0,wrath:0,yaw:0,el:8,mid:headingOf(camF)/D2R,leg:null,wait:0,phase:b.way,phaseT:0};moveBoss(0);sndFoe('a')}
 function moveBoss(dt){ // a boss never rests, stunned or not, and gets faster as it weakens
   const b=boss,sp=b.v*(1+.5*(1-b.hp/b.max));b.clock+=dt*sp;
   if(b.way==='all'){b.phaseT-=dt;if(b.phaseT<=0){b.phase=['sweep','dash','blink'].filter(p=>p!==b.phase)[Math.random()*2|0];b.phaseT=5/pace();b.leg=null;b.wait=.3}}
@@ -1279,21 +1500,21 @@ function updateBoss(dt){
   else{
     boss.age+=dt;boss.flash=Math.max(0,(boss.flash||0)-dt);boss.stun=Math.max(0,boss.stun-dt);moveBoss(dt);
     if(boss.charge>0){boss.charge-=dt;if(boss.charge<=0){ // it strikes
-      boss.wrath=.3;sndRoar();const yaw=headingOf(boss.pos),el=Math.asin(boss.pos[1]/boss.dist);
+      boss.wrath=.3;sndFoe('s');const yaw=headingOf(boss.pos),el=Math.asin(boss.pos[1]/boss.dist);
       for(let i=0;i<boss.volley;i++){const o=(i-(boss.volley-1)/2);const t={r:.62*Math.sqrt(parseFloat(S.size)),born:.05,life:1e9,dwell:0,hue:'fire',spd:(5.4+i*.8)*pace(),dmg:boss.dmg};place(t,dirOf(yaw+o*9*D2R,clamp(el+(boss.volley>2&&i!==1?-3:2)*D2R,-.1,.3)),BOSS_D-2);targets.push(t)}}}
     else if(boss.wrath>=1&&boss.stun<=0){boss.charge=.95/pace();sndCharge()}
   }
   for(const t of[...targets]){t.dist-=t.spd*dt;place(t,norm(t.pos),Math.max(.1,t.dist));if(Math.random()<dt*22)bits.push({p:t.pos.slice(),v:[rnd(-1,1),rnd(0,2),rnd(-1,1)],t:.2,hue:'hot'});
-    if(t.dist<6.6){targets.splice(targets.indexOf(t),1);health-=t.dmg;flash=1;cue='hit';streak=0;sndHurt();if(health<=0){health=0;return die()}}}
+    if(t.dist<6.6){targets.splice(targets.indexOf(t),1);health-=t.dmg;flash=1;cue='hit';streak=0;if(health<=0){health=0;return die()}}}
   fireT-=dt;if(fireT>0||!boss||boss.age<1.5)return; fireT+=.16;if(fireT<0)fireT=0; // the bat spits a steady stream; every miss feeds the boss's wrath
   fired++;const t=targets.filter(aimedAt).sort((a,b)=>a.dist-b.dist)[0];
   if(t)return kill(t);
   if(aimedAt(boss)){
     boss.hp--;hits++;streak++;bestStreak=Math.max(bestStreak,streak);const pts=10*(1+Math.min(4,Math.floor(streak/5)))*level;score+=pts;
     if(boss.charge>0){boss.charge=0;boss.wrath=.4;texts.push({pos:boss.pos,s:'INTERRUPTED',t:0})}
-    boss.stun=.4;boss.flash=.06;boss.wrath=Math.max(0,boss.wrath-.08);sndHit(false);const at=add(boss.pos,[rnd(-1,1),rnd(-1,1),0],.9);shots.push({pos:at,t:0});burst(at,3,4);
-    if(boss.hp<=0){const n=(boss.big?1000:250+bossN*50)*level;score+=n;texts.push({pos:boss.pos,s:'+'+n,t:-.6});burst(boss.pos,boss.big?90:45,boss.big?11:8);if(boss.big)sndBest();sndBossDown();cue='win';targets=[];health=Math.min(100,health+20);bossN++;boss=null;bossWait=bossN<PER?2.4:level<LEVELS?3:1.6}
-  }else{misses++;streak=Math.max(0,streak-1);boss.wrath=Math.min(1,boss.wrath+(boss.stun>0?0:boss.rage));shots.push({pos:aim.map(v=>v*40),t:0});sndSpit()}
+    boss.stun=.4;boss.flash=.06;boss.wrath=Math.max(0,boss.wrath-.08);sndHit(false);if(boss.hp>0)sndFoe('h');const at=add(boss.pos,[rnd(-1,1),rnd(-1,1),0],.9);shots.push({pos:at,t:0});burst(at,3,4);
+    if(boss.hp<=0){const n=(boss.big?1000:250+bossN*50)*level;score+=n;texts.push({pos:boss.pos,s:'+'+n,t:-.6});burst(boss.pos,boss.big?90:45,boss.big?11:8);if(boss.big)sndBest();sndFoe('d');cue='win';targets=[];health=Math.min(100,health+20);bossN++;boss=null;bossWait=bossN<PER?2.4:level<LEVELS?3:1.6}
+  }else{misses++;streak=Math.max(0,streak-1);boss.wrath=Math.min(1,boss.wrath+(boss.stun>0?0:boss.rage));shots.push({pos:aim.map(v=>v*40),t:0});}
 }
 /* big serif lettering for the dramatic moments, reduced to chunky dots */
 const maskCache={};
@@ -1420,7 +1641,7 @@ function render(dt){
 /* everything on the display is laid out in units of ui, so it keeps its size while its edges get finer */
 function crosshair(){
   const z=ui,p=project(aim.map(v=>v*20)),m=12*z;
-  if(S.gun==='path'&&S.view!=='tank')box(W/2-1,H/2-1,2,2,P.white);
+  if(S.gun==='path'&&S.view!=='tank'&&!mouseOn)box(W/2-1,H/2-1,2,2,P.white);
   if(p&&p.x>0&&p.x<W&&p.y>0&&p.y<H){
     const a=Math.round(p.x),b=Math.round(p.y),t=z>1?1:0; // t: half the arm's thickness
     for(const[g,c]of[[1,P.black],[0,P.white]])for(const s of[-1,1]){const n=6*z,o=4*z;
@@ -1451,7 +1672,7 @@ function bar2(a,b,w0,h0,k,c,over){if(!over){box(a-3,b-3,w0+6,h0+6,P.black);frame
 function hud(dt){const z=ui,LX=7*z+Math.round(INS.l*U),RX=W-7*z-Math.round(INS.r*U),TY=Math.round(INS.t*U);
   const tt=st.src==='touch',B=tt&&H>W?Math.round(H-(2*thumbR()+84+INS.b)*U):H-Math.round(INS.b*U); // B: the boss bar sits above the thumbs when the phone is upright
   if(tt){const c=state==='count';thumbStick('l',st.y,thumbAxis(thumbs.l)[1],c&&'CLIMB + TURN');thumbStick('r',st.r,st.p,c&&'FLY + LEAN')}
-  else{stick(26*z,H-26*z,st.y,st.t*2-1,S.gun==='path'?holdThrottle():null);stick(W-27*z,H-26*z,st.r,st.p)}
+  else if(!mouseOn){stick(26*z,H-26*z,st.y,st.t*2-1,S.gun==='path'?holdThrottle():null);stick(W-27*z,H-26*z,st.r,st.p)}
   const mult=1+Math.min(4,Math.floor(streak/(mode==='track'?10:5)));
   text('SCORE',LX,TY+6*z,P.yellow);text(String(Math.round(score)).padStart(6,'0'),LX,TY+16*z,P.white);if(streak>=1)text('COMBO '+Math.floor(streak)+(mult>1?' X'+mult:''),LX,TY+28*z,P.white);
   text('TIME',W/2,TY+6*z,P.yellow,1,.5);text(mode==='boss'?Math.floor(ranT/60)+':'+String(Math.floor(ranT%60)).padStart(2,'0'):Math.ceil(Math.max(0,timeLeft)),W/2,TY+16*z,P.white,2,.5);
@@ -1465,10 +1686,10 @@ function hud(dt){const z=ui,LX=7*z+Math.round(INS.l*U),RX=W-7*z-Math.round(INS.r
     else if(bossN>0&&bossWait>.4)grand('FOE VANQUISHED',H*.42,P.yellow,clamp((2.4-bossWait)*2,0,1),H*.11);
   }
   if(banner>0){banner-=dt;grand('NEW BEST',H*.3,performance.now()%300<150?P.yellow:P.white,clamp(Math.min(banner*2,(2.2-banner)*4),0,1),H*.17)}
-  text(S.flight.toUpperCase(),RX,TY+6*z,P.yellow,1,1);text(len(vel).toFixed(1)+' M/S',RX,TY+16*z,P.white,1,1);
+  if(mouseOn){text('MOUSE',RX,TY+6*z,P.yellow,1,1);if(!locked()&&lockFails<4&&state==='play')text('CLICK TO HOLD THE POINTER',W/2,Math.round(H*.6),P.dim,1,.5)}else{text(S.flight.toUpperCase(),RX,TY+6*z,P.yellow,1,1);text(len(vel).toFixed(1)+' M/S',RX,TY+16*z,P.white,1,1)}
   if(mode==='rush')text('LIVES '+lives,RX,TY+28*z,P.white,1,1);if(mode==='track')text('ON '+(ranT?Math.round(100*onT/ranT):0)+'%',RX,TY+28*z,P.white,1,1);
   const my=Math.max(Math.round(H*.3),mode==='boss'?TY+66*z:0);
-  if(state==='count'){text(Math.ceil(count),W/2,my-14*z,P.yellow,5,.5);wrapText(mode==='boss'?'Stay on its head to stun it. Miss too often and it strikes back.':tt?S.gun==='path'?'Push your right thumb up to fly forward. Let go on the left to hold your height.':'Your right thumb aims the gun. Your left thumb turns.':S.gun==='path'&&S.flight!=='acro'?'Throttle to the green mark. Hold pitch forward to keep flying.':S.gun==='path'?'Throttle to the green mark to hold your height.':'Sticks aim the gun. Throttle does nothing here.',my+34*z,P.white,tt&&W>H?W-2*(thumbRest(INS.l>INS.r?'l':'r')[0]*(INS.l>INS.r?1:-1)+(INS.l>INS.r?0:VW)+thumbR()+6)*U:W)}
+  if(state==='count'){text(Math.ceil(count),W/2,my-14*z,P.yellow,5,.5);wrapText(mouseOn?mode==='boss'?'Aim with the mouse and stay on its head to stun it. Miss too often and it strikes back.':'Just aim with the mouse. Your bat shoots by itself.':mode==='boss'?'Stay on its head to stun it. Miss too often and it strikes back.':tt?S.gun==='path'?'Push your right thumb up to fly forward. Let go on the left to hold your height.':'Your right thumb aims the gun. Your left thumb turns.':S.gun==='path'&&S.flight!=='acro'?'Throttle to the green mark. Hold pitch forward to keep flying.':S.gun==='path'?'Throttle to the green mark to hold your height.':'Sticks aim the gun. Throttle does nothing here.',my+34*z,P.white,tt&&W>H?W-2*(thumbRest(INS.l>INS.r?'l':'r')[0]*(INS.l>INS.r?1:-1)+(INS.l>INS.r?0:VW)+thumbR()+6)*U:W)}
   if(state==='count'&&tt&&H>W)wrapText('Turn your phone sideways for a better view.',Math.round(H*.5),P.yellow);
   noticeT-=dt;if(noticeT>0)text(notice.toUpperCase(),W/2,my,P.yellow,1,.5);
   else if(offT>.6)wrapText('CROSSHAIR LOST. LEVELLING IN '+Math.ceil(3-offT),my,P.yellow);
@@ -1493,17 +1714,17 @@ function menuStep(d){navKeys=true;const l=buttonsOn(),i=l.indexOf(document.activ
 function menuSide(d){const b=document.activeElement;if(b&&b.turn)b.turn(d);else menuStep(d)}
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>menuPage(b.dataset.go)));
 const leave=()=>{menuPage(mode==='boss'?'home':'train');menu()};
-function menu(){state='menu';targets=[];levelOut();drawModes();show('menu')}
+function menu(){state='menu';fxStop('boss',.2);targets=[];levelOut();drawModes();show('menu')}
 let resumeTo='play';
 function pause(why){if(state!=='play'&&state!=='count')return;resumeTo=state;state='pause';$('pauseWhy').textContent=why||'';show('pause')}
-function resume(){audio();if(!padLost||!getPad())active=null;padLost=false;gone=0;show(null);state='count';count=2}
+function resume(){audio();if(!padLost||!getPad())active=null;padLost=false;gone=0;show(null);state='count';count=2;grabMouse()}
 $('again').onclick=()=>start(mode);$('toMenu').onclick=$('quit').onclick=leave;$('resume').onclick=resume;
 addEventListener('keydown',e=>{
   const field=/INPUT|SELECT/.test(e.target.tagName);if(field)return; keys[e.code]=true;if(/^Key[WASD]$|^Arrow/.test(e.code)&&!coarse)setTouch(false);
   if((state==='play'||state==='count')&&/Arrow|Space/.test(e.code))e.preventDefault();
   if(/^Arrow/.test(e.code)&&document.querySelector('.screen.on')&&state!=='cal'){e.preventDefault();if(/Up|Down/.test(e.code))menuStep(e.code==='ArrowDown'?1:-1);else menuSide(e.code==='ArrowRight'?1:-1)}
   if(e.code==='KeyF'&&!e.repeat&&!e.ctrlKey&&!e.metaKey)toggleFull();
-  if(e.code==='Escape'){if(menuBack());else if(state==='pause')resume();else if(state==='cal')endCal();else pause()}
+  if(e.code==='Escape'){if(performance.now()-unlockAt<250);else if(menuBack());else if(state==='pause')resume();else if(state==='cal')endCal();else pause()}
   if(e.code==='KeyR'&&state==='play')recover('Levelled out');
   if(e.code==='Enter'&&state==='cine')cine.t=cine.dur;
   else if(e.code==='Enter'&&state==='over'&&e.target.tagName!=='BUTTON')start(mode);
@@ -1511,7 +1732,7 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>keys[e.code]=false);
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;thumbs.l=thumbs.r=null;pause('The window lost focus.');focused=false;musicTick()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){thumbs.l=thumbs.r=null;pause('You left the game.');focused=false;musicTick()}else focused=true});
-for(const n of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(n,()=>{drawFull();if(!fsNow())pause('You left full screen.')});
+for(const n of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(n,()=>{fullAt=performance.now();drawFull();if(!fsNow())pause('You left full screen.')});
 $('tPause').onclick=()=>pause();
 for(const e of['gamepadconnected','gamepaddisconnected'])addEventListener(e,()=>{padTxt=''});
 
@@ -1554,16 +1775,19 @@ function updateCal(dt){
 }
 let padTxt='';
 function padStatus(){
-  const p=getPad(),k=p&&padKind(p),c=p&&calFor(p),n=p&&padName(p);
+  const p=S.ctl==='auto'?getPad():null,k=p&&padKind(p),c=p&&calFor(p),n=p&&padName(p);
   const t=!p&&touchOn?'Touch controls ready. Put a thumb on each side of the screen and they work like the two sticks. Turn your phone sideways.'
-    :!p&&lastPad?(padKind({id:lastPad})==='radio'?'Waiting for your radio. Move a stick to wake it up.':padName({id:lastPad})+' remembered. Press any button on it to connect.')+' The keyboard works until then.'
+    :!p&&S.ctl==='mouse'?'Mouse chosen in Settings. Just point, and your bat shoots by itself.'
+    :!p&&S.ctl==='keys'?'Keyboard chosen in Settings.'
+    :!p&&lastPad?(padKind({id:lastPad})==='radio'?'Waiting for your radio. Move a stick to wake it up.':padName({id:lastPad})+' remembered. Press any button on it to connect.')+(mouseOn?' The mouse works until then.':' The keyboard works until then.')
+    :!p&&mouseOn?'Mouse ready: just point, and your bat shoots by itself. To fly for real, plug in a controller or radio, then press a button or move a stick.'
     :!p?'No controller or radio found yet. Plug one in, then press a button or move a stick. The keyboard works until then.'
     :k==='radio'?(c?'Radio ready: ':'Radio found, calibrate it once before you play: ')+n
     :k==='pad'?n+' ready'+(c?', calibrated.':'. Calibrate only if it drifts or feels off.')
     :(c?'Controller ready: ':'Controller found, calibrate it once before you play: ')+n;
   const l=k==='radio'?'Calibrate radio':'Calibrate controller';if($('calBtn').textContent!==l)$('calBtn').textContent=l;$('calBtn').style.display=p?'':'none';
   if(t!==padTxt){padTxt=t;$('padStatus').textContent=t;const raw=p&&k!=='pad'&&!c,h=$('homeStatus');h.classList.toggle('warn',!!raw); // the title screen gets the short version
-    h.textContent=raw?(k==='radio'?'Radio':'Controller')+' found. Calibrate it first':p?(k==='radio'?'Radio':n)+' ready':touchOn?'Touch controls ready':'Keyboard ready. Or plug in a controller'}
+    h.textContent=raw?(k==='radio'?'Radio':'Controller')+' found. Calibrate it first':p?(k==='radio'?'Radio':n)+' ready':touchOn?'Touch controls ready':mouseOn?S.ctl==='mouse'?'Mouse ready':'Mouse ready. Or plug in a controller':'Keyboard ready'+(S.ctl==='auto'?'. Or plug in a controller':'');drawModes()}
 }
 
 /* ---------- controller buttons: the D-pad moves through a menu, Cross or A presses, Options or Menu pauses ---------- */
@@ -1584,7 +1808,10 @@ const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let last=performance.now();
 function tick(now){musicTick();fitScreen();
   const dt=clamp((now-last)/1000,0,.05);last=now;readInput(dt);padButtons();
-  if(state==='play'){const n=Math.max(1,Math.ceil(dt/.001));for(let i=0;i<n;i++)stepPhysics(dt/n);updateAim();setCam();updateGame(dt)}
+  mouseTick(now);
+  if(mouseOn&&(state==='play'||state==='count'))flyMouse(dt);
+  if(state==='play'&&mouseOn){setCam();updateGame(dt)}
+  else if(state==='play'){const n=Math.max(1,Math.ceil(dt/.001));for(let i=0;i<n;i++)stepPhysics(dt/n);updateAim();setCam();updateGame(dt)}
   else if(state==='count'){const c=Math.ceil(count);count-=dt;if(count<=0){state='play';sndGo()}else if(Math.ceil(count)!==c)sndTick()}
   else if(state==='cine'){cine.t+=dt;if(cine.t>=cine.dur)finish()}
   else if(state==='over'){if(shown<score){shown=Math.min(score,shown+Math.max(1,score*dt*1.1));$('overScore').textContent=Math.floor(shown)}}
