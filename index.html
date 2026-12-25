@@ -250,7 +250,7 @@ function fly(dt){
 }
 {const last={},c=$('c');
 c.addEventListener('pointerdown',e=>{if(state==='cine'){if(cine.t>2)cine.t=cine.dur;return}if(e.pointerType!=='mouse')last[e.pointerId]=[e.clientX,e.clientY]});
-addEventListener('pointermove',e=>{const l=last[e.pointerId];if(!l)return;const a=e.clientX-l[0],b=e.clientY-l[1];l[0]=e.clientX;l[1]=e.clientY;if(/play|count/.test(state)){const k=FOV*D2R/VW*parseFloat(S.sspd);tY+=a*k;tE-=b*k}});
+addEventListener('pointermove',e=>{const l=last[e.pointerId];if(!l)return;const a=e.clientX-l[0],b=e.clientY-l[1];l[0]=e.clientX;l[1]=e.clientY;if(/play|count/.test(state)){const k=FOV*D2R/VW*1.5*parseFloat(S.sspd);tY+=a*k;tE-=b*k}});
 for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{delete last[e.pointerId]});
 c.addEventListener('touchstart',e=>e.preventDefault(),{passive:false}); // no zoom, text selection or swipe-back while playing
 c.addEventListener('contextmenu',e=>{if(touchOn)e.preventDefault()})}
