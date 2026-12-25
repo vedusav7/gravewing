@@ -66,7 +66,7 @@ canvas,#tPause{touch-action:none;-webkit-user-select:none;user-select:none;-webk
 #shop header{display:flex;align-items:center;gap:18px;margin-bottom:6px}#shop header h2{margin:0;font-size:26px;line-height:30px;color:var(--text);text-shadow:3px 3px 0 var(--blood)}#shop header p{margin:0;flex:1;color:var(--text)}#shop header p b{color:#ffe088;font-weight:400}#shopNew{color:#ffe088;margin-bottom:12px}
 #shopList{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.arm{display:flex;flex-direction:column;background:var(--card);padding:10px 12px}.arm b{font-weight:400;color:var(--brass);display:block}.arm .top{display:flex;align-items:center;gap:12px}.arm canvas{width:44px;height:44px;image-rendering:pixelated;flex:none}.arm .pips{margin:5px 0 0}
 .arm table{margin:8px 0;width:100%;border-collapse:collapse}.arm td{padding:0;color:var(--dim);white-space:nowrap}.arm td+td{text-align:right;color:var(--text)}.arm em{font-style:normal;color:#ffe088}.arm p{margin:0 0 10px;color:#7ce0c8}.arm button{margin:auto 0 0;padding:6px 8px;text-align:center;--edge:var(--brass);background:var(--blood)}.arm button:disabled{--edge:var(--iron);background:var(--paper)}.arm small{display:block;font-size:inherit;color:#ffe088}.arm button:disabled small{color:inherit}
-.arm.shut{align-items:center;justify-content:center;text-align:center;background:none;box-shadow:inset 0 0 0 4px var(--card)}.arm.shut canvas{filter:brightness(0) opacity(.5)}.arm.shut p{color:var(--dim);margin:6px 0 0}
+.rack{display:flex;flex-direction:column;gap:inherit}.rack .arm{flex:1}.rack .arm p{margin:6px 0 0}.rack .arm.shut{align-items:stretch;text-align:left}.rack .arm.shut b{color:var(--dim)}.arm.shut{align-items:center;justify-content:center;text-align:center;background:none;box-shadow:inset 0 0 0 4px var(--card)}.arm.shut canvas{filter:brightness(0) opacity(.5)}.arm.shut p{color:var(--dim);margin:6px 0 0}
 @media(max-height:480px){#shop{padding-top:calc(4px + env(safe-area-inset-top));padding-bottom:max(4px,calc(env(safe-area-inset-bottom) - 12px))}#shop .wrap{padding:10px 14px 14px;max-width:none}#shop header h2{font-size:22px;line-height:24px}#shop header button{padding:6px 14px;margin:0}#shopNew{margin-bottom:8px}.arm{padding:8px 10px}.arm canvas{width:33px;height:33px}.arm table{margin:5px 0}.arm p{margin-bottom:8px}}
 @media(max-height:350px){#shopNew{display:none}.arm button{padding:3px 8px}.arm p{margin-bottom:6px}}
 @media(max-width:560px){#shopList{grid-template-columns:1fr}}.arm td i{font-style:normal}
@@ -189,7 +189,7 @@ canvas,#tPause{touch-action:none;-webkit-user-select:none;user-select:none;-webk
     <tr><td>Swipe</td><td>Drag a finger anywhere on the screen to aim.</td></tr>
     <tr><td>Phone motion</td><td>Turn it on to aim by moving the phone. You can still swipe. If your phone asks to share motion, choose Allow.</td></tr>
     <tr><td>End bosses</td><td>The last boss of each level also throws its own attack. Shoot it down before it reaches you.</td></tr>
-    <tr><td>Weapons</td><td>Beat the big boss of a level to win one. Tap an icon in the fight to switch.</td></tr>
+    <tr><td>Weapons</td><td>Beat the end boss of a level to win one. You carry two, and tap an icon in the fight to use the other. You can change which two between levels.</td></tr>
     <tr><td>Levelling up</td><td>Between bosses, spend the points you earned to make a weapon stronger.</td></tr>
     <tr><td>Lives</td><td>You have three. Each one lets you replay the level you fell on.</td></tr>
     <tr><td>Pause</td><td>Tap the pause button at the top.</td></tr>
@@ -456,6 +456,9 @@ function synthLib(){
     sp_3:()=>[mix(1.1,[rattle(1,cv([0,30],[.5,44],[1,16]),420,1500,cv([0,.4],[.2,1],[1,.1])),0,.8],[air(.9,gl([0,300],[.35,1300],[.9,260]),1,cv([0,0],[.3,1],[.9,0])),0,.7],[thud(120,46,.3,1),0,.8])],
     sp_7:()=>[mix(1.2,...[0,.17,.4,.62].map((t,i)=>[throat({d:.2,f:gl([0,520+i*45],[.06,640+i*30],[.2,410]),amp:cv([0,0],[.015,1],[.13,.8],[.2,0]),breath:.5,rough:.7,jit:.03,bright:7,mouth:BEAK}),t,.8]),[flap(.8,.7),.05,.7],[flap(.7,.7),.3,.6],[flap(.8,.7),.55,.5])],
     sp_11:()=>[mix(1.3,[air(1.2,gl([0,180],[.6,2600],[1.2,400]),2,cv([0,0],[.55,1],[1.2,0])),0,.8],[bell(233,1.2,.8),.05,.5],[bell(247,1.1,.7),.18,.45],[thud(80,34,.5,1),0,.8])],
+    w_ray_h:()=>[mix(.2,[air(.16,gl([0,5200],[.16,2400]),1.2,cv([0,1],[.16,0])),0,.5],[knock(410,.6,.04),0,.3])],
+    w_ray_up:()=>[mix(1.1,[thud(170,38,.5,1),0,1],[air(.5,gl([0,300],[.12,2800],[.5,500]),1,cv([0,0],[.03,1],[.5,0])),0,.55],[bell(392,.9,.8),.03,.45],[bell(587,.8,.7),.09,.35])],
+    w_ray_b:()=>[mix(.8,[crack(),0,.9],[thud(130,44,.3,1),0,.8],[smash(16,.08),.01,.45],[air(.35,gl([0,2600],[.35,500]),1,cv([0,1],[.35,0])),0,.5])],
     w_seeds_h:()=>[mix(.42,[level(splash(.3)),0,.5],[thud(210,90,.09,.8),0,.7],[knock(880,1,.03),.0,.6],[knock(1040,.8,.03),.045,.5],[knock(960,.7,.03),.09,.4])],
     flap1:()=>[flap()],flap2:()=>[flap(.94)],flap3:()=>[flap(1.06)],
     chirp:()=>{const o=buf(.42);for(let i=0;i<5;i++)add(o,peep(rr(7400,8200),rr(3300,3800),.013),i*(.075-i*.008),.5+i*.12);return[o]},
@@ -579,7 +582,7 @@ function batSounds(dt,beat0){
   if((k==='fly'||k==='low')&&!still&&Math.floor(beat0-.1)!==Math.floor(actor.beat-.1)){flapN=(flapN+1+(Math.random()*2|0))%3;fx('flap'+(flapN+1),{g:.1*rnd(.85,1.15),rate:rnd(.94,1.06)})}
   if(k==='low'){poundIn-=dt;if(poundIn<=0){poundIn=1.6;fx('low',{g:.6,tag:'bat'})}}else poundIn=0;
   if(k==='fly'&&(squeakIn-=dt)<0){squeakIn=rnd(9,16);fx('chirp',{g:.22,echo:.05})}
-  shotIn-=dt;if(shotIn<=0&&shots.some(s=>s.t===0)){shotIn=.1;{const n=armNow();fx(n?'w_'+n+'_f':'shoot',{g:n?.5:.4,echo:.05,rate:rnd(.95,1.05)})}}
+  shotIn-=dt;if(shotIn<=0&&shots.some(s=>s.t===0)){shotIn=.1;{const n=armNow();if(n!=='ray')fx(n?'w_'+n+'_f':'shoot',{g:n?.5:.4,echo:.05,rate:rnd(.95,1.05)})}}
 }
 
 /* ---------- own hit sound: keeps only the first hit in the file ---------- */
@@ -771,7 +774,7 @@ function kill(t,n=''){
   targets.splice(targets.indexOf(t),1); hits++;streak++;bestStreak=Math.max(bestStreak,streak);sumHit+=t.born;
   const m=1+Math.min(4,Math.floor(streak/5)), pts=(t.hue==='sun'?25:10)*(t.sp?1:m); score+=pts;
   texts.push({pos:t.pos,s:'+'+pts,t:0}); sndHit(t.hue==='sun');
-  if(n){shots.push({pos:t.pos.slice(),t:0,arm:n,n:++shotN,side:0,T:.07,hit:true});armSound(n)}else shots.push({pos:t.pos.slice(),t:0});
+  if(n==='ray')armSound(n);else if(n){shots.push({pos:t.pos.slice(),t:0,arm:n,n:++shotN,side:0,T:.07,hit:true});armSound(n)}else shots.push({pos:t.pos.slice(),t:0});
   for(let i=0;i<11;i++)bits.push({p:t.pos.slice(),v:[rnd(-6,6),rnd(-6,6),rnd(-6,6)],t:0,hue:t.hue});
 }
 function lost(t){targets.splice(targets.indexOf(t),1);misses++;streak=0;sndMiss()}
@@ -804,7 +807,7 @@ function finish(){
   const died=!!(cine&&cine.died); state='over'; score=Math.round(mode==='boss'?Math.max(score,peak):score); newBest=score>bestOld&&bestOld>0; if(score>bestOld)store.set(bestKey(mode),score);lbRound(died);
   $('over').classList.toggle('best',newBest);$('over').classList.toggle('died',died);
   $('overTitle').textContent=died?DEATHS[cine.k].l.join(' ').toLowerCase().replace(/^./,c=>c.toUpperCase()):mode==='boss'?feat?FEATS[feat].n:'Night conquered':MODES[mode].n+' finished'; shown=0;$('overScore').textContent='0';for(const n of[1,2,3])$('over').classList.toggle('f'+n,!died&&feat===n);$('overFeat').textContent=!died&&feat?FEATS[feat].d():'';
-  $('overBest').textContent=newBest?'You beat your old best of '+bestOld+' by '+(score-bestOld)+'.':bestOld?'Best: '+bestOld:'First score on this setup.';
+  $('overBest').textContent=(rayNew?'You won the Godless Ray! You start every hunt with it from now on. ':'')+(newBest?'You beat your old best of '+bestOld+' by '+(score-bestOld)+'.':bestOld?'Best: '+bestOld:'First score on this setup.');
   const rows=mode==='track'?[['Time on target',Math.round(100*onT/ranT)+'%']]:mode==='boss'?[['Level reached',level+' of '+LEVELS],['Bosses beaten',Math.max(peakN,(level-1)*PER+bossN)+' of '+BOSSES.length],['Lives used',3-hearts],['Shots on target',onTarget()+'%'],['Times hit',hurtN],['Best streak',Math.floor(bestStreak)],['Time',Math.floor(ranT/60)+':'+String(Math.floor(ranT%60)).padStart(2,'0')]]:[['Hits',hits],[mode==='flow'?'Skipped':'Missed',misses],['Best streak',Math.floor(bestStreak)]];
   if(mode==='pop'||mode==='rush')rows.push(['Average time to hit',hits?(sumHit/hits).toFixed(2)+' s':'none']);
   $('overStats').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join(''); if(newBest)sndBest();else if(!died)sndEnd(); show('over');
@@ -1399,7 +1402,7 @@ function drawBat(dt){
   if(was(.02,'hit')||was(.02,'death'))for(let i=0;i<14;i++)bits.push({p:at.map(x0=>x0+rnd(-.3,.3)),v:[rnd(-3,3),rnd(-1,4),rnd(-3,3)],t:rnd(-.1,.1),hue:'fur'});
   batSounds(dt,beat0);
   // every shot jolts the head and body a little, on top of whatever the bat is doing
-  sinceShot+=dt;if(shots.some(s=>s.t===0))sinceShot=0;const sp=BAT.ANIM.shoot.at(Math.min(sinceShot,.3),0);shotPose=shotPose||{};for(const n of['reach','z','mouth','nod','ear','pitch']){shotPose[n]=(shotPose[n]||0)+(sp[n]-(shotPose[n]||0))*(1-Math.exp(-dt*60));o[n]+=shotPose[n]}o.mouth=Math.min(1,o.mouth);
+  sinceShot+=dt;if(shots.some(s=>s.t===0))sinceShot=0;if(rayLit())sinceShot=.05;const sp=BAT.ANIM.shoot.at(Math.min(sinceShot,.3),0);shotPose=shotPose||{};for(const n of['reach','z','mouth','nod','ear','pitch']){shotPose[n]=(shotPose[n]||0)+(sp[n]-(shotPose[n]||0))*(1-Math.exp(-dt*60));o[n]+=shotPose[n]}o.mouth=Math.min(1,o.mouth);
   aimW+=((flight||perched?0:actor.k==='fly'||actor.k==='low'||actor.k==='hit'?1:0)-aimW)*(1-Math.exp(-dt*9));
   const L=add(aim.map(v=>v*25),at,-1),l=A.map(v=>dot(v,L));o.ax=clamp(Math.atan2(l[0],l[2]),-1,1)*aimW;o.ay=clamp(Math.atan2(l[1],Math.hypot(l[0],l[2])),-.95,.95)*aimW;
   const c=toCam(at).map(v=>v/BSIZE),m=BAT.draw(actor.beat,o,c,A.map(toCam),F,W,H,px);
@@ -1583,7 +1586,7 @@ function drawSpot(b){
   for(const s of[-1,1])for(const v of[-1,1])for(const[o,k]of[[ui,P.black],[0,co]])for(let n=0;n<ui;n++)for(let i=0;i<q0;i++){plot(x0+s*(w0-i)+(o?s:0),y0+v*(h0-n)+(o?v:0),k);plot(x0+s*(w0-n)+(o?s:0),y0+v*(h0-i)+(o?v:0),k)} // corners mark it all through the fight
 }function drawBoss(){
   const b=boss;shadow([b.pos[0],0,b.pos[2]],b.big?2.2:1.4);
-  drawArt(poseBoss(b));
+  drawArt(poseBoss(b));drawBurns(b);
   drawSpot(b);
 }
 function burst(p,n,v){for(let i=0;i<n;i++)bits.push({p:p.map(x=>x+rnd(-1,1)),v:[rnd(-v,v),rnd(-v,v),rnd(-v,v)],t:rnd(0,.15),hue:'hot'})}
@@ -1596,8 +1599,9 @@ function updateBoss(dt){
       for(let i=0;i<boss.volley;i++){const o=(i-(boss.volley-1)/2);const t={r:.62,born:.05,life:1e9,dwell:0,hue:'fire',spd:(5.4+i*.8)*pace(),dmg:boss.dmg};place(t,dirOf(yaw+o*9*D2R,clamp(el+(boss.volley>2&&i!==1?-3:2)*D2R,-.1,.3)),BOSS_D-2);targets.push(t)}}}
     else if(boss.wrath>=1&&boss.stun<=0&&!(boss.cast>0)){boss.charge=.95/pace();sndCharge();buzz('warn')}
   }
+  stepRay(dt);
   for(const t of[...targets]){if(t.sp)flySpecial(t,dt);else{t.dist-=t.spd*dt;place(t,norm(t.pos),Math.max(.1,t.dist))}if(Math.random()<dt*22)bits.push({p:t.pos.slice(),v:[rnd(-1,1),rnd(0,2),rnd(-1,1)],t:.2,hue:'hot'});
-    if(t.dist<6.6){targets.splice(targets.indexOf(t),1);health-=t.dmg;hurtN++;flash=1;shakeHit();buzz('hit');cue='hit';streak=0;if(health<=0){health=0;return die()}}}
+    if(t.dist<6.6&&targets.includes(t)&&!sunSave(t)){targets.splice(targets.indexOf(t),1);health-=t.dmg;hurtN++;flash=1;shakeHit();buzz('hit');cue='hit';streak=0;if(health<=0){health=0;return die()}}}
   for(const l of landing)l.t-=dt;const down=landing.filter(l=>l.t<=0);landing=landing.filter(l=>l.t>0&&l.b===boss);down.forEach(land);
   fireT-=dt;if(fireT>0||!boss||boss.age<1.5)return; fireT+=ARMS[arm].rate;if(fireT<0)fireT=0; // the bat spits a steady stream; every miss feeds the boss's wrath
   shoot();
@@ -1647,7 +1651,7 @@ const FEATS=[null,
   {n:'Untouched',l:'UNTOUCHED',s:()=>'TWELVE BOSSES. NOT ONE HIT TAKEN.',d:()=>'You beat all twelve bosses without being hit once.',c:rgb('d4e4fc')},
   {n:'Dead eye',l:'DEAD EYE',s:()=>onTarget()+'% OF YOUR SHOTS ON TARGET.',d:()=>`You beat all twelve bosses with ${onTarget()}% of your shots on target.`,c:rgb('f8c850')},
   {n:'Lord of the night',l:'LORD OF THE NIGHT',s:()=>'NEVER HIT. '+onTarget()+'% ON TARGET.',d:()=>`Never hit, and ${onTarget()}% of your shots on target. The night belongs to you.`,c:rgb('ff8848')}];
-function winRun(){feat=(hurtN?0:1)+(onTarget()>=90?2:0);featT=0;endRound(feat?FEATS[feat].l:'NIGHT CONQUERED',feat?FEATS[feat].c:rgb('e8b858'),feat?7:3.8,false)}
+function winRun(){if(!rayWon){rayWon=rayNew=true;store.set('godless',true)}feat=(hurtN?0:1)+(onTarget()>=90?2:0);featT=0;endRound(feat?FEATS[feat].l:'NIGHT CONQUERED',feat?FEATS[feat].c:rgb('e8b858'),feat?7:3.8,false)}
 function tint(r,g,b){for(let i=0;i<px.length;i++){const c=px[i],a=c&255,d=c>>8&255,e=c>>16&255;if(a<196&&e<196)px[i]=(255<<24|(e*b|0)<<16|(d*g|0)<<8|a*r|0)>>>0}} // lights and the great moon keep their glow
 const featC=()=>feat===2?[W/2,H*.54,Math.min(W*.4,H*.35)]:[W/2,H*.4,Math.min(W*.42,H*.34)];
 function moonDisc(R){
@@ -1741,7 +1745,75 @@ function drawBits(dt){
   }
   bits=bits.filter(k=>k.t<.5);
 }
-/* ---------- weapons of the boss hunt: beating a level's big boss wins something of his. None is the best: each has a strength and a price ---------- */
+/* ---------- the Godless Ray: a thin black beam that bores into its target. Staying on target earns little suns, one at a time; each blocks one hit ---------- */
+const RC=Object.fromEntries(Object.entries({k:'050308',k2:'14060e',r0:'3c0a18',r1:'7a1420',r2:'c8202c',r3:'ff4a28',o:'ff8a30',y:'ffd070',w:'fff2d0'}).map(([a,b])=>[a,rgb(b)]));
+const RAY={hold:2.5,calm:1,drain:.5,heal:1.7,max:14,step:.15}; // seconds on target per sun, seconds a slip is forgiven, how fast the charge then drains, how long a burn takes to heal, most burns at once, how far apart they are
+const dith=(i,j)=>BAY[(j&3)*4+(i&3)];
+function field(x0,y0,x1,y1,fn){for(let j=Math.max(0,y0|0);j<Math.min(H,y1);j++)for(let i=Math.max(0,x0|0);i<Math.min(W,x1);i++){const c=fn(i,j);if(c)px[j*W+i]=c}}
+let head=null,burns=[],raysOn=null,charge=0,slip=9,rayT=0,orbA=0,suns=[],smashes=[],boomT=9,rayV=null;
+const sunCap=()=>[0,1,1,2,2,3][lv.ray], rayLit=()=>mode==='boss'&&arm==='ray'&&!!boss&&boss.age>=1.5&&(state==='play'||state==='pause');
+function rayReset(){head=null;burns=[];raysOn=null;charge=0;slip=9;suns=[];smashes=[];boomT=9;blocked=0}
+const burnR=b=>Math.min(.3,.42*Math.min(spotR(b,1),spotR(b,2)));
+function stepRay(dt){ // once per frame in a fight
+  rayT+=dt;orbA+=dt*1.75;boomT+=dt;for(const m of smashes)m.t+=dt;smashes=smashes.filter(m=>m.t<.5);
+  const b=boss,lit=rayLit(),busy=lit&&targets.some(aimedAt),on=lit&&!busy&&aimedAtBoss(b);
+  for(let i=0;i<burns.length;i++)burns[i].t+=dt*(i<burns.length-RAY.max?4:1);burns=burns.filter(m=>m.t<RAY.heal&&m.b===b);
+  if(on){ // where the beam meets the boss, measured on the boss itself, so the burns move with him
+    const k=dot(b.pos,b.f)/dot(aim,b.f),u=dot(aim,b.right)*k,v=aim[1]*k-b.pos[1];
+    if(!head||head.b!==b)head={b,u,v,g:0,du:u,dv:v};
+    const go=Math.hypot(u-head.u,v-head.v)/Math.max(dt,.001);head.u=u;head.v=v;head.g=clamp(head.g+dt*(go<1.6?1.1:-Math.min(3,(go-1.6)*.8)),.1,1);
+    while(Math.hypot(u-head.du,v-head.dv)>RAY.step){const d=Math.hypot(u-head.du,v-head.dv);head.du+=(u-head.du)/d*RAY.step;head.dv+=(v-head.dv)/d*RAY.step;burns.push({b,u:head.du,v:head.dv,g:Math.max(.12,head.g*.8),t:0})}
+    slip=0;if(suns.length<sunCap()){charge+=dt/RAY.hold;if(charge>=1){charge=0;const n=suns.length;suns.push({a:n?suns[n-1].a+2.1:0,t:0});boomT=0;buzz('kill');if(soundOn())fx('w_ray_up',{g:.8,echo:.3,rate:[1,1.122,1.26][n]})}}else charge=0;
+  }else{if(head){burns.push({...head,t:0});head=null}if(!busy)slip+=dt;if(slip>RAY.calm)charge=Math.max(0,charge-dt*RAY.drain)}
+  raysOn=on;const free=suns.filter(s=>!s.go);free.forEach((s,i)=>{const to=free[0].a+i*6.2832/free.length;s.a+=(to-s.a)*(1-Math.exp(-dt*5))});for(const s of suns)s.t+=dt;
+  for(const t of targets){const v=t.was?(t.was-t.dist)/Math.max(dt,.001):0;t.was=t.dist;if(!t.sun&&v>0&&t.dist<6.7+v*.2)sendSun(t)}
+  for(const s of[...suns])if(s.go){s.go.k+=dt/.18;if(!targets.includes(s.go.t)){if(!s.go.hit){s.go=null}}else if(s.go.k>=1)smash(s)}
+}
+function sunAt(s){const c=batAt(),r=c.k*SUN_R,a=orbA+s.a,k=clamp(s.t/.45,0,1),e=k<1?1-Math.pow(2,-9*k)*Math.cos(k*7):1,m=project(muzzle)||c,x0=c.x+Math.cos(a)*r,y0=c.y-r*.24+Math.sin(a)*r*.2;return{x:m.x+(x0-m.x)*e,y:m.y+(y0-m.y)*e,s:(1+.2*Math.sin(a))*(1+.9*(1-k)),back:Math.sin(a)<0}}
+const SUN_R=1.62,batAt=()=>{const k=F/batP[2];return{x:W/2+batP[0]*k,y:H/2-batP[1]*k,k}};
+function sendSun(t){let best=null,d=1e9;const p=project(t.pos);for(const s of suns)if(!s.go){const q=sunAt(s),e=p?Math.hypot(q.x-p.x,q.y-p.y):1;if(!best||e<d){d=e;best=s}}if(!best)return false;best.go={t,k:0,from:sunAt(best)};t.sun=best;return true}
+function smash(s){const t=s.go.t;targets.splice(targets.indexOf(t),1);suns.splice(suns.indexOf(s),1);smashes.push({pos:t.pos.slice(),t:0,n:smashes.length+rayT*9|0});blocked++;buzz('kill');if(soundOn())fx('w_ray_b',{g:.7,echo:.2,rate:rnd(.96,1.04)})}
+let blocked=0;
+function sunSave(t){if(!t.sun&&!sendSun(t))return false;smash(t.sun);return true} // the last moment: a sun already on its way, or any that is free
+/* --- drawing --- */
+function drawBurns(b){
+  const list=[...burns,...(head?[head]:[])].filter(m=>m.b===b);if(!list.length)return;const max=burnR(b),z=ui*.55,A=[];
+  for(const m of list){const c=project(add(add(b.pos,b.right,m.u),[0,1,0],m.v));if(!c)continue;const t=m.t||0,shut=1-smooth((t-.25)/(RAY.heal-.25));A.push({x:c.x,y:c.y,R:Math.max(ui*.8,max*(.28+.72*m.g)*F/c.d)*shut,hot:m===head?2:clamp(1-t/.8,0,1),m,s:(m.u*37+m.v*53)%6})}
+  for(const o of A){if(o.R<.7)continue;const h=o.hot,c1=h>1?RC.o:h>.65?RC.r3:h>.3?RC.r2:h>.05?RC.r1:RC.r0,c2=h>1?RC.r2:h>.5?RC.r1:RC.r0,e=o.R+z*2.4*Math.min(1,o.R/ui);
+    if(h>1&&o.m.g>.55)for(let k=0;k<6;k++){const a=k*1.05+hash2(k,2)*.7,l=o.R*(1.3+hash2(k,8)*(o.m.g-.4)*1.5);let x0=o.x+Math.cos(a)*o.R*.9,y0=o.y+Math.sin(a)*o.R*.9;for(let n=1;n<=3;n++){const f=o.R*.9+(l-o.R*.9)*n/3,w=a+(hash2(k,n+20)-.5)*.5,x1=o.x+Math.cos(w)*f,y1=o.y+Math.sin(w)*f;line(x0+1,y0+1,x1+1,y1+1,RC.k);line(x0,y0,x1,y1,n<2?RC.o:n<3?RC.r3:RC.r2);x0=x1;y0=y1}}
+    field(o.x-e-z*4,o.y-e-z*4,o.x+e+z*4,o.y+e+z*4,(i,j)=>{const p=i-o.x,q=j-o.y,d=Math.hypot(p,q),r=d>o.R*.7?o.R*(1+.09*Math.sin(Math.atan2(q,p)*5+o.s)):o.R;return d<r+z*1.2?c1:d<e?c2:h>.2&&d<e+z*4&&(1-(d-e)/(z*4))*.6*Math.min(1,h)>dith(i,j)?RC.r1:0})}
+  const w=rayV||{x:0,y:-1};
+  for(const o of A){if(o.R<.9)continue;const top=o.hot>1;field(o.x-o.R*1.2,o.y-o.R*1.2,o.x+o.R*1.2,o.y+o.R*1.2,(i,j)=>{const p=i-o.x,q=j-o.y,d=Math.hypot(p,q);if(d>o.R*(1+.09*Math.sin(Math.atan2(q,p)*5+o.s)))return 0;if(!top)return o.hot>.5&&d>o.R*.72?RC.r0:RC.k2;const f=k=>Math.hypot(p-w.x*o.R*.3*k,q-w.y*o.R*.3*k)<o.R*(1-.62*k);return f(1)?RC.k:f(.66)?RC.k2:f(.33)?RC.r0:RC.r1})}
+}
+function drawRay(){
+  if(!rayLit()||perched||flight)return;const a=project(muzzle),z=ui/2;if(!a)return;let R=0,E;
+  if(head&&head.b===boss){const b=boss,c=project(add(add(b.pos,b.right,head.u),[0,1,0],head.v));if(!c)return;R=Math.max(ui*.8,burnR(b)*(.28+.72*head.g)*F/c.d);E=c}else{E=project(aim.map(v=>v*30));if(!E)return}
+  let dx=E.x-a.x,dy=E.y-a.y,L=Math.hypot(dx,dy)||1;rayV={x:dx/L,y:dy/L};const hx=E.x,hy=E.y;if(R){E={x:E.x+rayV.x*R*.3,y:E.y+rayV.y*R*.3};dx=E.x-a.x;dy=E.y-a.y;L=Math.hypot(dx,dy)||1}
+  const nx=-dy/L,ny=dx/L,m=8*ui,t=rayT,full=suns.length>=sunCap(),q0=full?0:charge;
+  puff(a.x,a.y,ui*(6+3*q0),RC.r2,.75);puff(a.x,a.y,ui*4,RC.o,1);
+  field(Math.min(a.x,E.x)-m,Math.min(a.y,E.y)-m,Math.max(a.x,E.x)+m,Math.max(a.y,E.y)+m,(i,j)=>{const p=i+.5-a.x,q=j+.5-a.y,o=p*nx+q*ny;if(o>m||o<-m)return 0;const u=(p*dx+q*dy)/L/L;if(u<0||u>1)return 0;
+    const v=Math.abs(o)/z,deep=R?clamp(1-(1-u)*L/(R*1.25),0,1):0,far=R?0:u*u,c=(1.75-.45*u-far)*(1-.75*deep)+(.08+.22*q0)*Math.sin(u*L*.2-t*26);
+    if(v<c)return RC.k;if(v<c+.85*(1-.3*deep)*(1-far*.5))return deep>.75?RC.r2:deep>.45?RC.o:deep>.15?RC.y:far>.6?RC.o:RC.w;if(deep>.05)return 0;if(v<c+1.8*(1-far))return RC.r3;const g=(4.5+4*q0)*(1-far*.7);return v<c+g&&(1-(v-c)/g)*(.45+.35*q0)>dith(i,j)?RC.r2:0});
+  for(let k=0;k<6+30*q0;k++){const u=hash2(k,3),g=(t*(1.4+q0)+hash2(k,4))%1,o=(hash2(k,5)<.5?-1:1)*(2+g*(11+9*q0)*hash2(k,6))*ui,s=q0>.6&&k%3===0?ui:ui>>1||1;box(a.x+dx*u+nx*o,a.y+dy*u+ny*o-g*5*ui,s,s,g<.3?RC.y:g<.6?RC.o:RC.r2)} // the sparks thicken as the next sun comes near
+  if(R)for(let k=0;k<9;k++){const g=(t*2.3+hash2(k,14))%1,n=Math.atan2(-rayV.y,-rayV.x)-1.2+hash2(k,15)*2.4,f=R*(1+g*1.9),x=hx+Math.cos(n)*f,y=hy+Math.sin(n)*f*.9+g*g*R;line(x,y,x-Math.cos(n)*R*.45*(1-g),y-Math.sin(n)*R*.45*(1-g),g<.35?RC.w:g<.7?RC.y:RC.r3)}
+}
+function drawSun(x0,y0,r,t){field(x0-r*2.2,y0-r*2.2,x0+r*2.2,y0+r*2.2,(i,j)=>{const p=i-x0,q=j-y0,d=Math.hypot(p,q),a=Math.atan2(q,p),f=r*(1.5+.28*Math.sin(a*7+t*4)+.16*Math.sin(a*13-t*6));return d<r?RC.k:d<r+ui*.6?RC.w:d<r+ui*1.2?RC.o:d<f?RC.r2:d<f*1.35&&(1.35-d/f)*1.6>dith(i,j)?RC.r1:0})}
+function drawSuns(back){if(mode!=='boss'||state==='cine')return;
+  for(const s of suns){if(s.go){if(back)continue;const m=project(s.go.t.pos);if(!m)continue;const p=s.go.from,e=Math.min(1,s.go.k)**2;for(let g=3;g>=0;g--){const f=Math.max(0,e-g*.13),x=p.x+(m.x-p.x)*f,y=p.y+(m.y-p.y)*f;if(g)puff(x,y,ui*(4.2-g*.8),g>1?RC.r2:RC.o,.8);else drawSun(x,y,ui*3.3,rayT)}continue}
+    const p=sunAt(s);if(p.back===back)drawSun(p.x,p.y,ui*3*p.s,rayT+s.a)}
+  if(back)return;const out=k=>1-(1-k)**3;
+  for(const o of smashes){const m=project(o.pos),e=o.t/.5;if(!m)continue;if(e<.3)puff(m.x,m.y,ui*(9+e*22),RC.w,1.4);const r=ui*(5+22*out(e));field(m.x-r-4*ui,m.y-r-4*ui,m.x+r+4*ui,m.y+r+4*ui,(i,q)=>{const d=Math.abs(Math.hypot(i-m.x,q-m.y)-r)/ui;return d<1.5*(1-e)?RC.k:d<3*(1-e)&&(1-e)*1.4>dith(i,q)?RC.o:0});
+    for(let k=0;k<22;k++){const a=hash2(k,o.n)*6.283,f=ui*(6+30*out(e)*(.4+hash2(k,o.n+9))),z=e<.5?ui+1:ui;box(m.x+Math.cos(a)*f,m.y+Math.sin(a)*f+e*e*ui*8,z,z,e<.3?RC.y:e<.65?RC.o:RC.r2)}}
+  const b=boomT/.4;if(b<1){const c=batAt(),r=c.k*(.25+.75*out(b));field(c.x-r-6*ui,c.y-r-6*ui,c.x+r+6*ui,c.y+r+6*ui,(i,q)=>{const d=Math.abs(Math.hypot(i-c.x,(q-c.y)*1.35)-r)/ui;return d<1.3*(1-b)+.3?RC.w:d<5*(1-b)&&(1-b)*1.2>dith(i,q)?RC.r3:0})}
+}
+/* --- the tone: it climbs steadily while the beam holds, and tells you when the next sun is close --- */
+let hum=null;
+function rayTone(){
+  const play=state==='play'&&rayLit()&&soundOn();if(!hum){if(!play)return;const o1=AC.createOscillator(),o2=AC.createOscillator(),o3=AC.createOscillator(),f=AC.createBiquadFilter(),g=AC.createGain(),w=AC.createOscillator(),wg=AC.createGain(),a=AC.createGain(),b=AC.createGain();o1.type='sawtooth';o2.type='sawtooth';o3.type='sine';o2.detune.value=9;f.type='lowpass';f.Q.value=3;a.gain.value=.5;b.gain.value=.7;g.gain.value=0;w.frequency.value=7;wg.gain.value=0;w.connect(wg).connect(g.gain);o1.connect(a);o2.connect(a);a.connect(f);o3.connect(b).connect(f);f.connect(g).connect(dry);for(const o of[o1,o2,o3,w])o.start();hum={o1,o2,o3,f,g,w,wg}}
+  const T=AC.currentTime,full=suns.length>=sunCap(),c=full?0:charge,hz=78*Math.pow(2,c*1.6+suns.length*.17),v=play?(raysOn?.085+.05*c:.035):0,to=(p,x,s)=>p.setTargetAtTime(x,T,s);
+  to(hum.o1.frequency,hz,.03);to(hum.o2.frequency,hz*1.5,.03);to(hum.o3.frequency,hz*2,.03);to(hum.f.frequency,raysOn?420+2600*c*c:260,.05);to(hum.g.gain,v,.04);to(hum.w.frequency,6+16*c,.05);to(hum.wg.gain,play&&raysOn?.012+.03*c:0,.05);
+}
+function rayPic(s){const L=(p,w,c)=>stroke(s,p,w,[c,c,c,c]);L([[4,4],[12,12]],2.2,RC.r2);L([[4,4],[12,12]],1.5,RC.w);L([[3,3],[12,12]],.9,RC.k);for(let k=0;k<10;k++){const a=k*.628;L([[14,14],[14+Math.cos(a)*7,14+Math.sin(a)*7]],.7,k&1?RC.o:RC.r2)}oval(s,14,14,5.2,5.2,()=>RC.w);oval(s,14,14,4.2,4.2,()=>RC.k)}/* ---------- weapons of the boss hunt: beating a level's big boss wins something of his. None is the best: each has a strength and a price ---------- */
 const spin=(pts,x0,y0,k,a)=>pts.map(([i,j])=>[x0+(i*Math.cos(a)-j*Math.sin(a))*k,y0+(i*Math.sin(a)+j*Math.cos(a))*k]);
 const quads=(o,n,c)=>{for(let i=0;i<n;i++)poly([o[i],o[i+1],o[2*n-i],o[2*n+1-i]],c)}; // a curved shape is filled in slices
 function puff(a,b,r,c,k=1){for(let j=Math.max(0,b-r|0);j<Math.min(H,b+r+1);j++)for(let i=Math.max(0,a-r|0);i<Math.min(W,a+r+1);i++){const d=((i-a)**2+(j-b)**2)/(r*r);if(d<1&&(1-d)*1.6*k>BAY[(j&3)*4+(i&3)])px[j*W+i]=c}}
@@ -1763,12 +1835,15 @@ const ARMS={
     fly(s,k,at){for(let n=6;n>0;n--){const u=k-n*.055;if(u<0)continue;const p=at(u);puff(p.x,p.y,p.u*(.2-n*.02)*p.g+1,n>3?P.red:n>1?P.orange:P.yellow,1.1-n*.1)}
       const p=at(k),q=at(k+.08);seed(p.x,p.y,Math.max(3.2*ui,p.u*.3*p.g),Math.atan2(q.y-p.y,q.x-p.x))},
     boom(s,e,p){for(let i=0;i<9;i++){const a=hash2(i,s.n*3+s.side)*6.28,d=p.u*(.4+hash2(i+7,s.n)*1.1)*Math.sqrt(e)*1.2;puff(p.x+Math.cos(a)*d,p.y+Math.sin(a)*d+e*e*p.u*1.5,p.u*.17*(1-e)+1,i%3?P.orange:P.yellow,1.6)}
-      if(e<.25)puff(p.x,p.y,p.u*(.35+e),SEED[3],1.3);const b=hash2(s.n,s.side+4)*6.28;if(e<.8)seed(p.x+Math.cos(b)*p.u*e*1.6,p.y-Math.sin(e*3)*p.u*.7+e*e*p.u*1.6,2.6*ui,b+e*14)}}
-
-}, ARM_LIST=['','ribs','seeds'], COST=[2000,4000,8000,14000]; // points for level 2, 3, 4 and 5
+      if(e<.25)puff(p.x,p.y,p.u*(.35+e),SEED[3],1.3);const b=hash2(s.n,s.side+4)*6.28;if(e<.8)seed(p.x+Math.cos(b)*p.u*e*1.6,p.y-Math.sin(e*3)*p.u*.7+e*e*p.u*1.6,2.6*ui,b+e*14)}},
+  ray:{name:'Godless Ray',good:'Stay on target to earn suns. Each one blocks a hit.',pace:'Steady',miss:'Normal',more:n=>['Suns',[0,1,1,2,2,3][n]],rate:.16,dmg:.8,grow:.25,fan:[0]}
+}, ARM_LIST=['','ribs','seeds','ray'], COST=[2000,4000,8000,14000]; // points for level 2, 3, 4 and 5
 /* shots in a row with all three seeds on the boss. Any other seed shot ends the run, unless a fireball got in the way */
 let trip=0;const TRIP=[1,1.1,1.2,1.35],tripAt=()=>trip>5?3:trip>2?2:trip?1:0;let combo=0,comboT=9; // the bonus shown beside the crosshair, and how long ago it last landed
-let landing=[],arm='',lv={'':1,ribs:1,seeds:1},spent=0,hearts=3,shopDue=false,mark=null,peak=0,peakN=0;
+let landing=[],arm='',lv={'':1,ribs:1,seeds:1,ray:1},spent=0,hearts=3,shopDue=false,mark=null,peak=0,peakN=0;
+/* two weapons are carried into a level. The bag only changes between levels. The Godless Ray, once won, is yours in every later hunt */
+let bag=[''],swapIn=null,rayWon=!!store.get('godless',false),rayNew=false;
+const owns=n=>ARM_LIST.indexOf(n)<won()||n==='ray'&&rayWon, swapOK=()=>bossN===0||bossN>=PER;
 const armNow=()=>mode==='boss'?arm:'', won=()=>Math.min(ARM_LIST.length,level+(bossN>=PER?1:0)), purse=()=>Math.max(0,Math.floor(score-spent));
 const powerAt=(n,l)=>ARMS[n].dmg*(1+ARMS[n].grow*(l-1)), power=n=>mode==='boss'?powerAt(n,lv[n]):1,
   dmgText=(n,l)=>(ARMS[n].fan.length>1?ARMS[n].fan.length+'x':'')+Math.round(100*powerAt(n,l)), // shown as hundreds, so the first shot is 100
@@ -1777,6 +1852,7 @@ const powerAt=(n,l)=>ARMS[n].dmg*(1+ARMS[n].grow*(l-1)), power=n=>mode==='boss'?
 const TOUGH=[1,1,1.2,1.3,1.5,1.6,1.7,1.8,2,2.1,2.2,2.4].map(v=>v*.7);
 const armPic=n=>{const s=pic(22,22,1);
   if(n==='ribs'){const r=curve(14,k=>[5+k*12+3*Math.sin(k*3.1),4+k*14-2.5*Math.sin(k*3.1)]);taper(s,r,2.4,.6,BN);oval(s,5,4,2.8,2.8,(u,v)=>lit(BN,u,v))}
+  else if(n==='ray')rayPic(s);
   else if(n==='seeds')for(const[a,b]of[[6,7],[15,8],[11,15]]){oval(s,a,b,3.4,4.4,()=>SEED[1]);oval(s,a-.3,b+.3,2.5,3.5,()=>SEED[3]);dab(s,a,b+4.6,SEED[2])}
   else{stroke(s,[[5,4],[17,17]],2.4,[P.teal2,P.teal2,P.green,P.green]);stroke(s,[[5,4],[17,17]],1,[P.white,P.white,P.white,P.white]);for(const[a,b]of[[6,12],[12,5],[17,11],[11,18]])dab(s,a,b,P.green)}
   return trim(s)};
@@ -1784,39 +1860,46 @@ function armIcon(n){const s=armPic(n),c=document.createElement('canvas'),g=c.get
 const pips=n=>COST.map((_,i)=>`<i class="${i+2<=lv[n]?'on':''}"></i>`).join('');
 /* the icons in a fight: tap one and the next shot is that weapon */
 const armBtns=ARM_LIST.map(n=>{const b=document.createElement('button'),p=document.createElement('span');b.setAttribute('aria-label',ARMS[n].name);b.append(armIcon(n),p);b.onpointerdown=e=>{e.preventDefault();useArm(n)};b.onclick=()=>useArm(n);$('arms').append(b);return b});
-function useArm(n){if(n===arm||ARM_LIST.indexOf(n)>=won())return;arm=n;trip=0;fireT=Math.max(fireT,.12);sndTick();armBar()}
+function useArm(n){if(n===arm||!bag.includes(n))return;arm=n;trip=0;fireT=Math.max(fireT,.12);sndTick();armBar()}
 let barKey='';
 function armBar(){
-  const on=mode==='boss'&&(state==='play'||state==='count')&&won()>1,k=on?arm+won()+ARM_LIST.map(n=>lv[n]).join():'';if(k===barKey)return;barKey=k;
-  $('arms').classList.toggle('on',on);if(on)armBtns.forEach((b,i)=>{const n=ARM_LIST[i];b.hidden=i>=won();b.classList.toggle('sel',n===arm);b.setAttribute('aria-pressed',n===arm);b.lastChild.innerHTML=pips(n)});
+  const on=mode==='boss'&&(state==='play'||state==='count')&&bag.length>1,k=on?arm+'/'+bag+ARM_LIST.map(n=>lv[n]).join():'';if(k===barKey)return;barKey=k;
+  $('arms').classList.toggle('on',on);if(on)armBtns.forEach((b,i)=>{const n=ARM_LIST[i];b.hidden=!bag.includes(n);b.style.order=bag.indexOf(n);b.classList.toggle('sel',n===arm);b.setAttribute('aria-pressed',n===arm);b.lastChild.innerHTML=pips(n)});
 }
 /* between bosses: points earned in this hunt can be spent on any weapon you own. Spending never lowers the score */
 function openShop(){
-  const fresh=bossN>=PER,can=ARM_LIST.slice(0,won()).some(n=>lv[n]<=COST.length&&purse()>=COST[lv[n]-1]);if(!fresh&&!can)return false;
-  state='shop';shots=[];landing=[];$('shopNew').textContent=fresh?'You won the '+ARMS[ARM_LIST[won()-1]].name+'! Tap their icon in a fight.':'Yellow shows the next level. Anger is what a miss costs.';$('shopGo').textContent=bossN===PER-1?'Fight the end boss':'Next fight';drawShop();show('shop');$('shop').scrollTop=0;return true;
+  const fresh=bossN>=PER,n=ARM_LIST[won()-1];if(fresh&&bag.length<2)bag.push(n);
+  const can=bag.some(n=>lv[n]<=COST.length&&purse()>=COST[lv[n]-1]),pick=swapOK()&&ARM_LIST.filter(owns).length>2;if(!fresh&&!can&&!pick)return false;
+  state='shop';swapIn=null;shots=[];landing=[];$('shopNew').textContent=fresh?'You won the '+ARMS[n].name+'! '+(bag.includes(n)?'Tap their icon in a fight.':'Swap in, or keep the two you have.'):pick?'Choose the two weapons you want for this level.':'Yellow shows the next level. Anger is what a miss costs.';$('shopGo').textContent=bossN===PER-1?'Fight the end boss':'Next fight';drawShop();show('shop');$('shop').scrollTop=0;return true;
 }
-function drawShop(){
+function drawShop(){ // the two you carry, then the rest in a narrow rack
   $('shopPts').textContent=purse().toLocaleString('en-US');$('shopList').innerHTML='';
-  ARM_LIST.forEach((n,i)=>{
+  const rest=ARM_LIST.filter(n=>!bag.includes(n)),slots=bag.length<2?[...bag,rest.shift()]:bag.slice(),foe=n=>BOSSES[ARM_LIST.indexOf(n)*PER-1].n;
+  slots.forEach((n,i)=>{
     const d=document.createElement('div'),A=ARMS[n],l=lv[n],top=l>COST.length,c=COST[l-1];d.className='arm';$('shopList').append(d);
-    if(i>=won()){d.classList.add('shut');d.innerHTML=`<b>Locked</b><p>Beat ${BOSSES[i*PER-1].n}, the end boss of level ${i}, to win this weapon.</p>`;d.prepend(armIcon(n));return}
+    if(!owns(n)){d.classList.add('shut');d.innerHTML=`<b>Second weapon</b><p>Beat ${foe(n)}, the end boss of level ${ARM_LIST.indexOf(n)}, to win one.</p>`;d.prepend(armIcon(n));return}
     const h=document.createElement('div'),t=document.createElement('table'),p=document.createElement('p'),b=document.createElement('button');h.className='top';h.innerHTML=`<div><b>${A.name}</b><span class="pips">${pips(n)}</span></div>`;h.prepend(armIcon(n));
-    t.innerHTML=[['Damage',dmgText(n,l),dmgText(n,l+1)],A.more?[A.more(l)[0],A.more(l)[1],A.more(l+1)[1]]:['Power','None'],['Shots',A.pace],['Anger',A.miss]].map(([w,a,z])=>`<tr><td>${w}</td><td>${a}${z&&!top?`<i> &gt; </i><em>${z}</em>`:''}</td></tr>`).join('');
-    p.textContent=A.good;b.innerHTML=top?'Top level':`Get level ${l+1}<small>${c.toLocaleString('en-US')} points</small>`;b.disabled=top||purse()<c;b.onclick=()=>{if(purse()<c)return;spent+=c;lv[n]++;sndGo();drawShop()};
+    t.innerHTML=[['Damage',dmgText(n,l),dmgText(n,l+1)],A.more?[A.more(l)[0],A.more(l)[1],A.more(l+1)[1]]:['Power','None'],['Shots',A.pace],['Anger',A.miss]].map(([w,a,z])=>`<tr><td>${w}</td><td>${a}${z&&z!==a&&!top?`<i> &gt; </i><em>${z}</em>`:''}</td></tr>`).join('');
+    p.textContent=A.good;
+    if(swapIn){b.innerHTML='Swap this out';b.onclick=()=>{bag[i]=swapIn;if(arm===n)arm=swapIn;swapIn=null;sndGo();drawShop()}}
+    else{b.innerHTML=top?'Top level':`Get level ${l+1}<small>${c.toLocaleString('en-US')} points</small>`;b.disabled=top||purse()<c;b.onclick=()=>{if(purse()<c)return;spent+=c;lv[n]++;sndGo();drawShop()}}
     d.append(h,t,p,b)});
+  const r=document.createElement('div');r.className='rack';$('shopList').append(r);
+  for(const n of rest){const d=document.createElement('div'),h=document.createElement('div'),e=document.createElement(owns(n)&&swapOK()?'button':'p');d.className='arm'+(owns(n)?'':' shut');h.className='top';h.innerHTML=`<div><b>${ARMS[n].name}</b>${owns(n)?`<span class="pips">${pips(n)}</span>`:''}</div>`;h.prepend(armIcon(n));
+    e.textContent=!owns(n)?'Beat '+foe(n)+' to win it.':!swapOK()?'You can swap after this level.':swapIn===n?'Cancel':'Swap in';if(e.tagName==='BUTTON')e.onclick=()=>{swapIn=swapIn===n?null:n;sndTick();drawShop()};d.append(h,e);r.append(d)}
 }
-function closeShop(){if(state!=='shop')return;audio();endNext();show(null);state='play'}
+function closeShop(){if(state!=='shop')return;swapIn=null;audio();endNext();show(null);state='play'}
 $('shopGo').onclick=closeShop;
 /* three lives: each one replays the level you fell on, from its first boss, with the points and weapons you had when it began */
-function markLevel(){mark={score,spent,lv:{...lv}}}
-function newHunt(){arm='';trip=0;lv={'':1,ribs:1,seeds:1};spent=0;hearts=3;shopDue=false;peak=peakN=0;landing=[];dying=null;endWarn=false;markLevel()}
+function markLevel(){mark={score,spent,lv:{...lv},bag:[...bag]}}
+function newHunt(){rayReset();rayNew=false;bag=rayWon?['','ray']:[''];arm='';trip=0;lv={'':1,ribs:1,seeds:1,ray:1};spent=0;hearts=3;shopDue=false;peak=peakN=0;landing=[];dying=null;endWarn=false;markLevel()}
 function fallen(){ // true when there is a life left to offer
   if(mode!=='boss'||!cine.died||hearts<1)return false;
   score=Math.round(score);peak=Math.max(peak,score);peakN=Math.max(peakN,(level-1)*PER+bossN);if(score>store.get(bestKey(mode),0))store.set(bestKey(mode),score);lbRound(true);
   state='retry';$('retryT').textContent=hearts===1?'You have 1 life left.':'You have '+hearts+' lives left.';$('retryGo').textContent='Use a life: replay level '+level;show('retry');return true;
 }
 function retry(){
-  if(state!=='retry')return;trip=0;dying=null;endWarn=false;audio();askTilt();hearts--;score=mark.score;spent=mark.spent;lv={...mark.lv};if(ARM_LIST.indexOf(arm)>=level)arm='';
+  if(state!=='retry')return;trip=0;dying=null;endWarn=false;audio();askTilt();hearts--;score=mark.score;spent=mark.spent;lv={...mark.lv};bag=[...mark.bag];if(!bag.includes(arm))arm=bag[0];rayReset();
   bossN=0;boss=null;bossWait=.6;levelT=0;health=healthLag=100;streak=0;fireT=0;targets=[];shots=[];landing=[];texts=[];bits=[];cine=null;shopDue=true;
   settle={q:q.slice(),y:viewYaw,t:0};levelOut();show(null);state='count';count=3;cue='wake';
 }
@@ -1840,9 +1923,10 @@ function shoot(){
     if(inWay.length&&!onBoss){aim=aim0;continue}
     if(onBoss){
       const at=aim.map(v=>v*dot(b.pos,b.f)/dot(aim,b.f));if(!hurt++)streak++;
-      if(n){const go=(b.vel||[0,0,0]).map(v=>v*(A.T+late));shots.push({pos:add(at,go),t:-late,arm:n,n:shotN,side,T:A.T,hit:true});landing.push({b,t:A.T+late,dmg:power(n),arm:n,quiet:hurt>1})}
+      if(n==='ray')land({b,dmg:power(n),arm:n,quiet:true});
+      else if(n){const go=(b.vel||[0,0,0]).map(v=>v*(A.T+late));shots.push({pos:add(at,go),t:-late,arm:n,n:shotN,side,T:A.T,hit:true});landing.push({b,t:A.T+late,dmg:power(n),arm:n,quiet:hurt>1})}
       else land({b,dmg:power(n),arm:n});
-    }else if(n)shots.push({pos:aim.map(v=>v*40),t:-late,arm:n,n:shotN,side,T:A.T*1.6});else shots.push({pos:aim.map(v=>v*40),t:0});
+    }else if(n==='ray');else if(n)shots.push({pos:aim.map(v=>v*40),t:-late,arm:n,n:shotN,side,T:A.T*1.6});else shots.push({pos:aim.map(v=>v*40),t:0});
     aim=aim0;
   }
   if(n==='seeds'){if(hurt===3){trip++;const k=tripAt();for(const l of landing.slice(from))l.dmg*=TRIP[k];Object.assign(landing[landing.length-1],{tier:k,best:trip===6})}else if(!balls&&!special())trip=0}
@@ -1856,7 +1940,7 @@ function shoot(){
 }
 function land({b,dmg,arm:n,quiet,tier,best}){ // a shot reaches the boss
   if(boss!==b)return;const took=Math.min(dmg,b.hp);b.hp-=dmg;score+=10*(1+Math.min(4,Math.floor(streak/5)))*level*took/b.tough;
-  b.flash=.06;if(!quiet)sndHit(false);if(n&&!tier)armSound(n);if(b.hp>0)sndFoe('h');
+  if(n!=='ray')b.flash=.06;if(!quiet)sndHit(false);if(n&&!tier)armSound(n);if(b.hp>0)sndFoe('h');
   if(tier){const again=comboT<.8;combo=tier;comboT=0;if(soundOn())fx('w_seeds_3',{g:best||!again?.55:.36,echo:.18,rate:[1,1,1.122,1.26][tier]*rnd(.99,1.01)})}
   if(!n){const at=add(b.pos,[rnd(-1,1),rnd(-1,1),0],.9);shots.push({pos:at,t:0});burst(at,3,4)}
   if(b.hp<=1e-6){const v=(b.big?1000:250+bossN*50)*level;score+=v;texts.push({pos:b.pos,s:'+'+v,t:-.6});burst(b.pos,b.big?90:45,b.big?11:8);if(b.big)sndBest();buzz(b.big?'big':'kill');sndFoe('d');cue='win';targets=[];health=Math.min(100,health+20);bossDies(b);bossN++;boss=null;bossWait=bossN<PER?2.4:3;shopDue=!(bossN>=PER&&level>=LEVELS)}
@@ -2010,11 +2094,11 @@ function render(dt){
     featFront(dt);
     // everything to shoot is farther away than the bat, so it is drawn first and the bat covers it
     shadow(add(add(add([0,0,0],camR,batP[0]),camUp,batP[1]),camB,-batP[2]),flight&&flight.k==="out"?.02+.98*smooth((flight.t-REL)/.7):1);for(const t of targets)shadow(t.pos,t.r*scaleOf(t)*1.1);
-    const la=project(muzzle),lb=project(aim.map(v=>v*20));if(la&&lb&&aimIn>=1)for(let i=0;i<ui;i++)line(la.x,la.y+i,lb.x,lb.y+i,P.red,5*ui);
+    const la=project(muzzle),lb=project(aim.map(v=>v*20));if(la&&lb&&aimIn>=1&&!rayLit())for(let i=0;i<ui;i++)line(la.x,la.y+i,lb.x,lb.y+i,P.red,5*ui);
     if(mode==='flow')for(let i=1;i<targets.length;i++){const a=project(targets[i-1].pos),b=project(targets[i].pos);if(a&&b)for(let k=0;k<ui;k++)line(a.x,a.y+k,b.x,b.y+k,P.yellow,3*ui)}
     if(dying)drawDying(dt);if(boss)drawBoss();
     [...targets].sort((p,r)=>r.dist-p.dist||targets.indexOf(r)-targets.indexOf(p)).forEach(t=>{if(t.sp)return drawSpecial(t);const i=targets.indexOf(t);ball(t,t.lit?'lit':mode==='flow'?(i===0?'sun':i<3?'hot':'late'):t.hue)});
-    drawBat(dt);
+    drawRay();drawSuns(true);drawBat(dt);drawSuns(false);
     for(const s of shots){s.t+=dt;drawShot(s)}
     shots=shots.filter(s=>s.t<(s.arm?ARMS[s.arm].life:.09));
     drawBits(dt);
@@ -2031,10 +2115,10 @@ function crosshair(){
   const z=ui,p=project(aim.map(v=>v*20)),m=12*z,open=Math.round((1-smooth(aimIn))*18*z);if(aimIn<=0)return;
   if(p&&p.x>0&&p.x<W&&p.y>0&&p.y<H){
     const a=Math.round(p.x),b=Math.round(p.y),t=z>1?1:0; // t: half the arm's thickness
-    for(const[g,c]of[[1,P.black],[0,P.white]])for(const s of[-1,1]){const n=6*z,o=4*z+open;
+    for(const[g,c]of[[1,P.black],[0,P.white]])for(const s of[-1,1]){const n=6*z,o=(rayLit()?8:4)*z+open;
       box(s<0?a-o-n-g:a+o-g,b-t-g,n+2*g,1+t+2*g,c);box(a-t-g,s<0?b-o-n-g:b+o-g,1+t+2*g,n+2*g,c)}
-    if(z>1&&!open)for(const[x0,y]of[[-1,-1],[1,-1],[-1,1],[1,1]])for(let k=0;k<3*z;k++){const n=Math.PI/4*.5+k/(3*z)*Math.PI/4;plot(a+x0*Math.cos(n)*7*z,b+y*Math.sin(n)*7*z,P.white)}
-    box(a-z,b-z,2*z,2*z,P.black);box(a-(z>>1),b-(z>>1),z,z,P.orange);
+    if(z>1&&!open&&!rayLit())for(const[x0,y]of[[-1,-1],[1,-1],[-1,1],[1,1]])for(let k=0;k<3*z;k++){const n=Math.PI/4*.5+k/(3*z)*Math.PI/4;plot(a+x0*Math.cos(n)*7*z,b+y*Math.sin(n)*7*z,P.white)}
+    if(!rayLit()){box(a-z,b-z,2*z,2*z,P.black);box(a-(z>>1),b-(z>>1),z,z,P.orange)}
   }else{ // arrow toward an off-screen crosshair
     const c=toCam(aim),a=Math.atan2(-c[1],c[0]),k=Math.min((W/2-m)/Math.max(1e-6,Math.abs(Math.cos(a))),(H/2-m)/Math.max(1e-6,Math.abs(Math.sin(a)))),ox=W/2+Math.cos(a)*k,oy=H/2+Math.sin(a)*k;
     for(const[s,c0]of[[1.4*z,P.black],[z,P.yellow],[.55*z,P.orange]])poly([[8,0],[-5,-7],[-2,0],[-5,7]].map(([i,j])=>[ox+(i*Math.cos(a)-j*Math.sin(a))*s,oy+(i*Math.sin(a)+j*Math.cos(a))*s]),c0);
@@ -2053,7 +2137,7 @@ function hud(dt){const z=ui,LX=7*z+Math.round(INS.l*U),RX=W-7*z-Math.round(INS.r
     if(boss){const bw=Math.round(Math.max(Math.min(230*z,W*.48),(boss.n.length+9)*6*z)),bx=Math.round(W/2-bw/2);text(boss.n.toUpperCase(),bx,B-31*z,boss.big?P.yellow:P.white);if(boss.big&&boss.age>3.2)text('LEVEL '+level+' END BOSS',W/2,B-43*z,P.orange,1,.5);bar2(bx,B-20*z,bw,5*z,boss.hp/boss.max,P.red);bar2(bx,B-10*z,bw,2*z,boss.charge>0?1:boss.wrath,boss.charge>0&&performance.now()%160<80?P.white:P.orange);
       text(boss.stun>0?'STUNNED':'WRATH',bx+bw,B-31*z,boss.stun>0?P.green:P.dim,1,1);if(boss.charge>0)text('IT STRIKES! HIT IT NOW',W/2,TY+40*z,P.orange,1,.5);else if(boss.cast>0||special())text(SPECIAL[boss.i].call+'! SHOOT THEM DOWN',W/2,TY+40*z,P.orange,1,.5);
       if(boss.big){if(boss.age<3.2&&state==='play')endIntro(z)}else if(boss.age<2.6&&state==='play')grand(boss.n,H*.42,P.white,Math.min(clamp(boss.age/.6,0,1),clamp((2.6-boss.age)/.6,0,1)),H*.12)}
-    else if(levelT>0){grand('LEVEL '+level,H*.36,P.yellow,clamp(Math.min((3.2-levelT)*2,levelT*3),0,1),H*.2);if(levelT<2.6){const y=Math.round(H*.5),g=H>W?12*z:0;wrapText(level<LEVELS?'NEW BOSSES. FASTER AND TOUGHER':'THE LAST NIGHT. EVERYTHING IS SUPER FAST',y,P.white,W);text('NEW WEAPON: '+ARMS[ARM_LIST[level-1]].name.toUpperCase(),W/2,y+g+16*z,P.yellow,1,.5);wrapText('TAP ITS ICON TO SWITCH',y+g+28*z,P.white,W)}}
+    else if(levelT>0){grand('LEVEL '+level,H*.36,P.yellow,clamp(Math.min((3.2-levelT)*2,levelT*3),0,1),H*.2);if(levelT<2.6){const y=Math.round(H*.5),g=H>W?12*z:0;wrapText(level<LEVELS?'NEW BOSSES. FASTER AND TOUGHER':'THE LAST NIGHT. EVERYTHING IS SUPER FAST',y,P.white,W);if(bag.includes(ARM_LIST[level-1])){text('NEW WEAPON: '+ARMS[ARM_LIST[level-1]].name.toUpperCase(),W/2,y+g+16*z,P.yellow,1,.5);wrapText('TAP ITS ICON TO SWITCH',y+g+28*z,P.white,W)}}}
     else if(bossN>=PER){if(level<LEVELS)grand('LEVEL '+level+' CLEARED',H*.4,P.yellow,clamp(Math.min((1.7-bossWait)*3,bossWait*3),0,1),H*.15)}
     else if(endWarn)grand('THE END BOSS COMES',H*.42,P.orange,clamp(Math.min((1.7-bossWait)*3,bossWait*4),0,1),H*.13);else if(bossN>0&&bossWait>.4)grand('FOE VANQUISHED',H*.42,P.yellow,clamp((1.7-bossWait)*3,0,1),H*.11);
   }
@@ -2212,7 +2296,7 @@ let upright=null;
 function checkSide(){const u=coarse&&innerHeight>innerWidth;if(u===upright)return;upright=u;$('turn').classList.toggle('on',u);if(u)pause('Hold your phone sideways to play.')}
 $('turnGo').hidden=!(canFull()&&screen.orientation&&screen.orientation.lock);
 $('turnGo').onclick=()=>{if(fsNow()||installed){try{screen.orientation.lock('landscape').catch(()=>{})}catch{}}else enterFull()};
-function tick(now){musicTick();fitScreen();checkSide();
+function tick(now){musicTick();rayTone();fitScreen();checkSide();
   const dt=clamp((now-last)/1000,0,.05);last=now;
   tiltTick(now);lbPlayed(now);
   if(state==='play'||state==='count')fly(dt);
