@@ -38,8 +38,6 @@ summary:focus-visible{outline:4px solid var(--teal);outline-offset:4px}
 .set label{display:flex;flex-direction:column;gap:10px;color:var(--dim)}
 .set select,.set input{--edge:var(--iron);background:var(--card);padding:6px 10px;color:var(--text);width:100%;height:36px}
 .set select{appearance:none;padding-right:34px;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='8' shape-rendering='crispEdges' fill='%23d8a048'%3E%3Cpath d='M0 0h14v2H0zM2 2h10v2H2zM4 4h6v2H4zM6 6h2v2H6z'/%3E%3C/svg%3E") no-repeat right 10px center}
-.radio{--edge:var(--teal);background:#152428;display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:24px 4px;padding:12px 14px}
-.radio div{flex:1;min-width:200px}
 .row{display:flex;gap:16px;flex-wrap:wrap;margin-top:20px}
 .big{font-size:64px;line-height:64px;color:var(--brass);margin-bottom:16px}
 #newBest,#overFeat:empty{display:none}
@@ -52,11 +50,6 @@ summary:focus-visible{outline:4px solid var(--teal);outline-offset:4px}
 @keyframes shine{from{color:#ffe088}to{color:#fff}}
 @media(prefers-reduced-motion:reduce){.best #newBest{animation:none}}
 table{border-collapse:collapse;margin:16px 0}td{padding:4px 28px 4px 0}td:first-child{color:var(--dim)}
-#calStep{color:var(--teal)}#calNote{border-left:4px solid var(--iron);padding-left:14px;color:var(--dim);min-height:3em}#cal h1{font-size:32px;line-height:40px}
-#calPic{display:flex;gap:36px;margin:20px 4px 48px}.stick{position:relative;width:96px;height:96px;background:var(--card);box-shadow:0 0 0 4px var(--iron)}
-.stick i{position:absolute;left:50%;top:50%;width:28px;height:28px;margin:-14px;background:var(--brass);box-shadow:0 0 0 4px #000}.stick span{position:absolute;top:108px;left:0;right:0;text-align:center;color:var(--dim)}
-.spin i{animation:spin 1.6s linear infinite}@keyframes spin{0%,100%{left:82%;top:50%}12.5%{left:73%;top:73%}25%{left:50%;top:82%}37.5%{left:27%;top:73%}50%{left:18%;top:50%}62.5%{left:27%;top:27%}75%{left:50%;top:18%}87.5%{left:73%;top:27%}}
-@media(prefers-reduced-motion:reduce){.spin i{animation:none}}
 .bar{height:12px;background:#302b40;position:relative;margin:2px 0 10px;max-width:420px}
 .bar s{position:absolute;top:0;width:12px;height:12px;background:#f07828;margin-left:-6px}
 kbd{border:2px solid var(--iron);background:var(--card);padding:0 5px;color:var(--text);font:inherit}
@@ -86,32 +79,30 @@ canvas,#tPause{touch-action:none;-webkit-user-select:none;user-select:none;-webk
 .modes{grid-template-columns:1fr 1fr;gap:16px}.modes button{gap:6px;padding:14px 16px}.modes b{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.modes i{margin:0;padding:0;font-size:16px;line-height:20px}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:12px 20px}.opts select{display:none}
 .opt{display:flex;justify-content:space-between;gap:12px;margin:0;text-align:left}.opt span{color:var(--dim)}.opt b{font-weight:400;white-space:nowrap}.opt.turn b::before{content:'< ';color:var(--brass)}.opt.turn b::after{content:' >';color:var(--brass)}
-#pg-how .radio{margin:0 4px 18px}#pg-how td,#pg-full td{vertical-align:top}#pg-how td:first-child{white-space:nowrap}
+#pg-how td,#pg-full td{vertical-align:top}#pg-how td:first-child{white-space:nowrap}
 #nameIn{--edge:var(--iron);border:0;box-shadow:0 -4px 0 var(--edge),0 4px 0 var(--edge),-4px 0 0 var(--edge),4px 0 0 var(--edge);background:var(--card);padding:10px 14px;margin:4px;width:18em;max-width:100%;min-width:0;flex:0 1 18em}#nameErr{color:#ff9a70;min-height:1.5em;margin:14px 4px 0}
 #appSteps{list-style:none;margin:18px 0;padding:0;max-width:640px}#appSteps[hidden]{display:none}#appSteps li{display:flex;gap:14px;padding:9px 0}#appSteps i{font-style:normal;color:var(--brass);flex:none;width:1em}#appSteps b{font-weight:400;color:var(--teal)}.ic{width:16.5px;height:19.5px;fill:var(--brass);vertical-align:-3px;margin:0 3px;shape-rendering:crispEdges}#appNot{white-space:nowrap}#appAdd{margin:10px 4px}#appNote{color:var(--dim)}
-#boardList table{width:100%;margin:12px 0}#boardList th{font-weight:400;text-align:left;color:var(--brass);padding:4px 14px 8px 0}#boardList td{padding:6px 14px 6px 0;color:var(--text);white-space:nowrap}#boardList .n{color:var(--dim);width:2.5em}#boardList .sc,#boardList .n{text-align:right}#boardList .n{padding-right:12px}#boardList .sc{color:var(--brass);padding-right:22px}#boardList td.tm,#boardList td.by,#boardList td.bs{color:var(--dim)}
+#boardList table{width:100%;margin:12px 0}#boardList th{font-weight:400;text-align:left;color:var(--brass);padding:4px 14px 8px 0}#boardList td{padding:6px 14px 6px 0;color:var(--text);white-space:nowrap}#boardList .n{color:var(--dim);width:2.5em}#boardList .sc,#boardList .n{text-align:right}#boardList .n{padding-right:12px}#boardList .sc{color:var(--brass);padding-right:22px}#boardList td.tm,#boardList td.bs{color:var(--dim)}
 #boardList tr.me td{background:#152428;color:var(--teal)}.badge{width:22px;height:22px;image-rendering:pixelated;margin-right:6px;vertical-align:-5px}.key{display:flex;flex-wrap:wrap;gap:6px 22px;margin:14px 0 0;max-width:none}.badge.no{filter:grayscale(1) brightness(.45);opacity:.5}
-@media(max-width:760px){#boardList .by{display:none}}@media(max-width:560px){#boardList .bs{display:none}#boardList td,#boardList th{padding-right:7px}#boardList .n{padding-right:7px;width:1.6em}#boardList .who{max-width:112px;overflow:hidden;text-overflow:ellipsis}#boardList .sc{padding-right:9px}#boardList .tm{padding-right:0}#boardList .badge{width:16px;height:16px;margin-right:2px;vertical-align:-3px}@media(max-width:380px){#boardList .who{max-width:20vw;white-space:normal;overflow-wrap:anywhere;line-height:1.1}#boardList .n,#boardList .who,#boardList .sc,#boardList .bd{padding-right:4px}#boardList .badge{margin-right:0}}@media(max-width:340px){#boardList .n{display:none}#boardList .badge{width:11px;height:11px;vertical-align:0}#boardList th.bd{font-size:0}#boardList .key .badge{width:16px;height:16px}#boardList .who{min-width:60px}}}
+@media(max-width:560px){#boardList .bs{display:none}#boardList td,#boardList th{padding-right:7px}#boardList .n{padding-right:7px;width:1.6em}#boardList .who{max-width:112px;overflow:hidden;text-overflow:ellipsis}#boardList .sc{padding-right:9px}#boardList .tm{padding-right:0}#boardList .badge{width:16px;height:16px;margin-right:2px;vertical-align:-3px}@media(max-width:380px){#boardList .who{max-width:20vw;white-space:normal;overflow-wrap:anywhere;line-height:1.1}#boardList .n,#boardList .who,#boardList .sc,#boardList .bd{padding-right:4px}#boardList .badge{margin-right:0}}@media(max-width:340px){#boardList .n{display:none}#boardList .badge{width:11px;height:11px;vertical-align:0}#boardList th.bd{font-size:0}#boardList .key .badge{width:16px;height:16px}#boardList .who{min-width:60px}}}
 @media(max-width:700px){.opts{grid-template-columns:1fr}}
 @media(max-width:560px),(max-height:480px){ /* phones: everything a size smaller */
   html,body{font-size:13px;line-height:18px}h2,details summary,.modes i,#mainGame i{font-size:13px}
   input{font-size:16px!important}
   .screen{padding:calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left))}
   .screen>.wrap{padding:12px 16px 14px}button{padding:9px 12px}
-  h1,#cal h1,.best h1{font-size:26px;line-height:30px;margin-bottom:8px}.big,.best .big{font-size:44px;line-height:46px;margin-bottom:6px}.best #newBest{font-size:34px;line-height:38px;margin-bottom:4px}
+  h1,.best h1{font-size:26px;line-height:30px;margin-bottom:8px}.big,.best .big{font-size:44px;line-height:46px;margin-bottom:6px}.best #newBest{font-size:34px;line-height:38px;margin-bottom:4px}
   #menu header{margin-bottom:12px}#menu header h2{font-size:24px;line-height:26px}#menu header button{padding:6px 14px}
   #pg-home h1{font-size:40px;line-height:44px;margin-bottom:14px}#mascot{width:63px;height:30px;display:inline;margin:0 14px 0 0;vertical-align:-4px}
   .title button{font-size:20px;line-height:24px;padding:7px 14px 7px 26px}#homeStatus{margin-top:6px;padding-left:26px}
   .modes{gap:12px 14px}.modes button{padding:9px 12px;gap:4px}.modes b{font-size:20px;line-height:22px}
   .opts{gap:10px 16px}.opt{padding:9px 12px}td{padding:2px 16px 2px 0}table{margin:6px 0}.row{gap:12px;margin-top:12px}p{margin-bottom:8px}
-  #calPic{margin:12px 4px 40px}.stick{width:72px;height:72px}.stick i{width:20px;height:20px;margin:-10px}.stick span{top:82px}
-  .radio{padding:9px 12px}
 }
 @media(max-width:560px) and (min-height:481px){ /* phone held upright: title at the top, choices at the bottom, the bat in between */
   #menu[data-p=home]{background:linear-gradient(0deg,#0b0914f0,#0b0914a0 40%,#0b091400 58%,#0b091400 72%,#0b0914c0)}
   #menu #pg-home.on{padding:6px 4px}#pg-home h1{margin:0 0 auto}.title button{font-size:24px;line-height:28px}.modes{grid-template-columns:1fr}#pg-how td:first-child{white-space:normal}
 }
-@media(pointer:coarse){.kb{display:none}}@media not all and (pointer:coarse){.tc{display:none}}.tc{margin:14px 0}
+.tc{margin:14px 0}#aimNote:empty{display:none}#aimNote{color:#ffc860}#where{color:var(--teal);overflow-wrap:anywhere}
 #tPause{top:calc(4px + env(safe-area-inset-top))}@media(max-width:500px) and (orientation:portrait){#tPause{top:calc(108px + env(safe-area-inset-top));left:auto;right:12px;margin:0}}
 </style>
 </head>
@@ -159,18 +150,12 @@ canvas,#tPause{touch-action:none;-webkit-user-select:none;user-select:none;-webk
 <div class="page wrap" id="pg-set">
   <header><h2>Settings</h2><button data-go="home">Back</button></header>
   <div class="opts">
-    <select data-n="Control with" data-s="ctl"><option value="auto">Automatic</option><option value="mouse">Mouse</option><option value="keys">Keyboard</option></select>
-    <select data-n="Mouse speed" data-s="mspd"><option value="0.03">Very slow</option><option value="0.05">Slow</option><option value="0.07">Normal</option><option value="0.1">Fast</option><option value="0.15">Very fast</option></select>
-    <select data-n="Flight mode" data-s="flight"><option value="angle">Angle (Air65)</option><option value="horizon">Horizon</option><option value="acro">Acro</option></select>
-    <select data-n="Gun follows" data-s="gun"><option value="path">Flight path</option><option value="nose">Nose (easier)</option></select>
-    <select data-n="Camera" data-s="view"><option value="drone">Drone (tilts)</option><option value="tank">Level (steady)</option></select>
     <select data-n="Training targets" data-s="size"><option value="1.5">Large</option><option value="1">Medium</option><option value="0.65">Small</option></select>
     <select data-n="Sound" data-s="snd"><option value="1">On</option><option value="0">Off</option></select>
     <select data-n="Music" data-s="mus"><option value="3">Loud</option><option value="2">Normal</option><option value="1">Quiet</option><option value="0">Off</option></select>
     <select data-n="Vibration" data-s="buz"><option value="1">On</option><option value="0">Off</option></select>
     <button class="opt" data-go="hit"><span>Hit sound</span><b>Change</b></button>
     <button class="opt" id="appHow" hidden><span>Home screen app</span><b>How to</b></button>
-    <button class="opt" data-go="drone"><span>Match my drone</span><b>Change</b></button>
   </div>
 </div>
 <div class="page wrap" id="pg-hit">
@@ -178,37 +163,25 @@ canvas,#tPause{touch-action:none;-webkit-user-select:none;user-select:none;-webk
   <p id="hitInfo"></p>
   <div class="row"><button id="hitPlay">Play hit sound</button><button id="hitPick">Use my own file</button><button id="hitReset">Use the built-in one</button><input type="file" id="hitFile" accept="audio/*,video/mp4,video/webm" hidden></div>
 </div>
-<div class="page wrap" id="pg-drone">
-  <header><h2>Match my drone</h2><button data-go="set">Back</button></header>
-  <p>Copy your Actual Rates from Betaflight Configurator so the muscle memory carries over.</p>
-  <div class="set">
-    <label>Roll and pitch: center sensitivity<input type="number" data-s="rc" min="10" max="500"></label>
-    <label>Roll and pitch: max rate (deg/s)<input type="number" data-s="rm" min="100" max="1500"></label>
-    <label>Roll and pitch: expo<input type="number" data-s="re" min="0" max="1" step="0.01"></label>
-    <label>Yaw: center sensitivity<input type="number" data-s="yc" min="10" max="500"></label>
-    <label>Yaw: max rate (deg/s)<input type="number" data-s="ym" min="100" max="1500"></label>
-    <label>Yaw: expo<input type="number" data-s="ye" min="0" max="1" step="0.01"></label>
-    <label>Angle limit (degrees)<input type="number" data-s="alim" min="10" max="80"></label>
-    <label>Camera uptilt (degrees)<input type="number" data-s="tilt" min="0" max="60"></label>
-    <label>Thrust to weight ratio<input type="number" data-s="twr" min="1.5" max="10" step="0.1"></label>
-    <label>Field of view (degrees)<input type="number" data-s="fov" min="60" max="130"></label>
-  </div>
-</div>
 <div class="page wrap" id="pg-how">
   <header><h2>Controls</h2><button data-go="home">Back</button></header>
-  <div class="radio"><div id="padStatus"></div><button id="calBtn">Calibrate controller</button></div>
+  <p>Put the crosshair on a target and your bat shoots by itself.</p>
   <div class="opts tc">
-    <select data-n="Aim by" data-s="touch"><option value="tilt">Moving the phone</option><option value="sticks">Two thumb sticks</option></select>
-    <select data-n="Phone aim speed" data-s="tspd"><option value="1">Very slow</option><option value="1.3">Slow</option><option value="1.7">Normal</option><option value="2.3">Fast</option><option value="3">Very fast</option></select>
+    <select data-n="Phone motion" data-s="gyro"><option value="0">Off</option><option value="1">On</option></select>
+    <select data-n="Swipe speed" data-s="sspd"><option value="0.9">Very slow</option><option value="1.3">Slow</option><option value="1.8">Normal</option><option value="2.5">Fast</option><option value="3.4">Very fast</option></select>
+    <select data-n="Motion speed" data-s="tspd"><option value="1">Very slow</option><option value="1.3">Slow</option><option value="1.7">Normal</option><option value="2.3">Fast</option><option value="3">Very fast</option></select>
   </div>
-  <p>The crosshair is where your drone would fly. Put it on a target and it fires by itself.</p>
+  <p id="aimNote" role="status"></p>
   <table>
-    <tr><td>Left stick or thumb</td><td>Up and down: height. Sideways: turn.</td></tr>
-    <tr><td>Right stick or thumb</td><td>Up: fly forward. Sideways: lean.</td></tr>
-    <tr class="kb"><td>Controller</td><td>Options or Menu pauses. D-pad and Cross or A work the menus.</td></tr>
-    <tr class="kb"><td>Mouse</td><td>Just point. Your bat shoots by itself. Esc pauses.</td></tr>
-    <tr class="kb"><td>Keyboard</td><td>Choose it in Settings. W S height, A D turn, arrows fly. Esc pause, R level out, F full screen.</td></tr>
+    <tr><td>Swipe</td><td>Drag a finger anywhere on the screen to aim.</td></tr>
+    <tr><td>Phone motion</td><td>Turn it on to aim by moving the phone. You can still swipe. If your phone asks to share motion, choose Allow.</td></tr>
+    <tr><td>Pause</td><td>Tap the pause button at the top.</td></tr>
   </table>
+</div>
+<div class="page wrap" id="pg-phone">
+  <header><h2>Made for touch</h2><button data-go="home">Back</button></header>
+  <p>Gravewing is played by swiping on a touch screen. Open this address on your phone or tablet to play:</p>
+  <p id="where"></p>
 </div>
 <div class="page wrap" id="pg-full">
   <header><h2>Full screen</h2><button data-go="home">Back</button></header>
@@ -220,12 +193,6 @@ canvas,#tPause{touch-action:none;-webkit-user-select:none;user-select:none;-webk
   </table>
 </div>
 </div>
-
-<div class="screen" id="cal"><div class="wrap">
-  <p id="calStep"></p><h1 id="calTitle"></h1><p id="calText"></p><div id="calPic" aria-hidden="true"></div><p id="calNote"></p>
-  <details><summary>Show stick readings</summary><div id="calBars"></div></details><p id="calMissing" role="status"></p>
-  <div class="row"><button class="go" id="calNext">Next</button><button id="calCancel">Cancel</button></div>
-</div></div>
 
 <div class="screen" id="over"><div class="wrap">
   <div id="newBest">New best!</div><h1 id="overTitle"></h1><p id="overFeat"></p><div class="big" id="overScore"></div><p id="overBest"></p>
@@ -244,15 +211,14 @@ const $=id=>document.getElementById(id), D2R=Math.PI/180, clamp=(x,a,b)=>x<a?a:x
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('ss.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('ss.'+k,JSON.stringify(v))}catch{}}};
 
 /* ---------- settings ---------- */
-const DEF={view:'drone',gun:'path',flight:'angle',fire:'auto',size:'1',rc:70,rm:670,re:0,yc:70,ym:670,ye:0,alim:60,tilt:25,twr:5.3,fov:100,snd:'1',mus:'2',ctl:'auto',mspd:'0.07',touch:'tilt',tspd:'1.7',buz:'1'};
-const S=Object.assign({},DEF,store.get('settings',{}),{fire:'auto'});
-if(!store.get('v2',false)){S.flight='angle';store.set('v2',true);store.set('settings',S)} // move older saves to the Air65 default once
-if(!store.get('v3',false)){if(S.twr===4)S.twr=DEF.twr;store.set('v3',true);store.set('settings',S)} // 4:1 was a guess; the published Air65 Freestyle figure is 5.26:1
+const DEF={size:'1',snd:'1',mus:'2',gyro:'0',sspd:'1.8',tspd:'1.7',buz:'1'}, FOV=100, LEAN=25; // degrees: how wide the view is, and how far the bat leans forward
+const S={...DEF};{const o=store.get('settings',{})||{};for(const k in DEF)if(typeof o[k]==='string')S[k]=o[k]}
+const coarse=matchMedia('(pointer: coarse)').matches, touchOn=coarse||navigator.maxTouchPoints>0; // a computer without a touch screen only gets the menus
 if(matchMedia('(pointer: coarse)').matches&&!navigator.vibrate)document.querySelector('[data-s=buz]').remove(); // no switch for something this phone cannot do
 document.querySelectorAll('[data-s]').forEach(el=>{
   const k=el.dataset.s; el.value=S[k];
   el.addEventListener('change',()=>{
-    if(el.type==='number'){const v=parseFloat(el.value);S[k]=Number.isFinite(v)?clamp(v,+el.min,+el.max):DEF[k];el.value=S[k]}else S[k]=el.value;
+    S[k]=el.value;
     store.set('settings',S);drawModes();if(k==='snd'||k==='mus'){audio();if(AC)compose()}
   });
 });
@@ -273,95 +239,23 @@ const qax=(x,y,z,a)=>{const s=Math.sin(a/2);return[Math.cos(a/2),x*s,y*s,z*s]};
 const dirOf=(yaw,el)=>[Math.sin(yaw)*Math.cos(el),Math.sin(el),-Math.cos(yaw)*Math.cos(el)]; // yaw positive = right
 const angleBetween=(a,b)=>Math.atan2(len(cross(a,b)),dot(a,b));
 
-/* ---------- radio input ---------- */
-const keys={}; let kbThr=null;
-const st={t:0,y:0,p:0,r:0,src:'keys'};
-let padSeen=null;
-/* what is plugged in: a radio, a game controller, or some other joystick */
-function padKind(p){return/1209.*4f54|4f54.*1209|radiomaster|edgetx|opentx|gx12|frsky|taranis|jumper|tbs|tango|flysky|spektrum|betafpv|literadio|radiolink|dji/i.test(p.id)?'radio':p.mapping==='standard'||/045e|054c|057e|xbox|xinput|playstation|dualshock|dualsense|wireless controller|gamepad|8bitdo|joy-con|pro controller/i.test(p.id)?'pad':'stick'}
-function padName(p){const i=p.id;return/0ce6|0df2|dualsense/i.test(i)?'PlayStation 5 controller':/05c4|09cc|0ba0|dualshock/i.test(i)?'PlayStation 4 controller':/054c|playstation/i.test(i)?'PlayStation controller':/xbox|xinput|045e/i.test(i)?'Xbox controller':/057e|joy-con|pro controller/i.test(i)?'Nintendo controller':i.replace(/\s*\(.*$/,'').replace(/^[0-9a-f]{4}-[0-9a-f]{4}-/i,'')||'Game controller'}
-let picked=null;const restAxes={};
-function getPad(){
-  const locked=/play|count|pause/.test(state)&&active; // a round stays with the controller it began with
-  const l=[...(navigator.getGamepads?navigator.getGamepads():[])].filter(p=>p&&(!locked||p.id===locked)&&p.connected&&p.axes.length>=4&&!/keychron|keyboard|mouse/i.test(p.id));
-  const now=performance.now(),key=p=>p.index+p.id;
-  for(const p of l){ // note when each one was last touched
-    const k=key(p),r=restAxes[k]||(restAxes[k]={a:[...p.axes],t:0});
-    if(p.axes.some((v,i)=>i<8&&Math.abs(v-(r.a[i]||0))>.3)||p.buttons.some(b=>b.pressed)&&p.mapping==='standard'){r.t=now;r.a=[...p.axes]}
-  }
-  const cur=l.find(p=>key(p)===picked), T=p=>restAxes[key(p)].t;
-  // the one you touch wins. In a round only another copy of the same controller can take over: a PS5 pad on cable and Bluetooth shows up twice, and one copy may be dead
-  for(const p of l)if(p!==cur&&(state==='menu'||!cur||p.id===cur.id)&&T(p)>(cur?T(cur)+400:0)){picked=key(p);break}
-  const rank=p=>(key(p)===picked?10:0)+({radio:3,pad:2,stick:1})[padKind(p)]+(padKind(p)==='stick'&&calFor(p)?1.5:0);
-  const best=l.sort((a,b)=>rank(b)-rank(a))[0]||null;if(best)picked=key(best);return best;
-}const calCache={};
-function calFor(p){ if(!(p.id in calCache))calCache[p.id]=store.get('cal.'+p.id,null); return calCache[p.id]; }
-const DEFCAL={t:{i:2,min:-1,max:1,c:0,s:1},y:{i:3,min:-1,max:1,c:0,s:1},p:{i:1,min:-1,max:1,c:0,s:1},r:{i:0,min:-1,max:1,c:0,s:1}};
-const PADCAL={mid:true,t:{i:1,min:-1,max:1,c:0,s:-1},y:{i:0,min:-1,max:1,c:0,s:1},p:{i:3,min:-1,max:1,c:0,s:-1},r:{i:2,min:-1,max:1,c:0,s:1}}; // standard layout: left stick throttle and yaw, right stick pitch and roll
-function axis(p,c,dz=.01){
-  const v=p.axes[c.i]||0, d=v-c.c, span=d>0?c.max-c.c:c.c-c.min;
-  let o=clamp(d/(span||1),-1,1)*c.s; const m=Math.abs(o);return m<dz?0:dz>.01?Math.sign(o)*(m-dz)/(1-dz):o;
+/* ---------- aiming: drag a finger, and turn the phone too if that is switched on ---------- */
+const st={t:.35}; // how hard the wings beat
+let mYaw=0,mEl=0,mRate=[0,0],tY=0,tE=0; // where you look, how fast that turns, and the turn still to be made
+function pose(){q=qmul(qax(0,1,0,-mYaw),qax(1,0,0,mEl-LEAN*D2R));w=[mRate[1]*.8,-mRate[0]*.3,-mRate[0]];vel=camF?camF.map(v=>v*9):[0,0,-9];viewYaw=mYaw;updateAim()}
+function fly(dt){
+  const e0=mEl,g=1-Math.exp(-dt*48),dy=tY*g,de=tE*g;tY-=dy;tE-=de;mYaw+=dy;mEl=clamp(mEl+de,-.9,1.1);
+  if(dt>0){const a=1-Math.exp(-dt*14);mRate[0]+=(clamp(dy/dt,-9,9)-mRate[0])*a;mRate[1]+=(clamp((mEl-e0)/dt,-6,6)-mRate[1])*a} // the bat leans into each turn; the aim itself has no delay
+  st.t=.35+Math.min(.35,Math.hypot(...mRate)*.05);pose();
 }
-/* a wireless controller can blink out for a moment: ride over short gaps, pause on long ones, carry on when it returns */
-let active=null,gone=0,padLost=false,lastPad=store.get('lastPad',null);
-function readInput(dt){
-  const p=S.ctl==='auto'?getPad():null, flying=state==='play'||state==='count';
-  if(p&&p.id!==lastPad){lastPad=p.id;store.set('lastPad',lastPad)}
-  if(flying&&active&&(!p||p.id!==active)){gone+=dt;if(gone>.8){pause('Your controller dropped out. Press any button on it and the game carries on.');padLost=true}return}
-  gone=0;
-  if(state==='pause'){if(padLost&&p&&p.id===active)resume()}else active=p?p.id:null;
-  if(state==='count'||state==='menu'||state==='cal')setMouse(wantMouse(p)); // settled before the round begins, then it stays
-  if(mouseOn){st.src='mouse';kbThr=null;return}
-  if(touchOn&&(!p||thumbs.l||thumbs.r)){
-    const l=thumbAxis(thumbs.l),r=thumbAxis(thumbs.r),h=Math.min(.9,holdThrottle()??hoverThrottle()); st.src='touch';
-    st.t=l[1]>0?h+(1-h)*l[1]:h*(1+l[1]); st.y=l[0]; st.p=r[1]; st.r=r[0]; kbThr=null;
-  }else if(p){
-    const kind=padKind(p), c=calFor(p)||(kind==='pad'?PADCAL:DEFCAL), dz=kind==='radio'?.01:.07; st.src=kind;
-    const tv=clamp((p.axes[c.t.i]-c.t.min)/((c.t.max-c.t.min)||1),0,1); st.t=c.t.s>0?tv:1-tv;
-    if(c.mid){const v=axis(p,c.t,dz),h=Math.min(.9,holdThrottle()??hoverThrottle());st.t=v>0?h+(1-h)*v:h*(1+v)} // a sprung throttle: the middle holds height
-    st.y=axis(p,c.y,dz); st.p=axis(p,c.p,dz); st.r=axis(p,c.r,dz);
-  }else{
-    st.src='keys';
-    if(kbThr===null)kbThr=trimThrottle();
-    kbThr=clamp(kbThr+((keys.KeyW?1:0)-(keys.KeyS?1:0))*dt*.7,0,1); st.t=kbThr;
-    const e=(o,a,b)=>o+(((keys[a]?1:0)-(keys[b]?1:0))*.45-o)*Math.min(1,dt*10);
-    st.y=e(st.y,'KeyD','KeyA'); st.p=e(st.p,'ArrowUp','ArrowDown'); st.r=e(st.r,'ArrowRight','ArrowLeft');
-  }
-}
-
-/* ---------- mouse: point and it shoots. For playing without a controller, with its own best scores ---------- */
-let mouseOn=false,mYaw=0,mEl=0,mvX=0,mvY=0,mRate=[0,0],lockAt=0,unlockAt=-1e9,fullAt=-1e9,lockFails=0,mAt=null;
-const wantMouse=p=>wantTilt(p)||!touchOn&&(S.ctl==='mouse'||S.ctl==='auto'&&!p), locked=()=>document.pointerLockElement===$('c');
-function setMouse(on){
-  if(on===mouseOn)return; mouseOn=on;mvX=mvY=0;mRate=[0,0];
-  if(state==='count'){if(on){mYaw=headingOf(camF);mEl=Math.asin(clamp(camF[1],-1,1));poseMouse()}else levelOut(headingOf(camF));bestOld=store.get(bestKey(mode),0)}
-}
-function grabMouse(){ // the pointer is held inside the game, so you can keep turning without hitting the edge of the screen
-  const c=$('c');if(!mouseOn||touchOn||locked()||!c.requestPointerLock)return; lockAt=performance.now();
-  try{const p=c.requestPointerLock({unadjustedMovement:true});if(p&&p.catch)p.catch(e=>{if(e.name==='NotSupportedError'){const r=c.requestPointerLock();if(r&&r.catch)r.catch(()=>{})}})}catch{}
-}
-function poseMouse(){q=qmul(qax(0,1,0,-mYaw),qax(1,0,0,mEl-S.tilt*D2R));w=[mRate[1]*.8,-mRate[0]*.3,-mRate[0]];vel=camF?camF.map(v=>v*9):[0,0,-9];viewYaw=mYaw;updateAim()}
-function flyMouse(dt){
-  const k=S.mspd*D2R,push=v=>v<.12?(v-.12)/.12:v>.88?(v-.88)/.12:0,z=!locked()&&mAt&&dt?dt*2.2:0; // where the browser will not hold the pointer, resting it near an edge keeps turning that way
-  const dy=mvX*k+(z?clamp(push(mAt[0]),-1,1)*z:0),de=-mvY*k-(z?clamp(push(mAt[1]),-1,1)*z*.5:0),e0=mEl,g=1-Math.exp(-dt*48),gy=tY*g,ge=tE*g;mvX=mvY=0;tY-=gy;tE-=ge;
-  mYaw+=dy+gy;mEl=clamp(mEl+de+ge,-.9,1.1);
-  if(dt>0){const a=1-Math.exp(-dt*14);mRate[0]+=(clamp((dy+gy)/dt,-9,9)-mRate[0])*a;mRate[1]+=(clamp((mEl-e0)/dt,-6,6)-mRate[1])*a} // the bat leans into each turn; the aim itself has no delay
-  st.t=.35+Math.min(.35,Math.hypot(...mRate)*.05);st.y=st.p=st.r=0;poseMouse();
-}
-addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'){setTouch(false);if(e.target===$('c')&&/play|count/.test(state))grabMouse()}},true);
-addEventListener('mousemove',e=>{if(!mouseOn||touchOn||!/play|count/.test(state))return;const a=e.movementX,b=e.movementY;mAt=[e.clientX/VW,e.clientY/VH];if(Math.abs(a)<900&&Math.abs(b)<900){mvX+=a;mvY+=b}});
-document.documentElement.addEventListener('mouseleave',()=>{mAt=null}); // outside the window it must not keep turning
-document.addEventListener('pointerlockerror',()=>{lockFails++});
-document.addEventListener('pointerlockchange',()=>{if(locked()){lockFails=0;mAt=null;return}unlockAt=performance.now();if(mouseOn&&/play|count/.test(state)&&unlockAt-fullAt>800)pause()});
-function mouseTick(now){ // the pointer comes back as soon as there is something to click
-  const on=mouseOn&&/play|count|cine/.test(state);$('c').style.cursor=on?'none':'';
-  if(!on){if(locked())document.exitPointerLock();mvX=mvY=0}
-  else if(state==='count'&&!locked()&&now-lockAt>500)grabMouse();
-}
-
-/* ---------- aiming by moving the phone. Its motion sensor says how far it turned, and the view turns with it. Dragging a finger turns too, for going all the way round ---------- */
-let tiltOK=null,tiltWait=false,tiltAskAt=0,tiltSeen=0,tq=null,tY=0,tE=0; // tiltOK: null not tried yet, false when this phone will not share it
-const wantTilt=p=>touchOn&&S.touch==='tilt'&&tiltOK!==false&&!p, tiltNow=()=>mouseOn&&touchOn;
+{const last={},c=$('c');
+c.addEventListener('pointerdown',e=>{if(state==='cine'){if(cine.t>2)cine.t=cine.dur;return}if(e.pointerType!=='mouse')last[e.pointerId]=[e.clientX,e.clientY]});
+addEventListener('pointermove',e=>{const l=last[e.pointerId];if(!l)return;const a=e.clientX-l[0],b=e.clientY-l[1];l[0]=e.clientX;l[1]=e.clientY;if(/play|count/.test(state)){const k=FOV*D2R/VW*parseFloat(S.sspd);tY+=a*k;tE-=b*k}});
+for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{delete last[e.pointerId]});
+c.addEventListener('touchstart',e=>e.preventDefault(),{passive:false}); // no zoom, text selection or swipe-back while playing
+c.addEventListener('contextmenu',e=>{if(touchOn)e.preventDefault()})}
+let tiltOK=null,tiltWait=false,tiltAskAt=0,tiltSeen=0,tq=null; // tiltOK: null not tried yet, false when this phone will not share its sensor
+const tiltNow=()=>touchOn&&S.gyro==='1'&&tiltOK!==false;
 function onTilt(e){
   if(e.beta==null||e.gamma==null)return;tiltSeen=performance.now();tiltOK=true;
   const n=qmul(qmul(qax(0,0,1,(e.alpha||0)*D2R),qax(1,0,0,e.beta*D2R)),qax(0,1,0,e.gamma*D2R)),o=tq;tq=n;
@@ -371,57 +265,26 @@ function onTilt(e){
   tY-=qrot(o,r)[2]*k;tE+=(r[0]*Math.cos(a)-r[1]*Math.sin(a))*k; // turning about the upright line, and tipping about the screen's own width
 }
 function askTilt(){ // iPhones only answer when asked from a tap
-  if(!wantTilt(S.ctl==='auto'?getPad():null)||tiltSeen||tiltWait)return;const E=window.DeviceOrientationEvent;tiltAskAt=performance.now();
+  if(!tiltNow()||tiltSeen||tiltWait)return;const E=window.DeviceOrientationEvent;tiltAskAt=performance.now();
   if(!E){tiltOK=false;return}
   removeEventListener('deviceorientation',onTilt);addEventListener('deviceorientation',onTilt);
   if(E.requestPermission){tiltWait=true;try{E.requestPermission().then(v=>{if(v!=='granted')tiltOK=false}).catch(()=>{tiltOK=false}).finally(()=>{tiltWait=false;tiltAskAt=performance.now()})}catch{tiltWait=false;tiltOK=false}}
 }
 function tiltTick(now){
   if(tiltWait&&state==='count')count=Math.max(count,2.99); // the round waits for the answer
-  if(state==='count'&&tiltNow()&&!tiltSeen&&!tiltWait&&tiltAskAt&&now-tiltAskAt>1400){tiltOK=false;notice='No motion sensor here. Thumb sticks on';noticeT=2.5}
+  if(tiltNow()&&!tiltSeen&&!tiltWait&&tiltAskAt&&now-tiltAskAt>1400){tiltOK=false;if(/play|count/.test(state)){notice='No motion sensor here. Swipe to aim';noticeT=2.5}}
   if(settle||!/play|count/.test(state))tY=tE=0;
 }
-{const last={};addEventListener('pointerdown',e=>{last[e.pointerId]=[e.clientX,e.clientY]},true);
-addEventListener('pointermove',e=>{const l=last[e.pointerId];if(!l||e.pointerType==='mouse')return;const a=e.clientX-l[0],b=e.clientY-l[1];l[0]=e.clientX;l[1]=e.clientY;if(tiltNow()&&e.target===$('c')&&/play|count/.test(state)){const k=S.fov*D2R/VW*1.5;tY+=a*k;tE-=b*k}});
-for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{delete last[e.pointerId]})}
-document.querySelector('[data-s=touch]').addEventListener('change',()=>{tiltOK=tiltSeen?true:null;padTxt=''}); // choosing it again tries the sensor again
-/* ---------- vibration: controllers rumble, Android phones buzz; iPhones do not let a web page do it ---------- */
-// [length in ms, heavy motor, light motor]; plain numbers are pauses
+document.querySelector('[data-s=gyro]').addEventListener('change',()=>{tq=null;tiltOK=tiltSeen?true:null;tiltAskAt=0;if(S.gyro==='1')askTilt();else{removeEventListener('deviceorientation',onTilt);tiltSeen=0}});
+/* ---------- vibration: Android phones buzz; iPhones do not let a web page do it ---------- */
+// [length in ms]; plain numbers are pauses
 const BUZZ={hit:[[170,1,.7]],warn:[[45,0,.5],65,[45,0,.5]],kill:[[70,.35,.5],50,[150,.7,.8]],big:[[90,.4,.5],50,[110,.6,.7],50,[320,1,1]],die:[[260,1,1],90,[200,.7,.4],110,[320,.4,.15]],win:[[80,.3,.6],70,[80,.4,.7],70,[80,.5,.8],70,[380,.9,1]],go:[[40,0,.4]]};
-let buzzT=[];
-function buzz(k){
-  if(S.buz==='0')return;buzzStop();const pat=BUZZ[k],p=S.ctl==='auto'?getPad():null,a=p&&p.vibrationActuator;
-  if(a&&a.playEffect){let t=0;for(const s of pat){if(typeof s==='number'){t+=s;continue}
-    const go=()=>{try{const r=a.playEffect('dual-rumble',{startDelay:0,duration:s[0],strongMagnitude:s[1],weakMagnitude:s[2]});if(r&&r.catch)r.catch(()=>{})}catch{}};
-    if(t)buzzT.push(setTimeout(go,t));else go();t+=s[0]}}
-  else if(touchOn&&navigator.vibrate)try{navigator.vibrate(pat.map(s=>typeof s==='number'?s:s[0]))}catch{}
-}
-function buzzStop(){buzzT.forEach(clearTimeout);buzzT=[]}
-function buzzOff(){buzzStop();try{if(touchOn&&navigator.vibrate)navigator.vibrate(0);const p=getPad(),a=p&&p.vibrationActuator;if(a&&a.reset){const r=a.reset();if(r&&r.catch)r.catch(()=>{})}}catch{}}
+function buzz(k){if(S.buz!=='0'&&touchOn&&navigator.vibrate)try{navigator.vibrate(BUZZ[k].map(s=>typeof s==='number'?s:s[0]))}catch{}}
+function buzzOff(){try{if(touchOn&&navigator.vibrate)navigator.vibrate(0)}catch{}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)buzzOff()});
 {const b=document.querySelector('[data-s=buz]');if(b)b.addEventListener('change',()=>{if(S.buz==='0')buzzOff();else buzz('hit')})}
-/* ---------- touch: a stick appears under each thumb, left half of the screen and right half ---------- */
-const coarse=matchMedia('(pointer: coarse)').matches; let touchOn=coarse;
 let VW=innerWidth,VH=innerHeight,INS={t:0,r:0,b:0,l:0}; // page size, and how far notches and home bars reach in
 function measure(){const f=$('fit'),c=getComputedStyle(f),n=k=>parseFloat(c['padding'+k])||0;VW=Math.max(innerWidth,f.clientWidth);VH=Math.max(innerHeight,f.clientHeight);INS={t:n('Top'),r:n('Right'),b:n('Bottom'),l:n('Left')}}
-const thumbs={l:null,r:null};
-const thumbR=()=>clamp(Math.min(VW,VH)*.17,52,80); // full travel, in page pixels
-const thumbRest=k=>{const r=thumbR(),m=r+26;return[k==='l'?m+INS.l:VW-m-INS.r,VH-r-(VH>VW?60:30)-INS.b]};
-function setTouch(on){if(touchOn===on)return;touchOn=on;padTxt='';resize()}
-function thumbAxis(t){ // near a screen edge there is less room, so the travel shrinks to fit and full stick stays reachable
-  if(!t)return[0,0]; const R=thumbR(),room=(v,a,b)=>clamp(v>0?b:a,28,R),dx=t.x-t.x0,dy=t.y-t.y0,dz=.06;
-  const f=v=>{v=clamp(v,-1,1);const m=Math.abs(v);return m<dz?0:Math.sign(v)*(m-dz)/(1-dz)};
-  return[f(dx/room(dx,t.x0-8,VW-t.x0-8)),f(-dy/room(dy,t.y0-8,VH-t.y0-8))];
-}
-$('c').addEventListener('pointerdown',e=>{
-  if(e.pointerType==='mouse')return; setTouch(true);
-  if(state==='cine'){if(cine.t>2)cine.t=cine.dur;return}
-  const k=e.clientX<VW/2?'l':'r'; if(!thumbs[k])thumbs[k]={id:e.pointerId,x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY};
-});
-addEventListener('pointermove',e=>{for(const k in thumbs){const t=thumbs[k];if(t&&t.id===e.pointerId){t.x=e.clientX;t.y=e.clientY}}});
-for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{for(const k in thumbs)if(thumbs[k]&&thumbs[k].id===e.pointerId)thumbs[k]=null});
-$('c').addEventListener('touchstart',e=>e.preventDefault(),{passive:false}); // no zoom, text selection or swipe-back while flying
-$('c').addEventListener('contextmenu',e=>{if(touchOn)e.preventDefault()});
 /* ---------- full screen, on anything that allows it ---------- */
 const root=document.documentElement, fsNow=()=>document.fullscreenElement||document.webkitFullscreenElement, canFull=()=>!!(root.requestFullscreen||root.webkitRequestFullscreen);
 const installed=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches;
@@ -437,51 +300,10 @@ function toggleFull(){
 }
 function drawFull(){for(const b of document.querySelectorAll('.fs')){b.textContent=fsNow()?'Exit full screen':'Full screen';b.style.display=installed?'none':''}}
 document.querySelectorAll('.fs').forEach(b=>b.onclick=toggleFull);drawFull();
-/* ---------- drone physics ---------- */
-const G=9.81, K1=.5, K2=.15;            // linear and quadratic drag per unit mass (ducted whoop, approximate)
-const TAU_RATE=.022, TAU_MOTOR=.035;    // rate-loop and motor spool lag, seconds
-const ANGLE_GAIN=10;                    // angle_p_gain 100 in the Air65 config
-let q,w,vel,mot,aim,camF,horizonLv=0;
-const thrustCurve=x=>.35*x+.65*x*x;     // stick to fraction of full thrust
-const invThrust=f=>(-.35+Math.sqrt(.1225+2.6*f))/1.3;
-const hoverThrottle=()=>invThrust(1/S.twr);
-const trimThrottle=()=>invThrust(clamp(1/(S.twr*Math.cos(cruiseTilt())),0,1));
-// throttle that holds height at the current lean; null when upside down
-const holdThrottle=()=>{const u=qrot(q,[0,1,0])[1];return u>.1?invThrust(clamp(1/(S.twr*u),0,1)):null};
-const cruiseTilt=()=>clamp(S.tilt,12,40)*D2R;
-const actualRate=(x,c,m,e)=>{const a=Math.abs(x);return x*c+Math.sign(x)*Math.max(0,m-c)*a*(Math.pow(a,5)*e+a*(1-e))}; // Betaflight Actual Rates
-function levelOut(yaw=0){
-  const t=cruiseTilt(); q=qmul(qax(0,1,0,-yaw),qax(1,0,0,-t)); w=[0,0,0]; horizonLv=.75;
-  const a=G*Math.tan(t), v=(-K1+Math.sqrt(K1*K1+4*K2*a))/(2*K2);
-  vel=[Math.sin(yaw)*v,0,-Math.cos(yaw)*v]; mot=1/(S.twr*Math.cos(t)); viewYaw=yaw; updateAim();if(mouseOn){mYaw=yaw;mEl=0;mRate=[0,0];poseMouse()}
-}
-function updateAim(){
-  const a=S.tilt*D2R; camF=qrot(q,[0,Math.sin(a),-Math.cos(a)]);
-  if(mouseOn||S.gun==='nose'){aim=camF;return}
-  // below walking pace the flight path is undefined, so fade to the nose
-  const k=Math.max(0,1.5-len(vel)); aim=norm([vel[0]+camF[0]*k,vel[1]+camF[1]*k,vel[2]+camF[2]*k]);
-}
-function stepPhysics(h){
-  let sx=-actualRate(st.p,S.rc,S.rm,S.re)*D2R, sy=-actualRate(st.y,S.yc,S.ym,S.ye)*D2R, sz=-actualRate(st.r,S.rc,S.rm,S.re)*D2R;
-  if(S.flight!=='acro'){ // same method as Betaflight 4.5 pid.c
-    const mr=Math.max(S.rc,S.rm), th=S.alim*D2R*actualRate(st.p,S.rc,S.rm,S.re)/mr, ph=S.alim*D2R*actualRate(st.r,S.rc,S.rm,S.re)/mr; // lean target runs through the rates curve
-    const u=qrot(qinv(q),[0,1,0]), d=[-Math.sin(ph)*Math.cos(th),Math.cos(ph)*Math.cos(th),Math.sin(th)], e=cross(d,u), m=len(e), g=m>1e-6?Math.atan2(m,dot(d,u))/m*ANGLE_GAIN:0;
-    let lv=1;
-    if(S.flight==='horizon'){ // fades with stick and lean, falls at once, returns over half a second
-      const inc=Math.max(Math.abs(Math.atan2(u[0],u[1])),Math.abs(Math.asin(clamp(u[2],-1,1))))/D2R, s=Math.max(Math.abs(st.r),Math.abs(st.p));
-      const raw=Math.max(0,(135-inc)/135)*Math.max(0,(.75-s)/.75)*.75; horizonLv+=(raw-horizonLv)*h/.5; lv=Math.min(raw,horizonLv);
-    }
-    const yr=sy; // yaw turns around the vertical, not the tilted body
-    sx=sx*(1-lv)+(e[0]*g+yr*u[0])*lv; sy=yr*(1-lv)+(e[1]*g+yr*u[1])*lv; sz=sz*(1-lv)+(e[2]*g+yr*u[2])*lv;
-  }
-  const k=1-Math.exp(-h/TAU_RATE);
-  w[0]+=(sx-w[0])*k; w[1]+=(sy-w[1])*k; w[2]+=(sz-w[2])*k;
-  const a=len(w); if(a>1e-6)q=qmul(q,qax(w[0]/a,w[1]/a,w[2]/a,a*h));
-  const n=Math.hypot(...q); q=q.map(x=>x/n);
-  mot+=(Math.max(.03,thrustCurve(st.t))-mot)*(1-Math.exp(-h/TAU_MOTOR));
-  const up=qrot(q,[0,1,0]), T=mot*S.twr*G, s=len(vel), dr=K1+K2*s;
-  vel[0]+=(up[0]*T-vel[0]*dr)*h; vel[1]+=(up[1]*T-G-vel[1]*dr)*h; vel[2]+=(up[2]*T-vel[2]*dr)*h;
-}
+/* ---------- the bat's attitude ---------- */
+let q,w,vel,aim,camF;
+function levelOut(yaw=0){mYaw=yaw;mEl=0;mRate=[0,0];pose()}
+function updateAim(){const a=LEAN*D2R;aim=camF=qrot(q,[0,Math.sin(a),-Math.cos(a)])}
 
 /* ---------- sound ---------- */
 let AC,out,dry,noise;
@@ -880,11 +702,12 @@ const MODES={
   rush:{n:'Rush',d:'Skulls fly at you. Hit them before they reach you. Three lives.'},
   boss:{n:'Boss hunt',d:'Three levels, four bosses each, and every level is faster. Your bat spits non-stop. Only the glowing spot counts, and it gets smaller with every boss. Hits stun it, but every miss feeds its wrath, and then it strikes back.'}
 };
-const sizeOf=m=>m==='boss'?'1':S.size,bestKey=m=>mouseOn?'best.'+m+(touchOn?'.tilt.':'.mouse.')+sizeOf(m):['best',m,S.gun,S.flight,S.fire,sizeOf(m)].join('.')+(S.view==='tank'?'.tank':'');
-let state='menu',mode='pop',targets=[],bits=[],shots=[],texts=[],score,streak,bestStreak,hits,misses,fired,onT,ranT,timeLeft,count,lives,spawnT,offT,sumHit,flowDir,trackC,flash=0,boss=null,bossN=0,bossWait=0,level=1,levelT=0,fireT=0,health=100,healthLag=100,bestOld=0,banner=0,passed=false,newBest=false,shown=0;
+const sizeOf=m=>m==='boss'?'1':S.size,bestKey=m=>'best.'+m+'.tilt.'+sizeOf(m);
+let state='menu',mode='pop',targets=[],bits=[],shots=[],texts=[],score,streak,bestStreak,hits,misses,fired,onT,ranT,timeLeft,count,lives,spawnT,sumHit,flowDir,trackC,flash=0,boss=null,bossN=0,bossWait=0,level=1,levelT=0,fireT=0,health=100,healthLag=100,bestOld=0,banner=0,passed=false,newBest=false,shown=0;
 function start(m){
-  audio(); fxStop('boss',.1); askTilt(); setMouse(wantMouse(S.ctl==='auto'?getPad():null)); grabMouse(); goFull(); mode=m; targets=[];bits=[];shots=[];texts=[];score=streak=bestStreak=hits=misses=fired=onT=ranT=spawnT=offT=sumHit=0;
-  timeLeft=m==='boss'?1e9:60;boss=null;bossN=0;level=1;levelT=0;bossWait=.6;hurtN=feat=0;fireT=0;health=healthLag=100;cine=null;bestOld=store.get(bestKey(m),0);banner=0;passed=newBest=false;count=3;lives=3;trackC=0;flowDir={y:0,e:0,h:rnd(0,6.28)}; if(!getPad())kbThr=trimThrottle();
+  if(!touchOn){$('where').textContent=location.host+location.pathname;return menuPage('phone')}
+  audio(); fxStop('boss',.1); askTilt(); goFull(); mode=m; targets=[];bits=[];shots=[];texts=[];score=streak=bestStreak=hits=misses=fired=onT=ranT=spawnT=sumHit=0;
+  timeLeft=m==='boss'?1e9:60;boss=null;bossN=0;level=1;levelT=0;bossWait=.6;hurtN=feat=0;fireT=0;health=healthLag=100;cine=null;bestOld=store.get(bestKey(m),0);banner=0;passed=newBest=false;count=3;lives=3;trackC=0;flowDir={y:0,e:0,h:rnd(0,6.28)};
   settle={q:q.slice(),y:viewYaw,t:0};levelOut(); show(null); state='count'; cue='wake'; if(document.activeElement)document.activeElement.blur();
 }
 const headingOf=v=>Math.atan2(v[0],-v[2]);
@@ -939,12 +762,8 @@ function updateGame(dt){
     for(const t of list){ if(t.born>.12&&aimedAt(t)){t.dwell+=dt;if(t.dwell>=(mode==='flow'?0:.05)){fired++; if(mode==='flow'&&t!==targets[0]){targets.shift();misses++;streak=0} kill(t)}}else t.dwell=0 }
   }
   if(bestOld&&!passed&&score>bestOld){passed=true;banner=2.2;sndBest()}
-  // hands stay on the sticks: recover by itself after losing the crosshair
-  const s=project(aim.map(x=>x*20)); const off=!s||s.x<0||s.y<0||s.x>W||s.y>H||camUp[1]<-.2;
-  offT=off?offT+dt:0; if(offT>3){recover('Levelled out')}
   if(timeLeft<=0)finish();
 }
-function recover(msg){levelOut(mode==='boss'?(boss?headingOf(boss.pos):0):mode==='track'||mode==='flow'?headingOf(targets[0]?targets[0].pos:[0,0,-1]):headingOf(camF));offT=0;if(!getPad())kbThr=trimThrottle();notice=msg;noticeT=1.2}
 let notice='',noticeT=0;
 function finish(){
   const died=!!(cine&&cine.died); state='over'; score=Math.round(score); newBest=score>bestOld&&bestOld>0; if(score>bestOld)store.set(bestKey(mode),score);lbRound(died);
@@ -1018,11 +837,8 @@ const P={black:rgb('08070c'),white:rgb('e8dcc0'),dim:rgb('8c849c'),yellow:rgb('d
 let seen='';const fitScreen=()=>{const k=innerWidth+'x'+innerHeight+'x'+$('fit').clientHeight+'x'+devicePixelRatio+'x'+scrollY;if(k!==seen){seen=k;resize()}}; // checked every frame: phones report a turn or a hidden browser bar late, which left a black strip
 addEventListener('resize',resize);resize();
 function setCam(){
-  F=(W/2)/Math.tan(S.fov*D2R/2); let c;
-  if(S.view==='tank'&&!mouseOn){ // level camera behind the drone, turning only when the gun nears the edge
-    if(Math.abs(aim[1])<.9){const lim=S.fov*.28*D2R,e=headingOf(aim)-viewYaw,d=Math.atan2(Math.sin(e),Math.cos(e));if(Math.abs(d)>lim)viewYaw+=d-Math.sign(d)*lim}
-    c=qmul(qax(0,1,0,-viewYaw),qax(1,0,0,-3*D2R));
-  }else c=qmul(q,qax(1,0,0,S.tilt*D2R));
+  F=(W/2)/Math.tan(FOV*D2R/2);
+  const c=qmul(q,qax(1,0,0,LEAN*D2R));
   camR=qrot(c,[1,0,0]);camUp=qrot(c,[0,1,0]);camB=qrot(c,[0,0,1]);
 }
 const toCam=p=>[dot(p,camR),dot(p,camUp),-dot(p,camB)]; // right, up, depth
@@ -1521,19 +1337,19 @@ function hangTurn(A,p,k){ // off to the side it is turned to face you, so it han
   const t=Math.atan2(p[0],p[2])*k,c=Math.cos(t),s=-Math.sin(t);return A.map(v=>{const x=cross(camUp,v),d=dot(camUp,v)*(1-c);return[0,1,2].map(i=>v[i]*c+x[i]*s+camUp[i]*d)});
 }
 function settleView(dt){ // the view glides to where it has to look instead of jumping
-  if(!settle||!/count|menu|cal/.test(state))return;if(state==='count'||calm)levelOut();
+  if(!settle||!/count|menu/.test(state))return;if(state==='count'||calm)levelOut();
   const s=settle,d=Math.atan2(Math.sin(viewYaw-s.y),Math.cos(viewYaw-s.y));s.t+=dt;const k=smooth(s.t/(1.1+Math.abs(d)*.25));if(k>=1){settle=null;return}
   const e=s.q.reduce((a,v,i)=>a+v*q[i],0)<0?-1:1,n=q.map((v,i)=>s.q[i]*(1-k)+v*e*k),l=Math.hypot(...n);q=n.map(v=>v/l);viewYaw=s.y+d*k;updateAim();
 }
 const actor=new BAT.Actor('hang'),BSIZE=.86;let aimW=1,sinceShot=9,shotPose=null,lastBatT=0;
 function drawBat(dt){
-  // the body follows the real attitude, seen from a little higher up and leaning into each stick move; the head looks along the true flight direction. None of the animations touch the flight itself
+  // the body follows the real attitude, seen from a little higher up and leaning into each turn; the head looks where you aim. None of the animations touch the flight itself
   if(cue==='wake'){cue='';takeOff()}
   if(cue){if(cue!==actor.k||cue==='hit'){actor.play(cue);sndBat(cue)}cue=''}
   else if(actor.k==='fly'||actor.k==='low'){const weak=(state==='play'||state==='pause')&&(mode==='boss'?health<30:mode==='rush'&&lives===1);if(weak!==(actor.k==='low'))actor.play(weak?'low':'fly')}
   const t0=actor.t,k0=actor.k,beat0=actor.beat;actor.step(dt,(7+(state==='play'?st.t:.4)*17)/6.2832);
   flightStep(dt);
-  let at=dronePos();const a=len(w),lift=(S.view==='tank'&&!mouseOn?34:S.tilt+24)*D2R,sl=Math.sin(lift),cl=Math.cos(lift);
+  let at=dronePos();const a=len(w),lift=(LEAN+24)*D2R,sl=Math.sin(lift),cl=Math.cos(lift);
   const qv=a>.01?qmul(q,qax(w[0]/a,w[1]/a,w[2]/a,Math.min(.45,a*.05))):q; let A=[[1,0,0],[0,1,0],[0,0,-1]].map(v=>{const p=qrot(qv,v),c=cross(camR,p),d=dot(camR,p);return[0,1,2].map(i=>p[i]*cl+c[i]*sl+camR[i]*d*(1-cl))});
   const o={...actor.now};if(perched||flight)[at,A]=flightPose(o,at,A,dt);
   {const c=toCam(at);if(dt>0)batV=c.map((v,i)=>clamp((v-batP[i])/dt,-12,12));batP=c;batO={...o}}
@@ -1943,7 +1759,6 @@ function render(dt){
 /* everything on the display is laid out in units of ui, so it keeps its size while its edges get finer */
 function crosshair(){
   const z=ui,p=project(aim.map(v=>v*20)),m=12*z,open=Math.round((1-smooth(aimIn))*18*z);if(aimIn<=0)return;
-  if(S.gun==='path'&&S.view!=='tank'&&!mouseOn)box(W/2-1,H/2-1,2,2,P.white);
   if(p&&p.x>0&&p.x<W&&p.y>0&&p.y<H){
     const a=Math.round(p.x),b=Math.round(p.y),t=z>1?1:0; // t: half the arm's thickness
     for(const[g,c]of[[1,P.black],[0,P.white]])for(const s of[-1,1]){const n=6*z,o=4*z+open;
@@ -1957,24 +1772,9 @@ function crosshair(){
 }
 const frame=(a,b,w0,h0,c,n=1)=>{box(a,b,w0,n,c);box(a,b+h0-n,w0,n,c);box(a,b,n,h0,c);box(a+w0-n,b,n,h0,c)};
 function knob(a,b,n,c){for(let j=-n-1;j<=n+1;j++)for(let i=-n-1;i<=n+1;i++){const d=Math.hypot(i,j);if(d<=n+1)plot(a+i,b+j,d>n?P.black:d>n*.82?dim(c,.6):-i-j>n*.55?mixc(c,P.white,.45):c)}}
-function stick(a,b,sx,sy,mark){
-  const z=ui,r=17*z;a=Math.round(a);b=Math.round(b);box(a-r-3,b-r-3,2*r+7,2*r+7,P.black);for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++)if((i+j)&1)plot(a+i,b+j,P.sky2);frame(a-r-2,b-r-2,2*r+5,2*r+5,P.dim);frame(a-r-1,b-r-1,2*r+3,2*r+3,P.steel2);
-  box(a-r,b,2*r+1,1,P.steel);box(a,b-r,1,2*r+1,P.steel);for(const k of[-.5,.5]){box(a+k*r,b-z,1,2*z+1,P.steel);box(a-z,b+k*r,2*z+1,1,P.steel)}
-  if(mark!=null){const y=b+r-Math.round(mark*2*r);for(const s of[-1,1]){box(s<0?a-r:a+r-6*z,y,6*z+1,z,P.green);plot(s<0?a-r+6*z+1:a+r-6*z-1,y,P.green)}}
-  const u=a+Math.round(sx*(r-3*z)),v=b-Math.round(sy*(r-3*z));line(a,b,u,v,P.steel);knob(u,v,3*z,P.orange);
-}
-function thumbStick(k,sx,sy,label){ // see-through, so the fight stays visible behind it
-  const t=thumbs[k],[cx,cy]=t?[t.x0,t.y0]:thumbRest(k),a=Math.round(cx*U),b=Math.round(cy*U),r=Math.round(thumbR()*U),c=t?P.white:P.dim,n=Math.max(5,Math.round(r*.26)),g=ui>1?2:1;
-  frame(a-r-1,b-r-1,2*r+3,2*r+3,P.black,g+2);frame(a-r,b-r,2*r+1,2*r+1,c,g);
-  line(a-r,b,a+r,b,c,4*ui);line(a,b-r,a,b+r,c,4*ui);
-  knob(a+Math.round(sx*(r-n)),b-Math.round(sy*(r-n)),n,t?P.orange:P.steel);
-  if(label)text(label,a,b-r-12*ui,P.yellow,1,.5);
-}
 function bar2(a,b,w0,h0,k,c,over){if(!over){box(a-3,b-3,w0+6,h0+6,P.black);frame(a-2,b-2,w0+4,h0+4,P.dim);frame(a-1,b-1,w0+2,h0+2,P.steel2);box(a,b,w0,h0,P.black)}const n=Math.round(w0*clamp(k,0,1));box(a,b,n,h0,c);if(h0>3){box(a,b,n,Math.max(1,h0>>2),mixc(c,P.white,.4));box(a,b+h0-Math.max(1,h0>>2),n,Math.max(1,h0>>2),dim(c,.6))}}
 function hud(dt){const z=ui,LX=7*z+Math.round(INS.l*U),RX=W-7*z-Math.round(INS.r*U),TY=Math.round(INS.t*U);
-  const tt=st.src==='touch',B=tt&&H>W?Math.round(H-(2*thumbR()+84+INS.b)*U):H-Math.round(INS.b*U); // B: the boss bar sits above the thumbs when the phone is upright
-  if(tt){const c=state==='count';thumbStick('l',st.y,thumbAxis(thumbs.l)[1],c&&'CLIMB + TURN');thumbStick('r',st.r,st.p,c&&'FLY + LEAN')}
-  else if(!mouseOn){stick(26*z,H-26*z,st.y,st.t*2-1,S.gun==='path'?holdThrottle():null);stick(W-27*z,H-26*z,st.r,st.p)}
+  const B=H-Math.round(INS.b*U);
   const mult=1+Math.min(4,Math.floor(streak/(mode==='track'?10:5)));
   text('SCORE',LX,TY+6*z,P.yellow);text(String(Math.round(score)).padStart(6,'0'),LX,TY+16*z,P.white);if(streak>=1)text('COMBO '+Math.floor(streak)+(mult>1?' X'+mult:''),LX,TY+28*z,P.white);
   text('TIME',W/2,TY+6*z,P.yellow,1,.5);text(mode==='boss'?Math.floor(ranT/60)+':'+String(Math.floor(ranT%60)).padStart(2,'0'):Math.ceil(Math.max(0,timeLeft)),W/2,TY+16*z,P.white,2,.5);
@@ -1988,13 +1788,12 @@ function hud(dt){const z=ui,LX=7*z+Math.round(INS.l*U),RX=W-7*z-Math.round(INS.r
     else if(bossN>0&&bossWait>.4)grand('FOE VANQUISHED',H*.42,P.yellow,clamp((2.4-bossWait)*2,0,1),H*.11);
   }
   if(banner>0){banner-=dt;grand('NEW BEST',H*.3,performance.now()%300<150?P.yellow:P.white,clamp(Math.min(banner*2,(2.2-banner)*4),0,1),H*.17)}
-  if(mouseOn){text(touchOn?'MOTION':'MOUSE',RX,TY+6*z,P.yellow,1,1);if(!touchOn&&!locked()&&lockFails<4&&state==='play')text('CLICK TO HOLD THE POINTER',W/2,Math.round(H*.6),P.dim,1,.5)}else{text(S.flight.toUpperCase(),RX,TY+6*z,P.yellow,1,1);text(len(vel).toFixed(1)+' M/S',RX,TY+16*z,P.white,1,1)}
+  if(tiltNow()&&tiltSeen)text('MOTION',RX,TY+6*z,P.yellow,1,1);
   if(mode==='rush')text('LIVES '+lives,RX,TY+28*z,P.white,1,1);if(mode==='track')text('ON '+(ranT?Math.round(100*onT/ranT):0)+'%',RX,TY+28*z,P.white,1,1);
   const my=Math.max(Math.round(H*.3),mode==='boss'?TY+66*z:0);
-  if(state==='count'){text(Math.ceil(count),W/2,my-14*z,P.yellow,5,.5);wrapText(tiltNow()?mode==='boss'?'Move your phone to aim and stay on the glowing spot. Drag a thumb to turn further.':'Move your phone to aim. Your bat shoots by itself. Drag a thumb to turn further.':mouseOn?mode==='boss'?'Aim with the mouse and stay on the glowing spot. Miss too often and it strikes back.':'Just aim with the mouse. Your bat shoots by itself.':mode==='boss'?'Stay on the glowing spot to stun it. Miss too often and it strikes back.':tt?S.gun==='path'?'Push your right thumb up to fly forward. Let go on the left to hold your height.':'Your right thumb aims the gun. Your left thumb turns.':S.gun==='path'&&S.flight!=='acro'?'Throttle to the green mark. Hold pitch forward to keep flying.':S.gun==='path'?'Throttle to the green mark to hold your height.':'Sticks aim the gun. Throttle does nothing here.',my+34*z,P.white,tt&&W>H?W-2*(thumbRest(INS.l>INS.r?'l':'r')[0]*(INS.l>INS.r?1:-1)+(INS.l>INS.r?0:VW)+thumbR()+6)*U:W)}
+  if(state==='count'){text(Math.ceil(count),W/2,my-14*z,P.yellow,5,.5);{const how=tiltNow()?'Swipe or move your phone to aim':'Swipe to aim';wrapText(mode==='boss'?how+' and stay on the glowing spot. Miss too often and it strikes back.':how+'. Your bat shoots by itself.',my+34*z,P.white,W)}}
   if(state==='count'&&touchOn&&H>W)wrapText('Turn your phone sideways for a better view.',Math.round(H*.5),P.yellow);
   noticeT-=dt;if(noticeT>0)text(notice.toUpperCase(),W/2,my,P.yellow,1,.5);
-  else if(offT>.6)wrapText('CROSSHAIR LOST. LEVELLING IN '+Math.ceil(3-offT),my,P.yellow);
   if(flash>0){flash-=dt*2.5;if(flash>.3)for(let j=0;j<H;j++)for(let i=j&1;i<W;i+=2)px[j*W+i]=P.red}
 }
 
@@ -2003,41 +1802,22 @@ function hud(dt){const z=ui,LX=7*z+Math.round(INS.l*U),RX=W-7*z-Math.round(INS.r
   BAT.draw(.1,o,[0,-.38,6],[[-1,0,0],[0,.85,-.53],[0,-.53,-.85]],186,126,60,new Uint32Array(m.data.buffer));g.putImageData(m,0,0);$('mascot').src=c.toDataURL();
 })();
 /* ---------- screens ---------- */
-function show(id){for(const s of['menu','cal','over','pause'])$(s).classList.toggle('on',s===id)}
+function show(id){for(const s of['menu','over','pause'])$(s).classList.toggle('on',s===id)}
 function drawModes(){for(const id of['mainGame','modes'])$(id).innerHTML='';for(const k in MODES){const b=document.createElement('button'),v=store.get(bestKey(k),0),m=MODES[k];b.innerHTML=k==='boss'?`${m.n}${v?`<i>Best ${v}</i>`:''}`:`<b>${m.n}<i>${v?'Best '+v:''}</i></b><span>${m.d}</span>`;b.onclick=()=>start(k);$(k==='boss'?'mainGame':'modes').append(b)}}
-let navKeys=false;addEventListener('pointerdown',()=>{navKeys=false});
-const buttonsOn=()=>{const s=document.querySelector('.screen.on');return s?[...s.querySelectorAll('button')].filter(b=>b.offsetParent&&!b.disabled):[]};
 function menuPage(p){
   $('menu').dataset.p=p;for(const e of document.querySelectorAll('#menu .page'))e.classList.toggle('on',e.id==='pg-'+p);$('menu').scrollTop=0;if(p==='board')boardLoad();
-  if(navKeys){const l=buttonsOn(),b=l.find(b=>!b.closest('header'))||l[0];if(b)b.focus({focusVisible:true})}
 }
-function menuBack(){const b=document.querySelector('#menu .page.on header button');if(state==='menu'&&b){b.click();return true}}
-function menuStep(d){navKeys=true;const l=buttonsOn(),i=l.indexOf(document.activeElement),b=l[i<0?Math.max(0,l.findIndex(b=>!b.closest('header'))):(i+d+l.length)%l.length];if(b){b.focus({focusVisible:true});b.scrollIntoView({block:'nearest'})}}
-function menuSide(d){const b=document.activeElement;if(b&&b.turn)b.turn(d);else menuStep(d)}
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>menuPage(b.dataset.go)));
 const leave=()=>{if(state==='pause'||state==='play'){lbSave();lbSend()}menuPage(mode==='boss'?'home':'train');menu()};
 function menu(){settle=q&&{q:q.slice(),y:viewYaw,t:0};state='menu';menuT=0;fxStop('boss',.2);targets=[];levelOut();drawModes();show('menu')}
 let resumeTo='play';
 function pause(why){if(state!=='play'&&state!=='count')return;resumeTo=state;state='pause';buzzOff();$('pauseWhy').textContent=why||'';show('pause')}
-function resume(){audio();if(!padLost||!getPad())active=null;padLost=false;gone=0;show(null);state='count';count=2;askTilt();grabMouse()}
+function resume(){audio();show(null);state='count';count=2;askTilt()}
 $('again').onclick=()=>start(mode);$('toMenu').onclick=$('quit').onclick=leave;$('resume').onclick=resume;
-addEventListener('keydown',e=>{
-  const field=/INPUT|SELECT/.test(e.target.tagName);if(field)return; keys[e.code]=true;if(/^Key[WASD]$|^Arrow/.test(e.code)&&!coarse)setTouch(false);
-  if((state==='play'||state==='count')&&/Arrow|Space/.test(e.code))e.preventDefault();
-  if(/^Arrow/.test(e.code)&&document.querySelector('.screen.on')&&state!=='cal'){e.preventDefault();if(/Up|Down/.test(e.code))menuStep(e.code==='ArrowDown'?1:-1);else menuSide(e.code==='ArrowRight'?1:-1)}
-  if(e.code==='KeyF'&&!e.repeat&&!e.ctrlKey&&!e.metaKey)toggleFull();
-  if(e.code==='Escape'){if(performance.now()-unlockAt<250);else if(menuBack());else if(state==='pause')resume();else if(state==='cal')endCal();else pause()}
-  if(e.code==='KeyR'&&state==='play')recover('Levelled out');
-  if(e.code==='Enter'&&state==='cine')cine.t=cine.dur;
-  else if(e.code==='Enter'&&state==='over'&&e.target.tagName!=='BUTTON')start(mode);
-});
-addEventListener('keyup',e=>keys[e.code]=false);
-addEventListener('blur',()=>{for(const k in keys)keys[k]=false;thumbs.l=thumbs.r=null;pause('The window lost focus.');focused=false;musicTick()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){thumbs.l=thumbs.r=null;pause('You left the game.');focused=false;musicTick()}else focused=true});
-for(const n of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(n,()=>{fullAt=performance.now();drawFull();if(!fsNow())pause('You left full screen.')});
+addEventListener('blur',()=>{pause('The window lost focus.');focused=false;musicTick()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){pause('You left the game.');focused=false;musicTick()}else focused=true});
+for(const n of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(n,()=>{drawFull();if(!fsNow())pause('You left full screen.')});
 $('tPause').onclick=()=>pause();
-for(const e of['gamepadconnected','gamepaddisconnected'])addEventListener(e,()=>{padTxt=''});
-
 /* ---------- leaderboard: nickname, best boss hunt, achievements and play time, kept in a small online database ---------- */
 // these two only say which database to talk to; what anyone may write is decided by the rules on the server
 const FB={key:'AIzaSyDOnRtXd5TZwYgT_YkiPe651zPsDBLGlj4',id:'gravewing-bee82'},TOP=25,MAXSCORE=62000;
@@ -2075,7 +1855,7 @@ let lbTick=0,lbNow=0;
 function lbPlayed(now){const dt=Math.min(1,Math.max(0,(now-lbNow)/1000));lbNow=now;if(state!=='play')return;lb.played+=dt;if((lbTick+=dt)>5){lbTick=0;lbSave()}}
 function lbRound(died){ // a round is over
   if(mode==='boss'){const n=(level-1)*PER+bossN,s=Math.min(MAXSCORE,Math.round(score));lb.beaten=Math.max(lb.beaten,Math.min(BOSSES.length,n));if(!died)lb.feats|=[0,1,2,7][feat];
-    if(s>lb.score){lb.score=s;const p=S.ctl==='auto'?getPad():null;lb.by=mouseOn?touchOn?'Phone motion':'Mouse':st.src==='touch'?'Thumb sticks':p?padKind(p)==='radio'?'Radio':'Controller':'Keyboard'}}
+    if(s>lb.score){lb.score=s;lb.by=tiltNow()&&tiltSeen?'Phone motion':''}}
   lbSave();lbSend();
 }
 let lbRows=null,lbAt=0,lbErr=false,lbGet=0;
@@ -2095,14 +1875,14 @@ const BADGE=[['Untouched','no hits taken',{a:'8ca4dc',b:'e4ecff'},'...bbbbb...|.
   const k=document.createElement('canvas');k.width=k.height=11;const g=k.getContext('2d');p.split('|').forEach((r,y)=>[...r].forEach((v,x)=>{if(c[v]){g.fillStyle='#'+c[v];g.fillRect(x,y,1,1)}}));return{n,d,src:k.toDataURL()}});function badgeRow(td,f){BADGE.forEach((b,i)=>{const m=document.createElement('img');m.src=b.src;m.className='badge'+(f>>i&1?'':' no');m.alt=f>>i&1?b.n:'';m.title=f>>i&1?b.n:'Not earned: '+b.n;td.append(m)})}
 function boardDraw(loading){
   const box=$('boardList'),say=t=>{const p=document.createElement('p');p.textContent=t;box.append(p)};box.textContent='';
-  $('boardMe').textContent=lb.name?'You are playing as '+lb.name+'.':'Pick a nickname to get on the board.';$('boardName').textContent=lb.name?'Change nickname':'Pick a nickname';$('boardGone').hidden=!lb.name;$('boardAgain').hidden=!lbErr;
+  $('boardMe').textContent=lb.name?'You are playing as '+lb.name+'.':touchOn?'Pick a nickname to get on the board.':'Play on a phone or tablet to get on the board.';$('boardName').textContent=lb.name?'Change nickname':'Pick a nickname';$('boardGone').hidden=!lb.name;$('boardName').hidden=!touchOn&&!lb.name;$('boardAgain').hidden=!lbErr;
   if(!FB.key)return say('The leaderboard is not switched on yet.');
   if(lbErr&&!lbRows)return say('Could not load the leaderboard. Check your connection.');
   if(loading||!lbRows)return say('Loading...');
   if(!lbRows.length)return say('Nobody is on the board yet. Play a boss hunt to be the first.');
   const t=document.createElement('table'),row=(c,cells,tag='td')=>{const r=t.insertRow();r.className=c;cells.forEach(([k,v])=>{const d=document.createElement(tag);d.className=k;if(typeof v==='function')v(d);else d.textContent=v;r.append(d)});return r};
-  row('',[['n',''],['who','Name'],['sc','Best'],['bd','Earned'],['bs','Bosses'],['tm','Played'],['by','Plays with']],'th');
-  const put=(p,n,me)=>row(me?'me':'',[['n',n],['who',p.name],['sc',p.score.toLocaleString('en')],['bd',d=>badgeRow(d,p.feats)],['bs',p.beaten?p.beaten+' of '+BOSSES.length:'-'],['tm',playedText(p.played)],['by',p.by||'-']]);
+  row('',[['n',''],['who','Name'],['sc','Best'],['bd','Earned'],['bs','Bosses'],['tm','Played']],'th');
+  const put=(p,n,me)=>row(me?'me':'',[['n',n],['who',p.name],['sc',p.score.toLocaleString('en')],['bd',d=>badgeRow(d,p.feats)],['bs',p.beaten?p.beaten+' of '+BOSSES.length:'-'],['tm',playedText(p.played)]]);
   let rank=0;lbRows.forEach((p,i)=>{if(!i||p.score<lbRows[i-1].score)rank=i+1;put(p,rank,p.id===lb.uid&&!!lb.name)});
   if(lb.name&&lb.score&&!lbRows.some(p=>p.id===lb.uid))put(lb,'-',true);
   box.append(t);const l=document.createElement('p');l.className='key';BADGE.forEach(b=>{const s=document.createElement('span'),m=document.createElement('img');m.src=b.src;m.alt='';m.className='badge';s.append(m,b.n+': '+b.d);l.append(s)});box.append(l);
@@ -2150,90 +1930,24 @@ $('appAdd').onclick=async()=>{const a=appAsk;if(!a)return;appAsk=null;try{await 
 addEventListener('beforeinstallprompt',e=>{if(!phone)return;e.preventDefault();appAsk=e;appDraw()}); // Android browsers that can add the game with one tap
 addEventListener('appinstalled',()=>{appDone=true;appDraw()});
 if(phone){$('appHow').hidden=false;$('appHow').onclick=()=>appOpen(false)}
-if(FB.key&&!lb.name&&!lb.skip){if(phone&&!store.get('appSeen',false))appOpen(true);else nameOpen()}
-/* ---------- calibration ---------- */
-const STEPS=[ // plain stick moves first, the flying word for each in the note. l and r: where the picture shows each stick
-  {k:'rest',t:'Let go of both sticks',d:'Then press Next.',n:'This teaches the game where your sticks sit when you are not touching them.',l:[0,0],r:[0,0]},
-  {k:'t',t:'Move the left stick all the way up',d:'Hold it there until the next step appears.',n:'Pilots call this throttle. It is the power: up climbs, down sinks.',l:[0,-1],r:[0,0]},
-  {k:'y',t:'Move the left stick all the way right',d:'Hold it there until the next step appears.',n:'Pilots call this yaw. It turns you to face left or right, like turning your head.',l:[1,0],r:[0,0]},
-  {k:'r',t:'Move the right stick all the way right',d:'Hold it there until the next step appears.',n:'Pilots call this roll. It leans you to the side, so you slide that way.',l:[0,0],r:[1,0]},
-  {k:'p',t:'Move the right stick all the way up',d:'Hold it there until the next step appears.',n:'Pilots call this pitch. Up tips the nose down and you fly forward. Down slows you and takes you backward.',l:[0,0],r:[0,-1]},
-  {k:'range',t:'Roll both sticks around in big circles',d:'Go right around the edge a few times. Then press Next.',n:'This teaches the game how far your sticks can travel.',l:'spin',r:'spin'}
-];
-const RADIOREST=['Pull the left stick all the way down','Leave the right stick in the middle. Then press Next.'], STICKREST=['Let go of the sticks','If your throttle stays where you leave it, pull it all the way down first. Then press Next.'];
-const stickPic=(v,n)=>`<div class="stick${v==='spin'?' spin':''}"><i style="${v==='spin'?'':`left:${50+v[0]*32}%;top:${50+v[1]*32}%`}"></i><span>${n}</span></div>`;let cal=null;
-function beginCal(){const p=getPad();state='cal';cal={i:0,out:{},base:null,min:[],max:[],hold:0,cand:null,id:p&&p.id,kind:p&&padKind(p)};show('cal');calUI()}
-function calUI(){const s=STEPS[cal.i];const o=s.k==='rest'?cal.kind==='radio'?RADIOREST:cal.kind==='stick'?STICKREST:[s.t,s.d]:[s.t,s.d];$('calTitle').textContent=o[0];$('calText').textContent=o[1];$('calNote').textContent=s.n;$('calStep').textContent='Step '+(cal.i+1)+' of '+STEPS.length;$('calPic').innerHTML=stickPic(s.k==='rest'&&cal.kind==='radio'?[0,1]:s.l,'Left')+stickPic(s.r,'Right');$('calNext').style.display=s.k==='rest'||s.k==='range'?'':'none'}
-function endCal(){cal=null;menu()}
-function saveCal(){
-  const p=getPad();if(!p)return endCal();
-  for(const k of['t','y','r','p']){const a=cal.out[k];a.min=cal.min[a.i];a.max=cal.max[a.i];a.c=cal.base[a.i]}
-  const th=cal.out.t;cal.out.mid=Math.abs(th.c-(th.min+th.max)/2)<.25*(th.max-th.min); // does the throttle rest in the middle?
-  store.set('cal.'+p.id,cal.out);calCache[p.id]=cal.out;endCal();
+if(FB.key&&touchOn&&!lb.name&&!lb.skip){if(phone&&!store.get('appSeen',false))appOpen(true);else nameOpen()}
+let aimTxt='';
+function aimStatus(){ // one line on the title screen, and a note when the motion sensor does not answer
+  const t=!touchOn?'Made for phones and tablets':tiltNow()?'Swipe or move your phone to aim':'Swipe to aim',n=touchOn&&S.gyro==='1'&&tiltOK===false?'This phone or browser is not sharing its motion sensor. Swiping still works. To try again, turn Phone motion off and on.':'';
+  if(t+n!==aimTxt){aimTxt=t+n;$('homeStatus').textContent=t;$('aimNote').textContent=n}
 }
-function advanceCal(){cal.hold=0;cal.cand=null;cal.i++;if(cal.i>=STEPS.length)saveCal();else calUI()}
-$('calBtn').onclick=beginCal;$('calCancel').onclick=endCal;
-$('calNext').onclick=()=>{const p=getPad();if(!p)return;if(STEPS[cal.i].k==='rest'){cal.base=[...p.axes];cal.min=[...p.axes];cal.max=[...p.axes]}advanceCal()};
-function updateCal(dt){
-  const p=getPad(),s=STEPS[cal.i];
-  $('calNext').disabled=!p;
-  if(p&&p.id!==cal.id){beginCal();return}
-  $('calMissing').textContent=p?'':'Nothing found yet. Plug in a controller and press a button. For a radio, choose USB Joystick on its screen, then move a stick.';if(!p)return;
-  if(cal.base)p.axes.forEach((v,i)=>{cal.min[i]=Math.min(cal.min[i],v);cal.max[i]=Math.max(cal.max[i],v)});
-  $('calBars').innerHTML=[...p.axes].map((v,i)=>{const u=['t','y','r','p'].find(k=>cal.out[k]&&cal.out[k].i===i);return`<div>${cal.kind==='pad'?'Axis':'Channel'} ${i+1}${u?' ('+{t:'left stick up and down',y:'left stick left and right',r:'right stick left and right',p:'right stick up and down'}[u]+')':''}<div class="bar"><s style="left:${clamp(50+v*50,0,100)}%"></s></div></div>`}).join('');
-  if('tyrp'.includes(s.k)&&s.k.length===1){
-    const used=['t','y','r','p'].filter(k=>cal.out[k]).map(k=>cal.out[k].i);let bi=-1,bd=.6*1;
-    p.axes.forEach((v,i)=>{if(used.includes(i))return;const d=Math.abs(v-cal.base[i]);if(d>bd){bd=d;bi=i}});
-    if(bi>=0&&bi===cal.cand)cal.hold+=dt;else{cal.cand=bi;cal.hold=0}
-    if(cal.hold>.35){cal.out[s.k]={i:bi,s:Math.sign(p.axes[bi]-cal.base[bi])};sndGo();advanceCal()}
-  }
-}
-let padTxt='';
-function padStatus(){
-  const p=S.ctl==='auto'?getPad():null,k=p&&padKind(p),c=p&&calFor(p),n=p&&padName(p);
-  const t=!p&&touchOn&&S.touch==='tilt'&&tiltOK!==false?'Move your phone to aim, and your bat shoots by itself. Drag a thumb on the screen to turn further. If your phone asks to share motion, choose Allow.'
-    :!p&&touchOn&&S.touch==='tilt'?'This phone or browser is not sharing its motion sensor, so the two thumb sticks are on. To try again, choose Moving the phone once more.'
-    :!p&&touchOn?'Touch controls ready. Put a thumb on each side of the screen and they work like the two sticks. Turn your phone sideways.'
-    :!p&&S.ctl==='mouse'?'Mouse chosen in Settings. Just point, and your bat shoots by itself.'
-    :!p&&S.ctl==='keys'?'Keyboard chosen in Settings.'
-    :!p&&lastPad?(padKind({id:lastPad})==='radio'?'Waiting for your radio. Move a stick to wake it up.':padName({id:lastPad})+' remembered. Press any button on it to connect.')+(mouseOn?' The mouse works until then.':' The keyboard works until then.')
-    :!p&&mouseOn?'Mouse ready: just point, and your bat shoots by itself. To fly for real, plug in a controller or radio, then press a button or move a stick.'
-    :!p?'No controller or radio found yet. Plug one in, then press a button or move a stick. The keyboard works until then.'
-    :k==='radio'?(c?'Radio ready: ':'Radio found, calibrate it once before you play: ')+n
-    :k==='pad'?n+' ready'+(c?', calibrated.':'. Calibrate only if it drifts or feels off.')
-    :(c?'Controller ready: ':'Controller found, calibrate it once before you play: ')+n;
-  const l=k==='radio'?'Calibrate radio':'Calibrate controller';if($('calBtn').textContent!==l)$('calBtn').textContent=l;$('calBtn').style.display=p?'':'none';
-  if(t!==padTxt){padTxt=t;$('padStatus').textContent=t;const raw=p&&k!=='pad'&&!c,h=$('homeStatus');h.classList.toggle('warn',!!raw); // the title screen gets the short version
-    h.textContent=raw?(k==='radio'?'Radio':'Controller')+' found. Calibrate it first':p?(k==='radio'?'Radio':n)+' ready':touchOn?mouseOn?'Move your phone to aim':'Thumb sticks ready':mouseOn?S.ctl==='mouse'?'Mouse ready':'Mouse ready. Or plug in a controller':'Keyboard ready'+(S.ctl==='auto'?'. Or plug in a controller':'');drawModes()}
-}
-
-/* ---------- controller buttons: the D-pad moves through a menu, Cross or A presses, Options or Menu pauses ---------- */
-let padDown=[];
-function padButtons(){
-  const p=getPad();if(!p||p.mapping!=='standard'||padKind(p)!=='pad'){padDown=[];return}
-  const now=p.buttons.map(b=>b.pressed);if(AC&&AC.state==='suspended'&&now.some(Boolean))audio();const hit=i=>now[i]&&padDown.length&&!padDown[i],scr=document.querySelector('.screen.on');
-  const a=hit(0),st9=hit(9),step=hit(13)?1:hit(12)?-1:0,side=hit(15)?1:hit(14)?-1:0,back=hit(1);padDown=now;
-  if(st9){if(state==='pause')resume();else pause();return}
-  if(a&&state==='cine'){cine.t=cine.dur;return}
-  if(!scr)return; if(back&&menuBack())return;
-  if(step)menuStep(step);else if(side)menuSide(side);
-  else if(a){navKeys=true;const l=buttonsOn(),b=l.includes(document.activeElement)?document.activeElement:l.find(b=>b.classList.contains('go'))||l.find(b=>!b.closest('header'));if(b)b.click()}
-}
-
 /* ---------- loop ---------- */
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let last=performance.now();
 function tick(now){musicTick();fitScreen();
-  const dt=clamp((now-last)/1000,0,.05);last=now;readInput(dt);padButtons();
-  mouseTick(now);tiltTick(now);lbPlayed(now);
-  if(settle)mvX=mvY=0; // the view settles while the bat flies in
-  if(mouseOn&&(state==='play'||state==='count'))flyMouse(dt);
-  if(state==='play'&&mouseOn){setCam();updateGame(dt)}
-  else if(state==='play'){const n=Math.max(1,Math.ceil(dt/.001));for(let i=0;i<n;i++)stepPhysics(dt/n);updateAim();setCam();updateGame(dt)}
+  const dt=clamp((now-last)/1000,0,.05);last=now;
+  tiltTick(now);lbPlayed(now);
+  if(state==='play'||state==='count')fly(dt);
+  if(state==='play'){setCam();updateGame(dt)}
   else if(state==='count'){const c=Math.ceil(count);count-=dt;if(count<=0){state='play';sndGo();buzz('go')}else if(Math.ceil(count)!==c)sndTick()}
   else if(state==='cine'){cine.t+=dt;if(cine.t>=cine.dur)finish()}
   else if(state==='over'){if(shown<score){shown=Math.min(score,shown+Math.max(1,score*dt*1.1));$('overScore').textContent=Math.floor(shown)}}
-  else if(state==='menu'){padStatus();if(!calm){menuT+=dt;levelOut(.16*Math.sin(menuT*.11))}}else if(state==='cal')updateCal(dt);
+  else if(state==='menu'){aimStatus();if(!calm){menuT+=dt;levelOut(.16*Math.sin(menuT*.11))}}
   settleView(dt);
   $('tPause').classList.toggle('on',touchOn&&(state==='play'||state==='count'));
   const t0=performance.now();render(state==='pause'?0:dt);
