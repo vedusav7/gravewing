@@ -63,11 +63,14 @@ canvas,#tPause{touch-action:none;-webkit-user-select:none;user-select:none;-webk
 #arms{position:fixed;right:calc(12px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));display:none;flex-direction:column;gap:12px;z-index:2}#arms.on{display:flex}
 #arms button{width:54px;height:50px;margin:0;padding:3px 0 0;display:flex;flex-direction:column;align-items:center;gap:2px;touch-action:none;-webkit-user-select:none;user-select:none;opacity:.8}#arms button[hidden]{display:none}#arms button.sel{--edge:#ffe088;background:#7c1f34;opacity:1}#arms canvas{width:33px;height:33px;touch-action:none;pointer-events:none}
 #arms span,.pips{display:flex;gap:3px}#arms i,.pips i{width:7px;height:5px;background:#544e68}#arms i.on,.pips i.on{background:#ffe088}.pips{display:inline-flex;margin-left:12px;vertical-align:2px}.pips i{width:12px;height:8px}
-#shop header{display:flex;align-items:center;gap:18px;margin-bottom:10px}#shop header h2{margin:0;font-size:26px;line-height:30px;color:var(--text);text-shadow:3px 3px 0 var(--blood)}#shop header p{margin:0;flex:1;color:var(--text)}#shop header p b{color:#ffe088;font-weight:400}#shopNew:empty{display:none}#shopNew{color:#ffe088;margin-bottom:10px}
-.arm{display:flex;align-items:center;gap:16px;padding:10px 0;border-top:4px solid var(--card)}.arm canvas{width:55px;height:55px;image-rendering:pixelated;flex:none}.arm>div{flex:1;min-width:0}.arm b{font-weight:400;color:var(--brass)}.arm p{margin:0}.arm .num{color:var(--dim)}.num span{display:inline-block;margin-right:22px}.arm .num b{color:var(--text)}.num em{font-style:normal;color:#ffe088}.arm .good{color:#7ce0c8}.arm .bad{color:#ff9a70}.arm button{flex:none;width:190px;text-align:center}.arm small{display:block;font-size:inherit;color:var(--dim)}
-@media(max-width:560px){.arm{flex-wrap:wrap;gap:8px 12px}.arm canvas{width:44px;height:44px}.arm button{width:100%}#shop header{flex-wrap:wrap;gap:6px 14px}#shop header h2{width:100%}#arms{bottom:calc(104px + env(safe-area-inset-bottom))}}
-@media(max-height:480px){.arm{padding:7px 0}.arm canvas{width:44px;height:44px}}
-#arms canvas,.arm canvas{position:static;object-fit:contain}
+#shop header{display:flex;align-items:center;gap:18px;margin-bottom:6px}#shop header h2{margin:0;font-size:26px;line-height:30px;color:var(--text);text-shadow:3px 3px 0 var(--blood)}#shop header p{margin:0;flex:1;color:var(--text)}#shop header p b{color:#ffe088;font-weight:400}#shopNew{color:#ffe088;margin-bottom:12px}
+#shopList{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.arm{display:flex;flex-direction:column;background:var(--card);padding:10px 12px}.arm b{font-weight:400;color:var(--brass);display:block}.arm .top{display:flex;align-items:center;gap:12px}.arm canvas{width:44px;height:44px;image-rendering:pixelated;flex:none}.arm .pips{margin:5px 0 0}
+.arm table{margin:8px 0;width:100%;border-collapse:collapse}.arm td{padding:0;color:var(--dim);white-space:nowrap}.arm td+td{text-align:right;color:var(--text)}.arm em{font-style:normal;color:#ffe088}.arm p{margin:0 0 10px;color:#7ce0c8}.arm button{margin:auto 0 0;padding:6px 8px;text-align:center;--edge:var(--brass);background:var(--blood)}.arm button:disabled{--edge:var(--iron);background:var(--paper)}.arm small{display:block;font-size:inherit;color:#ffe088}.arm button:disabled small{color:inherit}
+.arm.shut{align-items:center;justify-content:center;text-align:center;background:none;box-shadow:inset 0 0 0 4px var(--card)}.arm.shut canvas{filter:brightness(0) opacity(.5)}.arm.shut p{color:var(--dim);margin:6px 0 0}
+@media(max-height:480px){#shop{padding-top:calc(4px + env(safe-area-inset-top));padding-bottom:max(4px,calc(env(safe-area-inset-bottom) - 12px))}#shop .wrap{padding:10px 14px 14px;max-width:none}#shop header h2{font-size:22px;line-height:24px}#shop header button{padding:6px 14px;margin:0}#shopNew{margin-bottom:8px}.arm{padding:8px 10px}.arm canvas{width:33px;height:33px}.arm table{margin:5px 0}.arm p{margin-bottom:8px}}
+@media(max-height:350px){#shopNew{display:none}.arm button{padding:3px 8px}.arm p{margin-bottom:6px}}
+@media(max-width:560px){#shopList{grid-template-columns:1fr}}.arm td i{font-style:normal}
+@media(min-width:561px) and (max-width:700px) and (max-height:480px){#shop{padding:4px 6px}#shop .wrap{padding:8px 8px 10px}#shop header{gap:8px;margin-bottom:8px}#shop header button{padding:5px 8px}#shopList{gap:8px}.arm{padding:5px}.arm .top{gap:6px}.arm canvas{width:22px;height:22px}.arm .pips{margin:2px 0 0}.arm table{margin:3px 0}.arm td i{font-size:0}.arm td i::after{content:'>';font-size:16px}.arm p{margin-bottom:5px}.arm button{padding:2px 6px}}#arms canvas,.arm canvas{position:static;object-fit:contain}
 #tPause{display:none;position:fixed;top:4px;left:68%;margin:0 0 0 -22px;width:44px;height:44px;padding:0;gap:6px;align-items:center;justify-content:center;touch-action:manipulation}#tPause.on{display:flex}#tPause i{width:6px;height:18px;background:var(--text)}
 /* title screen and its pages */
 #fit{position:fixed;inset:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
@@ -185,6 +188,7 @@ canvas,#tPause{touch-action:none;-webkit-user-select:none;user-select:none;-webk
   <table>
     <tr><td>Swipe</td><td>Drag a finger anywhere on the screen to aim.</td></tr>
     <tr><td>Phone motion</td><td>Turn it on to aim by moving the phone. You can still swipe. If your phone asks to share motion, choose Allow.</td></tr>
+    <tr><td>End bosses</td><td>The last boss of each level also throws its own attack. Shoot it down before it reaches you.</td></tr>
     <tr><td>Weapons</td><td>Beat the big boss of a level to win one. Tap an icon in the fight to switch.</td></tr>
     <tr><td>Levelling up</td><td>Between bosses, spend the points you earned to make a weapon stronger.</td></tr>
     <tr><td>Lives</td><td>You have three. Each one lets you replay the level you fell on.</td></tr>
@@ -449,6 +453,9 @@ function synthLib(){
     w_ribs_h:()=>[mix(.42,[crack(),0,1],[knock(620,1,.09),.01,.8],[rattle(.3,cv([0,60],[.3,8]),900,2400,cv([0,.7],[.3,.1])),.04,.5])],
     w_seeds_f:()=>[mix(.3,...[0,.045,.09].flatMap((t,i)=>[[air(.07,gl([0,2600],[.07,700]),1,cv([0,0],[.004,1],[.07,0])),t,.7],[peep(620+i*110,1500+i*140,.035),t,.5],[knock(1150+i*120,.5,.025),t+.004,.5]]))],
     w_seeds_3:()=>[mix(.6,[thud(150,52,.2,1),0,.9],[level(splash(.25)),0,.35],...[0,.055,.11].flatMap((t,i)=>{const f=[784,988,1319][i];return[[peep(f,f,.16+i*.08),t,.55],[knock(f*2,.8,.05),t,.5]]}))],
+    sp_3:()=>[mix(1.1,[rattle(1,cv([0,30],[.5,44],[1,16]),420,1500,cv([0,.4],[.2,1],[1,.1])),0,.8],[air(.9,gl([0,300],[.35,1300],[.9,260]),1,cv([0,0],[.3,1],[.9,0])),0,.7],[thud(120,46,.3,1),0,.8])],
+    sp_7:()=>[mix(1.2,...[0,.17,.4,.62].map((t,i)=>[throat({d:.2,f:gl([0,520+i*45],[.06,640+i*30],[.2,410]),amp:cv([0,0],[.015,1],[.13,.8],[.2,0]),breath:.5,rough:.7,jit:.03,bright:7,mouth:BEAK}),t,.8]),[flap(.8,.7),.05,.7],[flap(.7,.7),.3,.6],[flap(.8,.7),.55,.5])],
+    sp_11:()=>[mix(1.3,[air(1.2,gl([0,180],[.6,2600],[1.2,400]),2,cv([0,0],[.55,1],[1.2,0])),0,.8],[bell(233,1.2,.8),.05,.5],[bell(247,1.1,.7),.18,.45],[thud(80,34,.5,1),0,.8])],
     w_seeds_h:()=>[mix(.42,[level(splash(.3)),0,.5],[thud(210,90,.09,.8),0,.7],[knock(880,1,.03),.0,.6],[knock(1040,.8,.03),.045,.5],[knock(960,.7,.03),.09,.4])],
     flap1:()=>[flap()],flap2:()=>[flap(.94)],flap3:()=>[flap(1.06)],
     chirp:()=>{const o=buf(.42);for(let i=0;i<5;i++)add(o,peep(rr(7400,8200),rr(3300,3800),.013),i*(.075-i*.008),.5+i*.12);return[o]},
@@ -762,7 +769,7 @@ function spawnFlow(){
 const trackDir=t=>{const k=.8+Math.min(.7,t/80);t*=k;return dirOf((30*Math.sin(t*.45)+12*Math.sin(t*1.13))*D2R,(9*Math.sin(t*.61)+5*Math.sin(t*1.37)+2)*D2R)};
 function kill(t,n=''){
   targets.splice(targets.indexOf(t),1); hits++;streak++;bestStreak=Math.max(bestStreak,streak);sumHit+=t.born;
-  const m=1+Math.min(4,Math.floor(streak/5)), pts=(t.hue==='sun'?25:10)*m; score+=pts;
+  const m=1+Math.min(4,Math.floor(streak/5)), pts=(t.hue==='sun'?25:10)*(t.sp?1:m); score+=pts;
   texts.push({pos:t.pos,s:'+'+pts,t:0}); sndHit(t.hue==='sun');
   if(n){shots.push({pos:t.pos.slice(),t:0,arm:n,n:++shotN,side:0,T:.07,hit:true});armSound(n)}else shots.push({pos:t.pos.slice(),t:0});
   for(let i=0;i<11;i++)bits.push({p:t.pos.slice(),v:[rnd(-6,6),rnd(-6,6),rnd(-6,6)],t:0,hue:t.hue});
@@ -1542,7 +1549,7 @@ const BOSSES=[
   {n:'The Fallen Seraph',hp:38,spot:[75,10,13.2],den:16.5,way:'sweep',v:0.78,rage:0.2,volley:2,dmg:16,art:trim(seraph())},
   {n:'The Eclipse',hp:70,spot:[92,11,11],den:18,way:'all',v:0.74,rage:0.068,volley:3,dmg:17,big:true,art:trim(eclipse())}], PER=4, LEVELS=BOSSES.length/PER;
 const BOSS_D=17, pace=()=>[1,1.3,1.65][level-1]; // every level: faster bosses, quicker wrath, shorter warnings, faster skulls
-function spawnBoss(){const i=(level-1)*PER+bossN,b=BOSSES[i],tough=TOUGH[i];boss={...b,i,tough,hp:b.hp*tough,v:b.v*pace(),rage:b.rage*Math.sqrt(pace()),max:b.hp*tough,dry:0,born:9,age:0,clock:0,stun:0,charge:0,wrath:0,yaw:0,el:8,mid:headingOf(camF)/D2R,leg:null,wait:0,phase:b.way,phaseT:0};moveBoss(0);sndFoe('a')}
+function spawnBoss(){endWarn=false;const i=(level-1)*PER+bossN,b=BOSSES[i],tough=TOUGH[i];boss={...b,i,tough,hp:b.hp*tough,v:b.v*pace(),rage:b.rage*Math.sqrt(pace()),max:b.hp*tough,dry:0,born:9,age:0,clock:0,stun:0,charge:0,wrath:0,yaw:0,el:8,mid:headingOf(camF)/D2R,leg:null,wait:0,phase:b.way,phaseT:0};moveBoss(0);sndFoe('a')}
 function moveBoss(dt){ // a boss never rests, stunned or not, and gets faster as it weakens
   const b=boss,sp=b.v*(1+.5*(1-b.hp/b.max));b.clock+=dt*sp;
   if(b.way==='all'){b.phaseT-=dt;if(b.phaseT<=0){b.phase=['sweep','dash','blink'].filter(p=>p!==b.phase)[Math.random()*2|0];b.phaseT=5/pace();b.leg=null;b.wait=.3}}
@@ -1576,20 +1583,20 @@ function drawSpot(b){
   for(const s of[-1,1])for(const v of[-1,1])for(const[o,k]of[[ui,P.black],[0,co]])for(let n=0;n<ui;n++)for(let i=0;i<q0;i++){plot(x0+s*(w0-i)+(o?s:0),y0+v*(h0-n)+(o?v:0),k);plot(x0+s*(w0-n)+(o?s:0),y0+v*(h0-i)+(o?v:0),k)} // corners mark it all through the fight
 }function drawBoss(){
   const b=boss;shadow([b.pos[0],0,b.pos[2]],b.big?2.2:1.4);
-  drawArt({s:b.art,den:b.den,d:BOSS_D,f:b.f,r:b.right,c:[b.pos[0]+b.right[0]*b.sh,b.pos[1]-b.spot[0]/b.den,b.pos[2]+b.right[2]*b.sh],fl:b.flash>0?P.white:b.charge>0&&performance.now()%160<80?P.red:0});
+  drawArt(poseBoss(b));
   drawSpot(b);
 }
 function burst(p,n,v){for(let i=0;i<n;i++)bits.push({p:p.map(x=>x+rnd(-1,1)),v:[rnd(-v,v),rnd(-v,v),rnd(-v,v)],t:rnd(0,.15),hue:'hot'})}
 function updateBoss(dt){
-  if(!boss){bossWait-=dt;levelT-=dt;if(bossWait<=0){if(shopDue){shopDue=false;if(openShop())return}if(bossN>=PER){if(level>=LEVELS)return winRun();level++;bossN=0;markLevel();bossWait=levelT=3.2;health=Math.min(100,health+40);sndRise()}else spawnBoss()}}
+  if(!boss){bossWait-=dt;levelT-=dt;if(bossWait<=0){if(shopDue){shopDue=false;if(openShop())return;endNext();if(endWarn)return}if(bossN>=PER){if(level>=LEVELS)return winRun();level++;bossN=0;markLevel();bossWait=levelT=3.2;health=Math.min(100,health+40);sndRise()}else spawnBoss()}}
   else{
-    boss.age+=dt;boss.dry+=dt;boss.flash=Math.max(0,(boss.flash||0)-dt);boss.stun=Math.max(0,boss.stun-dt);const p0=boss.pos;moveBoss(dt);if(dt>0){const v=add(boss.pos,p0,-1).map(v=>v/dt);boss.vel=len(v)<25?v:[0,0,0]}
+    boss.age+=dt;boss.dry+=dt;boss.flash=Math.max(0,(boss.flash||0)-dt);boss.stun=Math.max(0,boss.stun-dt);const p0=boss.pos;moveBoss(dt);if(dt>0){const v=add(boss.pos,p0,-1).map(v=>v/dt);boss.vel=len(v)<25?v:[0,0,0]}stepBoss(dt);castSpecial(dt);
     if(boss.charge>0){boss.charge-=dt;if(boss.charge<=0){ // it strikes
-      boss.wrath=.3;sndFoe('s');const yaw=headingOf(boss.pos),el=Math.asin(boss.pos[1]/boss.dist);
+      boss.wrath=.3;boss.hit=1;sndFoe('s');const yaw=headingOf(boss.pos),el=Math.asin(boss.pos[1]/boss.dist);
       for(let i=0;i<boss.volley;i++){const o=(i-(boss.volley-1)/2);const t={r:.62,born:.05,life:1e9,dwell:0,hue:'fire',spd:(5.4+i*.8)*pace(),dmg:boss.dmg};place(t,dirOf(yaw+o*9*D2R,clamp(el+(boss.volley>2&&i!==1?-3:2)*D2R,-.1,.3)),BOSS_D-2);targets.push(t)}}}
-    else if(boss.wrath>=1&&boss.stun<=0){boss.charge=.95/pace();sndCharge();buzz('warn')}
+    else if(boss.wrath>=1&&boss.stun<=0&&!(boss.cast>0)){boss.charge=.95/pace();sndCharge();buzz('warn')}
   }
-  for(const t of[...targets]){t.dist-=t.spd*dt;place(t,norm(t.pos),Math.max(.1,t.dist));if(Math.random()<dt*22)bits.push({p:t.pos.slice(),v:[rnd(-1,1),rnd(0,2),rnd(-1,1)],t:.2,hue:'hot'});
+  for(const t of[...targets]){if(t.sp)flySpecial(t,dt);else{t.dist-=t.spd*dt;place(t,norm(t.pos),Math.max(.1,t.dist))}if(Math.random()<dt*22)bits.push({p:t.pos.slice(),v:[rnd(-1,1),rnd(0,2),rnd(-1,1)],t:.2,hue:'hot'});
     if(t.dist<6.6){targets.splice(targets.indexOf(t),1);health-=t.dmg;hurtN++;flash=1;shakeHit();buzz('hit');cue='hit';streak=0;if(health<=0){health=0;return die()}}}
   for(const l of landing)l.t-=dt;const down=landing.filter(l=>l.t<=0);landing=landing.filter(l=>l.t>0&&l.b===boss);down.forEach(land);
   fireT-=dt;if(fireT>0||!boss||boss.age<1.5)return; fireT+=ARMS[arm].rate;if(fireT<0)fireT=0; // the bat spits a steady stream; every miss feeds the boss's wrath
@@ -1745,14 +1752,14 @@ function seed(a,b,l,r){ // a flat drop with a pale rim
   poly(o(1.35),P.black);poly(o(1),SEED[2]);poly(o(.66,-.06),SEED[3]);const m=spin([[-.5,0],[.7,0]],a,b,l,r);line(m[0][0],m[0][1],m[1][0],m[1][1],SEED[1])}
 /* rate: seconds between shots, dmg: what each piece takes off at level 1, grow: how much more per level, fan: pieces in one shot and how far apart in degrees, T: flight time, path: how far it swings out on the way */
 const ARMS={
-  '':{name:'Night Bolt',good:'Full damage with every shot, and easy to land.',bad:'No special power.',rate:.16,dmg:1,grow:.3,fan:[0]},
-  ribs:{name:'Rib Spears',good:'Go through fireballs and heal you for each one. A miss angers the boss half as much.',bad:'Less damage than the others.',more:n=>['Heals',2+2*n],rate:.16,dmg:.9,grow:.25,fan:[0],calm:.5,through:true,T:.24,life:.54,path:(s,k)=>{const a=[-2.75,-.4,-2.2,-.95,-1.6][s.n%5];return[Math.cos(a)*Math.sin(k*Math.PI)*4.4,-Math.sin(a)*Math.sin(k*Math.PI)*2.6]},
+  '':{name:'Night Bolt',good:'Easy to aim. Always does full damage.',pace:'Fast',miss:'Normal',rate:.16,dmg:1,grow:.3,fan:[0]},
+  ribs:{name:'Rib Spears',good:'Smash through fireballs, and each one heals you.',pace:'Fast',miss:'Half',more:n=>['Heals',2+2*n],rate:.16,dmg:.9,grow:.25,fan:[0],calm:.5,through:true,T:.24,life:.54,path:(s,k)=>{const a=[-2.75,-.4,-2.2,-.95,-1.6][s.n%5];return[Math.cos(a)*Math.sin(k*Math.PI)*4.4,-Math.sin(a)*Math.sin(k*Math.PI)*2.6]},
     fly(s,k,at){for(let n=7;n>0;n--){const p=at(Math.max(0,k-n*.05)),q=at(Math.max(0,k-(n-1)*.05));for(let m=-ui;m<=ui;m++)if(Math.abs(m)<=ui*(1-n/8)+.5)line(p.x,p.y+m,q.x,q.y+m,n>4?P.lilac:n>2?SHEEN:PALEV)}
       const p=at(k),q=at(Math.max(0,k-.07)),a=k<.02?-1.57:Math.atan2(p.y-q.y,p.x-q.x),L=p.u*2.1*p.g,c=s.n&1?1:-1,O=[],n=10;
       for(const e of[-1,1])for(let i=0;i<=n;i++){const m=e<0?i:n-i,v=m/n;O.push([L*(v-.6),L*c*.2*Math.sin(v*Math.PI)+e*L*(v<.1?.085:.07*(1-v)+.012)])}
       quads(spin(O.map(([i,j],m)=>[i*1.06,j+(m>n?1:-1)*1.6*ui]),p.x,p.y,1,a),n,P.black);quads(spin(O,p.x,p.y,1,a),n,BN[3]);quads(spin(O.map(([i,j],m)=>m>n?[i,j]:[i,(j+O[2*n+1-m][1])/2]),p.x,p.y,1,a),n,BN[2]);const e0=spin([[-L*.6,0]],p.x,p.y,1,a)[0];puff(e0[0],e0[1],L*.13,BN[3],2)},
     boom(s,e,p){for(let i=0;i<13;i++){const a=hash2(i,s.n)*6.28,v=1+hash2(i+20,s.n)*2.2,d=p.u*v*e*1.5;chip(p.x+Math.cos(a)*d,p.y+Math.sin(a)*d+e*e*p.u*1.4,p.u*.36*(1-e*.7),a+e*9)}if(e<.3)puff(p.x,p.y,p.u*(.6+e*2),P.white)}},
-  seeds:{name:'Pumpkin Seeds',good:'All three hitting gives x1.1 damage, x1.2 after 3 in a row and x1.35 after 6.',bad:'Slow, and the seeds spread out. A miss angers the boss twice as much.',more:n=>['Spread',(2.2-.25*(n-1)).toFixed(1)],rate:.32,dmg:.92,grow:.25,fan:[-1,0,1],gap:2.2,T:.18,life:.46,path:()=>[0,0], // straight as an arrow
+  seeds:{name:'Pumpkin Seeds',good:'Hit with all three in a row for up to x1.35.',pace:'Slow',miss:'Double',more:n=>['Spread',(2.2-.25*(n-1)).toFixed(1)],rate:.32,dmg:.92,grow:.25,fan:[-1,0,1],gap:2.2,T:.18,life:.46,path:()=>[0,0], // straight as an arrow
     fly(s,k,at){for(let n=6;n>0;n--){const u=k-n*.055;if(u<0)continue;const p=at(u);puff(p.x,p.y,p.u*(.2-n*.02)*p.g+1,n>3?P.red:n>1?P.orange:P.yellow,1.1-n*.1)}
       const p=at(k),q=at(k+.08);seed(p.x,p.y,Math.max(3.2*ui,p.u*.3*p.g),Math.atan2(q.y-p.y,q.x-p.x))},
     boom(s,e,p){for(let i=0;i<9;i++){const a=hash2(i,s.n*3+s.side)*6.28,d=p.u*(.4+hash2(i+7,s.n)*1.1)*Math.sqrt(e)*1.2;puff(p.x+Math.cos(a)*d,p.y+Math.sin(a)*d+e*e*p.u*1.5,p.u*.17*(1-e)+1,i%3?P.orange:P.yellow,1.6)}
@@ -1764,7 +1771,7 @@ let trip=0;const TRIP=[1,1.1,1.2,1.35],tripAt=()=>trip>5?3:trip>2?2:trip?1:0;let
 let landing=[],arm='',lv={'':1,ribs:1,seeds:1},spent=0,hearts=3,shopDue=false,mark=null,peak=0,peakN=0;
 const armNow=()=>mode==='boss'?arm:'', won=()=>Math.min(ARM_LIST.length,level+(bossN>=PER?1:0)), purse=()=>Math.max(0,Math.floor(score-spent));
 const powerAt=(n,l)=>ARMS[n].dmg*(1+ARMS[n].grow*(l-1)), power=n=>mode==='boss'?powerAt(n,lv[n]):1,
-  dmgText=(n,l)=>(ARMS[n].fan.length>1?ARMS[n].fan.length+' x ':'')+Math.round(100*powerAt(n,l)), // shown as hundreds, so the first shot is 100
+  dmgText=(n,l)=>(ARMS[n].fan.length>1?ARMS[n].fan.length+'x':'')+Math.round(100*powerAt(n,l)), // shown as hundreds, so the first shot is 100
   gapOf=n=>ARMS[n].gap-.25*(lv[n]-1);
 /* bosses get tougher along the way, to match weapons that have been levelled up. The points for beating one stay the same */
 const TOUGH=[1,1,1.2,1.3,1.5,1.6,1.7,1.8,2,2.1,2.2,2.4];
@@ -1786,28 +1793,30 @@ function armBar(){
 /* between bosses: points earned in this hunt can be spent on any weapon you own. Spending never lowers the score */
 function openShop(){
   const fresh=bossN>=PER,can=ARM_LIST.slice(0,won()).some(n=>lv[n]<=COST.length&&purse()>=COST[lv[n]-1]);if(!fresh&&!can)return false;
-  state='shop';shots=[];landing=[];$('shopNew').textContent=fresh?'You won the '+ARMS[ARM_LIST[won()-1]].name+'! Tap the icon in a fight to use them.':'';drawShop();show('shop');$('shop').scrollTop=0;return true;
+  state='shop';shots=[];landing=[];$('shopNew').textContent=fresh?'You won the '+ARMS[ARM_LIST[won()-1]].name+'! Tap their icon in a fight.':'Yellow shows the next level. Anger is what a miss costs.';$('shopGo').textContent=bossN===PER-1?'Fight the end boss':'Next fight';drawShop();show('shop');$('shop').scrollTop=0;return true;
 }
 function drawShop(){
   $('shopPts').textContent=purse().toLocaleString('en-US');$('shopList').innerHTML='';
-  ARM_LIST.slice(0,won()).forEach(n=>{
-    const A=ARMS[n],l=lv[n],top=l>COST.length,c=COST[l-1],d=document.createElement('div'),b=document.createElement('button'),t=document.createElement('div');d.className='arm';
-    t.innerHTML=`<b>${A.name}</b><span class="pips">${pips(n)}</span><p class="num">${[['Damage',k=>dmgText(n,k)],...(A.more?[[A.more(1)[0],k=>A.more(k)[1]]]:[])].map(([w,f])=>`<span>${w} <b>${f(l)}</b>${top?'':` &gt; <em>${f(l+1)}</em>`}</span>`).join('')}</p><p class="good">${A.good}</p><p class="bad">${A.bad}</p>`;
-    b.innerHTML=top?'Top level':`Get level ${l+1}<small>${c.toLocaleString('en-US')} points</small>`;b.disabled=top||purse()<c;b.onclick=()=>{if(purse()<c)return;spent+=c;lv[n]++;sndGo();drawShop()};
-    d.append(armIcon(n),t,b);$('shopList').append(d)});
+  ARM_LIST.forEach((n,i)=>{
+    const d=document.createElement('div'),A=ARMS[n],l=lv[n],top=l>COST.length,c=COST[l-1];d.className='arm';$('shopList').append(d);
+    if(i>=won()){d.classList.add('shut');d.innerHTML=`<b>Locked</b><p>Beat ${BOSSES[i*PER-1].n}, the end boss of level ${i}, to win this weapon.</p>`;d.prepend(armIcon(n));return}
+    const h=document.createElement('div'),t=document.createElement('table'),p=document.createElement('p'),b=document.createElement('button');h.className='top';h.innerHTML=`<div><b>${A.name}</b><span class="pips">${pips(n)}</span></div>`;h.prepend(armIcon(n));
+    t.innerHTML=[['Damage',dmgText(n,l),dmgText(n,l+1)],A.more?[A.more(l)[0],A.more(l)[1],A.more(l+1)[1]]:['Power','None'],['Shots',A.pace],['Anger',A.miss]].map(([w,a,z])=>`<tr><td>${w}</td><td>${a}${z&&!top?`<i> &gt; </i><em>${z}</em>`:''}</td></tr>`).join('');
+    p.textContent=A.good;b.innerHTML=top?'Top level':`Get level ${l+1}<small>${c.toLocaleString('en-US')} points</small>`;b.disabled=top||purse()<c;b.onclick=()=>{if(purse()<c)return;spent+=c;lv[n]++;sndGo();drawShop()};
+    d.append(h,t,p,b)});
 }
-function closeShop(){if(state!=='shop')return;audio();bossWait=Math.min(bossWait,.3);show(null);state='play'}
+function closeShop(){if(state!=='shop')return;audio();endNext();show(null);state='play'}
 $('shopGo').onclick=closeShop;
 /* three lives: each one replays the level you fell on, from its first boss, with the points and weapons you had when it began */
 function markLevel(){mark={score,spent,lv:{...lv}}}
-function newHunt(){arm='';trip=0;lv={'':1,ribs:1,seeds:1};spent=0;hearts=3;shopDue=false;peak=peakN=0;landing=[];markLevel()}
+function newHunt(){arm='';trip=0;lv={'':1,ribs:1,seeds:1};spent=0;hearts=3;shopDue=false;peak=peakN=0;landing=[];dying=null;endWarn=false;markLevel()}
 function fallen(){ // true when there is a life left to offer
   if(mode!=='boss'||!cine.died||hearts<1)return false;
   score=Math.round(score);peak=Math.max(peak,score);peakN=Math.max(peakN,(level-1)*PER+bossN);if(score>store.get(bestKey(mode),0))store.set(bestKey(mode),score);lbRound(true);
   state='retry';$('retryT').textContent=hearts===1?'You have 1 life left.':'You have '+hearts+' lives left.';$('retryGo').textContent='Use a life: replay level '+level;show('retry');return true;
 }
 function retry(){
-  if(state!=='retry')return;trip=0;audio();askTilt();hearts--;score=mark.score;spent=mark.spent;lv={...mark.lv};if(ARM_LIST.indexOf(arm)>=level)arm='';
+  if(state!=='retry')return;trip=0;dying=null;endWarn=false;audio();askTilt();hearts--;score=mark.score;spent=mark.spent;lv={...mark.lv};if(ARM_LIST.indexOf(arm)>=level)arm='';
   bossN=0;boss=null;bossWait=.6;levelT=0;health=healthLag=100;streak=0;fireT=0;targets=[];shots=[];landing=[];texts=[];bits=[];cine=null;shopDue=true;
   settle={q:q.slice(),y:viewYaw,t:0};levelOut();show(null);state='count';count=3;cue='wake';
 }
@@ -1836,25 +1845,142 @@ function shoot(){
     }else if(n)shots.push({pos:aim.map(v=>v*40),t:-late,arm:n,n:shotN,side,T:A.T*1.6});else shots.push({pos:aim.map(v=>v*40),t:0});
     aim=aim0;
   }
-  if(n==='seeds'){if(hurt===3){trip++;const k=tripAt();for(const l of landing.slice(from))l.dmg*=TRIP[k];Object.assign(landing[landing.length-1],{tier:k,best:trip===6})}else if(!balls)trip=0}
+  if(n==='seeds'){if(hurt===3){trip++;const k=tripAt();for(const l of landing.slice(from))l.dmg*=TRIP[k];Object.assign(landing[landing.length-1],{tier:k,best:trip===6})}else if(!balls&&!special())trip=0}
   if(hurt){
     b.dry=0;
     if(b.charge>0){b.charge=0;b.wrath=.4;texts.push({pos:b.pos,s:'INTERRUPTED',t:0})}
     b.stun=Math.max(.4,A.rate+.1);b.wrath=Math.max(0,b.wrath-.08*k0);
   }
   if(hurt||balls){hits=hits0+1;bestStreak=Math.max(bestStreak,streak)} // one shot counts as one hit, however many pieces it had
-  else{misses++;streak=Math.max(0,streak-1);b.wrath=Math.min(1,b.wrath+(b.stun>0?0:b.rage*k0*(A.calm||1)))}
+  else{misses++;streak=Math.max(0,streak-1);b.wrath=Math.min(1,b.wrath+(b.stun>0?0:b.rage*k0*(A.calm||1)*(special()?.3:1)))}
 }
 function land({b,dmg,arm:n,quiet,tier,best}){ // a shot reaches the boss
   if(boss!==b)return;const took=Math.min(dmg,b.hp);b.hp-=dmg;score+=10*(1+Math.min(4,Math.floor(streak/5)))*level*took/b.tough;
   b.flash=.06;if(!quiet)sndHit(false);if(n&&!tier)armSound(n);if(b.hp>0)sndFoe('h');
   if(tier){const again=comboT<.8;combo=tier;comboT=0;if(soundOn())fx('w_seeds_3',{g:best||!again?.55:.36,echo:.18,rate:[1,1,1.122,1.26][tier]*rnd(.99,1.01)})}
   if(!n){const at=add(b.pos,[rnd(-1,1),rnd(-1,1),0],.9);shots.push({pos:at,t:0});burst(at,3,4)}
-  if(b.hp<=1e-6){const v=(b.big?1000:250+bossN*50)*level;score+=v;texts.push({pos:b.pos,s:'+'+v,t:-.6});burst(b.pos,b.big?90:45,b.big?11:8);if(b.big)sndBest();buzz(b.big?'big':'kill');sndFoe('d');cue='win';targets=[];health=Math.min(100,health+20);bossN++;boss=null;bossWait=bossN<PER?2.4:level<LEVELS?3:1.6;shopDue=!(bossN>=PER&&level>=LEVELS)}
+  if(b.hp<=1e-6){const v=(b.big?1000:250+bossN*50)*level;score+=v;texts.push({pos:b.pos,s:'+'+v,t:-.6});burst(b.pos,b.big?90:45,b.big?11:8);if(b.big)sndBest();buzz(b.big?'big':'kill');sndFoe('d');cue='win';targets=[];health=Math.min(100,health+20);bossDies(b);bossN++;boss=null;bossWait=bossN<PER?2.4:3;shopDue=!(bossN>=PER&&level>=LEVELS)}
 }
 /* the combo beside the crosshair: it jumps with every full hit and stays until the run ends */
 function drawCombo(dt,z){comboT+=dt;if(!trip||!combo){if(!trip)combo=0;return}
   const pop=comboT<.09?1:0,x=W/2+30*z,y=H/2-(combo===3?8:4)*z-pop*3*z,c=[0,P.white,P.yellow,P.orange][combo];text('X'+TRIP[combo],x,y,c,1+pop);if(combo===3)text('MAX COMBO',x,H/2+3*z+pop*3*z,P.yellow)}
+/* ---------- bosses in motion: each one is a single picture, bent like a puppet twenty times a second ----------
+   All of it is measured from the glowing spot, so the part you have to hit never moves on the body */
+const ease=(a,b,v)=>{v=clamp((v-a)/(b-a),0,1);return v*v*(3-2*v)};
+/* arms: joint x and y, side, how soon it bends, lowest and highest row it owns, how far it lifts for an attack, and how steeply it hangs clear of the robe.
+   hem: height below which a robe swings, or legs step. more: what only this one does, adding to o[0] and o[1] */
+const RIGS=[
+  {arms:[[21,50,-1,14,20,56,.75,.4],[60,50,1,10,-20,110,.2]],hem:46},
+  {arms:[[30,63,-1,16,26,72,1.15,.42],[62,63,1,16,26,72,1.15,.42]],hem:34,more(x,y,t,b,o){if(y>84)o[0]+=Math.sin(t*1.7)*(y-84)*.09}},
+  {arms:[],hem:58,more(x,y,t,b,o,up,hit){if(Math.abs(x-48)<11&&y<50)o[1]-=(up*9-hit*7)*ease(0,14,50-y)}}, // the sword is raised, then driven down
+  {arms:[[50,34,-1,16,14,60,.42],[98,34,1,16,14,60,.42]],hem:20,jaw:[74,17,52,7]},
+  {arms:[[25,52,-1,9,-20,110,.25,.16]],hem:48,more(x,y,t,b,o,up){if(Math.abs(x-46)<10&&y<70&&y>46)o[0]+=Math.sin(t*3)*(70-y)*.05*(1+up*3)}},
+  {arms:[],hem:0,more(x,y,t,b,o,up,hit){const s=x<56?-1:1,d=Math.max(0,s*(x-56)-20);if(!d)return;const g=ease(0,16,d),n=Math.floor(d/9),p=t*(5+7*b.pace)+n*2.1+(s>0?1.6:0); // eight legs, no two in step
+    o[1]-=Math.max(0,Math.sin(p))*g*(2.5+4*b.pace);o[0]-=Math.cos(p)*g*1.8;if(d>12)o[1]-=(up*13-hit*9)*ease(12,40,d)*ease(20,60,y)}},
+  {arms:[[62,72,-1,20,34,92,.4],[96,72,1,20,34,92,.4]],hem:0,jaw:[80,16,82,5],more(x,y,t,b,o,up,hit){if(y<72)o[0]+=Math.sin(t*3.2-y*.09)*3.2*ease(0,30,72-y);if(y<34)o[1]+=Math.sin(t*2.4+x*.06)*2.2*ease(0,14,34-y);
+    if(x>112&&y>12)o[0]+=Math.sin(t*(up?46:13)+y*.05)*(up?2.6:1.5)*ease(112,124,x)*ease(12,50,y)}},
+  {arms:[[52,98,-1,26,34,116,.95,.55],[128,98,1,26,34,116,.95,.55]],hem:36,legs:5,more(x,y,t,b,o){const d=Math.abs(x-90);if(d>26&&d<48&&y<92&&y>36)o[0]+=Math.sin(t*2.6+y*.12)*2.6*ease(0,30,92-y)}},
+  {arms:[[25,46,-1,9,34,86,-.3],[75,46,1,9,34,86,-.3]],hem:32,legs:7},
+  {arms:[[26,48,-1,12,40,90,-.35],[66,48,1,9,-20,124,.25]],hem:44,more(x,y,t,b,o){if(Math.abs(x-46)<19&&y>46&&y<66)o[0]+=Math.sin(t*3.4+x*.5)*1.6*ease(0,14,66-y)}},
+  {arms:[[53,62,-1,24,-20,124,.5],[79,62,1,24,-20,124,.5]],hem:24,beat:.2},
+  {arms:[[46,62,-1,16,48,104,-.35],[126,62,1,16,48,104,-.35]],hem:0,more(x,y,t,b,o,up){const u=x-86,v=y-92,r=Math.hypot(u,v);if(r<40)return;const a=Math.atan2(v,u),g=ease(40,62,r);
+    if(v<-34&&Math.abs(u)<58){o[0]+=Math.sin(t*2.8+x*.13+y*.06)*4.2*ease(34,64,-v)} // its roots writhe
+    const w=Math.sin(a*8-t*5)*(1.8+up*4)*g;o[0]-=Math.cos(a)*w;o[1]-=Math.sin(a)*w}}];
+const PADX=30,PADB=10,PADT=30,GRID=4;let posed={w:0,h:0,p:new Uint32Array(1)},bendX=new Float32Array(4),bendY=bendX,spare=[0,0];
+const canvasFor=(w,h)=>{if(posed.p.length<w*h)posed.p=new Uint32Array(w*h);else posed.p.fill(0,0,w*h);posed.w=w;posed.h=h;return posed.p};
+function bend(b,x,y,o){
+  const R=RIGS[b.i],t=b.ani,up=b.up,hit=b.hit,sy=b.spot[0],cx=b.art.w/2;o[0]=o[1]=0;
+  for(const[ax,ay,s,r,y0,y1,lift]of R.arms){const d=s*(x-ax);if(d<=0)continue;
+    const g=ease(0,r,d)*ease(y0-14,y0,y)*(1-ease(y1+up*20,y1+16+up*20,y));if(!g)continue;
+    const a=s*g*((R.beat||.07)*Math.sin(t*(R.beat?4.2:2.1)+(R.beat?0:s))+lift*(up-.75*hit)),c=Math.cos(a),n=Math.sin(a),u=x-ax,v=y-ay;o[0]+=c*u+n*v-u;o[1]+=c*v-n*u-v}
+  if(R.hem&&y<R.hem){const q=Math.pow(1-Math.max(0,y)/R.hem,1.3);
+    if(R.legs){const p=t*(3+5*b.pace)+(x<cx?0:Math.PI);o[1]-=Math.max(0,Math.sin(p))*R.legs*q*(.45+.55*b.pace);o[0]-=Math.cos(p)*3*q}
+    else o[0]-=(Math.sin(t*2.3+x*.08+y*.07)*2.4+b.lean*7)*q}
+  if(R.jaw){const[jx,jw,jy,ja]=R.jaw;if(Math.abs(x-jx)<jw&&y<jy)o[1]+=(ja*Math.max(up,hit)+.8+.8*Math.sin(t*2))*ease(0,5,jy-y)*ease(jy-34,jy-16,y)}
+  if(R.more)R.more(x,y,t,b,o,up,hit);
+  o[1]+=(y-sy)*(.018*Math.sin(t*2)-.05*up+.05*hit);o[0]-=b.lean*(y-sy)*.09;
+}
+function stepBoss(dt){
+  const b=boss;if(!dt)return;if(b.ani===undefined)Object.assign(b,{ani:0,pace:0,lean:0,up:0,hit:0,lastYaw:b.yaw,tick:-1});
+  const v=clamp((b.yaw-b.lastYaw)/dt/30,-1.5,1.5);b.lastYaw=b.yaw;b.pace+=(Math.min(1,Math.abs(v))-b.pace)*Math.min(1,dt*7);b.lean+=(clamp(v,-1,1)-b.lean)*Math.min(1,dt*6);
+  b.ani+=dt*(1+.5*b.pace);const w=b.charge>0||b.cast>0?1:0;b.up+=(w-b.up)*Math.min(1,dt*(w?6:16));b.hit=Math.max(0,b.hit-dt*2.6);
+}
+function poseBoss(b){
+  const s=b.art,k=1+.13*ease(0,1,b.hit||0)-.05*(b.up||0),den=b.den/k,tick=Math.floor(b.age*20);
+  if(b.ani!==undefined&&(tick!==b.tick||posed.of!==b)){
+    b.tick=tick;posed.of=b;const arms=RIGS[b.i].arms,w=s.w+2*PADX,h=s.h+PADB+PADT,out=canvasFor(w,h),gw=Math.ceil(w/GRID)+2,gh=Math.ceil(h/GRID)+2;if(bendX.length<gw*gh){bendX=new Float32Array(gw*gh);bendY=new Float32Array(gw*gh)}
+    bend(b,s.w/2,b.spot[0],spare);const x0=spare[0],y0=spare[1];
+    for(let j=0;j<gh;j++)for(let i=0;i<gw;i++){bend(b,i*GRID-PADX,j*GRID-PADB,spare);bendX[j*gw+i]=spare[0]-x0;bendY[j*gw+i]=spare[1]-y0}
+    for(let j=0;j<h;j++){const gj=j>>2,v=(j&3)/4;for(let i=0;i<w;i++){const g=gj*gw+(i>>2),u=(i&3)/4,a=(1-u)*(1-v),c=u*(1-v),d=(1-u)*v,e=u*v;
+      const x=Math.round(i-PADX+bendX[g]*a+bendX[g+1]*c+bendX[g+gw]*d+bendX[g+gw+1]*e),y=Math.round(j-PADB+bendY[g]*a+bendY[g+1]*c+bendY[g+gw]*d+bendY[g+gw+1]*e);
+      if(x<0||y<0||x>=s.w||y>=s.h)continue;const o=j-PADB,X=i-PADX;let dot0=s.p[y*s.w+x]; // a lifted arm brings only itself along, not the robe below it or the horns above
+      if(dot0&&Math.abs(o-y)>7)for(const A of arms)if(A[2]*(X-A[0])>2&&(y<A[4]&&o>y||y>A[5]&&o<y||A[7]&&A[2]*(x-A[0])<A[7]*(A[1]-y)-2)){dot0=0;break}if(dot0)out[j*w+i]=dot0}}
+  }
+  const moving=b.ani!==undefined&&posed.of===b,low=(b.spot[0]+(moving?PADB:0))/den,blink=performance.now()%160<80;
+  return{s:moving?posed:s,den,d:BOSS_D,f:b.f,r:b.right,c:[b.pos[0]+b.right[0]*b.sh,b.pos[1]-low,b.pos[2]+b.right[2]*b.sh],fl:b.flash>0?P.white:b.charge>0&&blink?P.red:b.cast>0&&blink?SPECIAL[b.i].col:0};
+}
+/* ---------- how each one dies ---------- */
+const ENDS=['melt','burn','break','break','burn','curl','break','break','fall','melt','rise','swallow'];let dying=null;
+function bossDies(b){dying={b,t:0,T:b.big?2.6:1.5,how:ENDS[b.i],deep:Math.round(clamp((b.pos[1]-b.spot[0]/b.den-FLOOR)*b.den,0,120)),tick:-1,pops:0}}
+function drawDying(dt){
+  const d=dying,b=d.b,s=b.art;d.t+=dt;if(d.t>=d.T){dying=null;return}
+  const k=d.t/d.T,D=d.deep,w=s.w+2*PADX,h=s.h+D+PADT,tick=Math.floor(d.t*20),cx=s.w/2;
+  shadow([b.pos[0],0,b.pos[2]],(b.big?2.2:1.4)*(1-k*.7));
+  if(b.big&&d.pops<6&&d.t>d.pops*.24){d.pops++;burst(add(b.pos,[rnd(-2.5,2.5),rnd(-3,2),0]),14,7);if(d.pops%2)shakeHit()} // the big ones go down in a chain of blasts
+  if(tick!==d.tick||posed.of!==d){
+    d.tick=tick;posed.of=d;const o=canvasFor(w,h),put=(x,y,c)=>{x=Math.round(x)+PADX;y=Math.round(y)+D;if(x>=0&&y>=0&&x<w&&y<h)o[y*w+x]=c},gone=(x,y,q)=>BAYER[(y&3)*4+(x&3)]<q*17;
+    const fade=clamp((k-.72)/.28,0,1);
+    if(d.how==='break'){ // it comes apart in lumps that drop, bounce once and lie there
+      const S=b.big?13:11,t=d.t;for(let y=0;y<s.h;y++)for(let x=0;x<s.w;x++){const c=s.p[y*s.w+x];if(!c)continue;const n=noise2(x*.21,y*.21)*7,X=Math.floor((x+n)/S),Y=Math.floor((y+n)/S),r=hash2(X,Y+b.i*9),q=hash2(Y+31,X),go=.12+(b.big?.7:.25)*(1-Y*S/s.h)*.6+r*.25,e=Math.max(0,t-go);
+        if(gone(x,y,fade))continue;const land=Y*S+D-hash2(X*3,Y+7)*(b.big?30:16)*Math.max(0,1-Math.abs(X*S-cx)/cx);let up=(20+q*50)*e-230*e*e,side=(r-.5)*70*Math.min(e,.75)+(X*S+S/2-cx)*.5*Math.min(e,.7);if(-up>land){const e1=(20+q*50+Math.sqrt((20+q*50)**2+920*land))/460,f=e-e1;up=-land+Math.max(0,38*f-230*f*f)}
+        put(x+side,y+up,e<.09&&t>go&&(x+y)&1?P.white:c)}
+    }else if(d.how==='burn'){ // a line of fire climbs it and leaves nothing
+      const E=b.i===4?[P.white,P.green,P.teal2]:[P.white,P.yellow,P.orange],q=k*1.35-.15;for(let y=0;y<s.h;y++)for(let x=0;x<s.w;x++){const c=s.p[y*s.w+x];if(!c)continue;const e=y/s.h*.8+noise2(x*.13,y*.13+3)*.35-q;if(e<0){if(e>-.05&&hash2(x,y)<.4)put(x+Math.sin(y*.3+d.t*9)*3,y+(-e)*160,E[2]);continue}put(x,y,e<.025?E[0]:e<.06?E[1]:e<.1?E[2]:e<.2?dim(c,.45):c)}
+    }else if(d.how==='melt'){ // it runs down into a pool
+      for(let y=0;y<s.h;y++)for(let x=0;x<s.w;x++){const c=s.p[y*s.w+x];if(!c||gone(x,y,fade))continue;const f=k*k*(s.h+D)*1.9*(.55+.9*noise2(x*.16,2)),ny=y-f,pool=-D+(y&3);if(ny>pool)put(x+Math.sin(y*.1+d.t*8)*k*3,ny,c);else put(cx+(x-cx)*(1+Math.min(1,(pool-ny)/60)*.45),pool,c)}
+    }else if(d.how==='curl'||d.how==='fall'){ // on its back; the spider's legs fold in over it
+      const f=ease(.05,.5,k),sq=d.how==='fall'?1-.76*f:1-.3*f,nx=d.how==='curl'?1+1.1*f:1-.12*f,dy=-D*f*f;for(let j=0;j<h;j++)for(let i=0;i<w;i++){const x=i-PADX,y=j-D;if(gone(i,j,fade))continue;const u=Math.abs(x-cx),in0=d.how==='curl'?22:0,X=Math.round(cx+Math.sign(x-cx)*(u<in0?u:in0+(u-in0)*nx)),yy=(y-dy)/sq,Y=Math.round(d.how==='curl'&&u>=in0?yy-f*(u-in0)*1.1:yy);if(X>=0&&Y>=0&&X<s.w&&Y<s.h){const c=s.p[Y*s.w+X];if(c)o[j*w+i]=c}}
+    }else if(d.how==='rise'){ // feather by feather into the light
+      for(let y=0;y<s.h;y++)for(let x=0;x<s.w;x++){const c=s.p[y*s.w+x];if(!c)continue;const X=x>>2,Y=y>>1,r=hash2(X,Y),e=Math.max(0,d.t-.15-r*.7);if(gone(x,y,e*1.5))continue;put(x+Math.sin(e*7+r*6)*e*16,y+e*e*70+e*14,e>0?mixc(c,P.white,Math.min(.8,e*2.2)):c)}
+    }else{ // the sky swallows its own eye
+      const q=1-ease(.1,.92,k),tw=k*k*7;for(let j=0;j<h;j++)for(let i=0;i<w;i++){const u=i-PADX-cx,v=j-D-b.spot[0],r=Math.hypot(u,v)/Math.max(.02,q);if(r>110)continue;const a=Math.atan2(v,u)+tw*(1-Math.min(1,r/110)),x=Math.round(cx+Math.cos(a)*r),y=Math.round(b.spot[0]+Math.sin(a)*r);if(x>=0&&y>=0&&x<s.w&&y<s.h){const c=s.p[y*s.w+x];if(c)o[j*w+i]=k>.6&&(i+j)&1?mixc(c,P.white,(k-.6)*2):c}}
+    }
+  }
+  drawArt({s:posed,den:b.den,d:BOSS_D,f:b.f,r:b.right,c:[b.pos[0],b.pos[1]-(b.spot[0]+D)/b.den,b.pos[2]],fl:d.t<.1?P.white:0});
+  if(d.how==='swallow'&&k>.86){const p=project(b.pos);if(p)puff(p.x,p.y,H*.5*(k-.86)/.14,P.white,1.4*(1-(k-.86)/.14)+.1)}
+}
+/* ---------- what only an end boss throws. It comes whether you miss or not, and has to be shot down like a fireball ---------- */
+const CROWC=ramp('14101c','2a2438','484260','7c74a0');
+const FEMUR=(()=>{const s=pic(36,16,1);stroke(s,[[8,8],[28,8]],2.2,BN);for(const[a,b]of[[6,10.5],[6,5.5],[30,10.5],[30,5.5]])oval(s,a,b,3.6,3.2,(u,v)=>lit(BN,u,v));return trim(s)})();
+const CROW=[0,1,2].map(n=>{const s=pic(52,40,1),y=[33,20,8][n];for(const e of[-1,1])for(let k=0;k<6;k++)taper(s,[[26+e*4,20],[26+e*(12+k*.8),(20+y)/2+3-k*1.6],[26+e*(23-k*2.2),y-k*2.4*(n===0?1:n===1?.7:.3)]],2.3,.8,CROWC);
+  oval(s,26,19,5,7,(u,v)=>lit(CROWC,u,v));oval(s,26,26,4.4,4.2,(u,v)=>lit(CROWC,u,v));for(let k=0;k<4;k++)oval(s,26,23.5-k,1.8-k*.4,1,()=>P.yellow);for(const e of[-1,1]){dab(s,26+e*2,27,P.red);dab(s,26+e*2,28,P.orange)}return trim(s)});
+const EYE=(()=>{const s=pic(40,40,1);for(let k=0;k<12;k++){const a=k*.5236,r=k&1?14:18;taper(s,[[20+Math.cos(a)*9,20+Math.sin(a)*9],[20+Math.cos(a+.12)*r,20+Math.sin(a+.12)*r]],2,.5,ramp('701c2c','b8303c','f07828','f0c060'))}
+  oval(s,20,20,10,10,()=>P.white);oval(s,20,20,6,6,(u,v)=>u*u+v*v>.6?P.red:P.orange);for(let j=-4;j<=4;j++)for(let i=-1;i<=1;i++)if(Math.abs(i)<=1-Math.abs(j)/5)dab(s,20+i,20+j,P.black);dab(s,22,23,P.white);return trim(s)})();
+const SPECIAL={
+  3:{call:'BONE STORM',n:3,T:2.9,dmg:9,col:rgb('e8dcc0'),glow:P.yellow,art:t=>[FEMUR,t.age*11+t.no*2,1.25],way:(t,k)=>{const s=t.no-1,g=Math.sin(Math.PI*Math.pow(k,.8));return[s*(30*g+4),s?5*g:17*g]}},           // two swing in from the sides, one from above
+  7:{call:'MURDER OF CROWS',n:4,T:2.9,dmg:8,col:rgb('f07828'),glow:P.orange,late:.28,art:t=>[CROW[[0,1,2,1][Math.floor(t.age*11+t.no)&3]],Math.sin(t.age*6+t.no)*.25,1.5],way:(t,k)=>[(t.no-1.5)*15*Math.min(1,k*3)*(1-k*.6)+8*Math.sin(k*10+t.no*2),5+6*Math.sin(k*8+t.no*1.7)*(1-k*.5)]}, // they never fly straight
+  11:{call:'THE THOUSAND EYES',n:4,T:3.1,dmg:8,col:rgb('8c6cb0'),glow:P.red,art:t=>[EYE,t.age*2.2,1.35],way:(t,k)=>{const a=t.no*1.571+k*5.5,r=22*Math.sin(Math.PI*Math.min(1,k*1.05+.04));return[Math.cos(a)*r,Math.sin(a)*r*.55+4]}}};                 // a closing spiral
+const special=()=>targets.some(t=>t.sp);
+function castSpecial(dt){
+  const b=boss,S=SPECIAL[b.i];if(!S||b.age<3.2)return;
+  if(b.cast>0){b.cast-=dt;if(b.cast<=0){b.hit=1;fx('sp_'+b.i,{g:.7,echo:.25});const yaw=headingOf(b.pos),el=Math.asin(b.pos[1]/b.dist);
+    for(let i=0;i<S.n;i++){const t={r:.68,born:.05,life:1e9,dwell:0,hue:'hot',sp:b.i,no:i,age:-(S.late||0)*i,yaw,el,spd:0,T:S.T/Math.pow(pace(),.35),dmg:S.dmg};place(t,norm(b.pos),BOSS_D-2);targets.push(t)}}}
+  else if(b.charge<=0){b.spIn=(b.spIn??.6)-dt;if(b.spIn<=0&&!special()){b.cast=1/Math.sqrt(pace());b.spIn=5;sndCharge();buzz('warn')}}
+}
+function flySpecial(t,dt){
+  t.age+=dt;const k=clamp(t.age/t.T,0,1),[a,e]=SPECIAL[t.sp].way(t,k),el=t.el+(.1-t.el)*k;
+  place(t,dirOf(t.yaw+a*D2R,clamp(el+e*D2R,-.12,.6)),BOSS_D-2-(BOSS_D-8.45)*Math.pow(k,1.1));
+}
+function drawSpecial(t){
+  const p=project(t.pos);if(!p||t.age<0)return;const S=SPECIAL[t.sp],[s,a,big]=S.art(t),r=t.r*scaleOf(t)*F/t.dist,k=r*2*big/Math.max(s.w,s.h)*1.25,R=Math.ceil(Math.hypot(s.w,s.h)*k/2),c=Math.cos(a)/k,n=Math.sin(a)/k;
+  puff(p.x,p.y,r*(1.7+.2*Math.sin(t.age*14)),S.glow,.42); // a glow, so it stands out against the night
+  for(let j=-R;j<=R;j++)for(let i=-R;i<=R;i++){const u=Math.floor(s.w/2+i*c-j*n),v=Math.floor(s.h/2-(i*n+j*c));if(u<0||v<0||u>=s.w||v>=s.h)continue;const q=s.p[v*s.w+u];if(q)plot(p.x+i,p.y+j,q)}
+}
+/* ---------- the end boss is announced ---------- */
+let endWarn=false;
+const endNext=()=>{if(bossN===PER-1){endWarn=true;bossWait=1.7}else bossWait=Math.min(bossWait,.3)};
+function endIntro(z){const b=boss,k=Math.min(clamp(b.age/.5,0,1),clamp((3.2-b.age)/.5,0,1));if(k<=0)return;
+  if(b.age<3)text('LEVEL '+level+' END BOSS',W/2,H*.25,P.orange,2,.5);grand(b.n,H*.42,P.white,k,H*.18);if(b.age>.5&&b.age<3)text('SHOOT DOWN WHAT IT THROWS',W/2,H*.57,P.yellow,1,.5)}
 function drawShot(s){
   if(s.arm)return drawArm(s); // a bolt that tapers toward its target
   const a=project(muzzle),b=project(s.pos);if(!a||!b)return;const dx=b.x-a.x,dy=b.y-a.y,l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l,f=1-s.t/.09,z=ui;
@@ -1886,8 +2012,8 @@ function render(dt){
     shadow(add(add(add([0,0,0],camR,batP[0]),camUp,batP[1]),camB,-batP[2]),flight&&flight.k==="out"?.02+.98*smooth((flight.t-REL)/.7):1);for(const t of targets)shadow(t.pos,t.r*scaleOf(t)*1.1);
     const la=project(muzzle),lb=project(aim.map(v=>v*20));if(la&&lb&&aimIn>=1)for(let i=0;i<ui;i++)line(la.x,la.y+i,lb.x,lb.y+i,P.red,5*ui);
     if(mode==='flow')for(let i=1;i<targets.length;i++){const a=project(targets[i-1].pos),b=project(targets[i].pos);if(a&&b)for(let k=0;k<ui;k++)line(a.x,a.y+k,b.x,b.y+k,P.yellow,3*ui)}
-    if(boss)drawBoss();
-    [...targets].sort((p,r)=>r.dist-p.dist||targets.indexOf(r)-targets.indexOf(p)).forEach(t=>{const i=targets.indexOf(t);ball(t,t.lit?'lit':mode==='flow'?(i===0?'sun':i<3?'hot':'late'):t.hue)});
+    if(dying)drawDying(dt);if(boss)drawBoss();
+    [...targets].sort((p,r)=>r.dist-p.dist||targets.indexOf(r)-targets.indexOf(p)).forEach(t=>{if(t.sp)return drawSpecial(t);const i=targets.indexOf(t);ball(t,t.lit?'lit':mode==='flow'?(i===0?'sun':i<3?'hot':'late'):t.hue)});
     drawBat(dt);
     for(const s of shots){s.t+=dt;drawShot(s)}
     shots=shots.filter(s=>s.t<(s.arm?ARMS[s.arm].life:.09));
@@ -1924,12 +2050,12 @@ function hud(dt){const z=ui,LX=7*z+Math.round(INS.l*U),RX=W-7*z-Math.round(INS.r
   text('TIME',W/2,TY+6*z,P.yellow,1,.5);text(mode==='boss'?Math.floor(ranT/60)+':'+String(Math.floor(ranT%60)).padStart(2,'0'):Math.ceil(Math.max(0,timeLeft)),W/2,TY+16*z,P.white,2,.5);
   if(mode==='boss'){
     healthLag+=(health-healthLag)*Math.min(1,dt*2.5);const hw=Math.min(110*z,Math.round(W*.26));text('HEALTH',LX,TY+41*z,P.yellow);text('LEVEL '+level,RX,TY+41*z,P.yellow,1,1);drawHearts(LX+42*z,TY+42*z,z);{const s=ARMS[arm].name.toUpperCase()+' LV'+lv[arm];if(H>W)text(s,LX,TY+66*z,P.white);else text(s,RX,TY+52*z,P.white,1,1);drawCombo(dt,z)}bar2(LX,TY+52*z,hw,6*z,healthLag/100,P.yellow);bar2(LX,TY+52*z,hw,6*z,health/100,P.red,true);
-    if(boss){const bw=Math.round(Math.max(Math.min(230*z,W*.48),(boss.n.length+9)*6*z)),bx=Math.round(W/2-bw/2);text(boss.n.toUpperCase(),bx,B-31*z,P.white);bar2(bx,B-20*z,bw,5*z,boss.hp/boss.max,P.red);bar2(bx,B-10*z,bw,2*z,boss.charge>0?1:boss.wrath,boss.charge>0&&performance.now()%160<80?P.white:P.orange);
-      text(boss.stun>0?'STUNNED':'WRATH',bx+bw,B-31*z,boss.stun>0?P.green:P.dim,1,1);if(boss.charge>0)text('IT STRIKES! HIT IT NOW',W/2,TY+40*z,P.orange,1,.5);
-      if(boss.age<2.6&&state==='play')grand(boss.n,H*.42,P.white,Math.min(clamp(boss.age/.6,0,1),clamp((2.6-boss.age)/.6,0,1)),H*.12)}
+    if(boss){const bw=Math.round(Math.max(Math.min(230*z,W*.48),(boss.n.length+9)*6*z)),bx=Math.round(W/2-bw/2);text(boss.n.toUpperCase(),bx,B-31*z,boss.big?P.yellow:P.white);if(boss.big&&boss.age>3.2)text('LEVEL '+level+' END BOSS',W/2,B-43*z,P.orange,1,.5);bar2(bx,B-20*z,bw,5*z,boss.hp/boss.max,P.red);bar2(bx,B-10*z,bw,2*z,boss.charge>0?1:boss.wrath,boss.charge>0&&performance.now()%160<80?P.white:P.orange);
+      text(boss.stun>0?'STUNNED':'WRATH',bx+bw,B-31*z,boss.stun>0?P.green:P.dim,1,1);if(boss.charge>0)text('IT STRIKES! HIT IT NOW',W/2,TY+40*z,P.orange,1,.5);else if(boss.cast>0||special())text(SPECIAL[boss.i].call+'! SHOOT THEM DOWN',W/2,TY+40*z,P.orange,1,.5);
+      if(boss.big){if(boss.age<3.2&&state==='play')endIntro(z)}else if(boss.age<2.6&&state==='play')grand(boss.n,H*.42,P.white,Math.min(clamp(boss.age/.6,0,1),clamp((2.6-boss.age)/.6,0,1)),H*.12)}
     else if(levelT>0){grand('LEVEL '+level,H*.36,P.yellow,clamp(Math.min((3.2-levelT)*2,levelT*3),0,1),H*.2);if(levelT<2.6){const y=Math.round(H*.5),g=H>W?12*z:0;wrapText(level<LEVELS?'NEW BOSSES. FASTER AND TOUGHER':'THE LAST NIGHT. EVERYTHING IS SUPER FAST',y,P.white,W);text('NEW WEAPON: '+ARMS[ARM_LIST[level-1]].name.toUpperCase(),W/2,y+g+16*z,P.yellow,1,.5);wrapText('TAP ITS ICON TO SWITCH',y+g+28*z,P.white,W)}}
-    else if(bossN>=PER){if(level<LEVELS)grand('LEVEL '+level+' CLEARED',H*.4,P.yellow,clamp(Math.min((3-bossWait)*2,bossWait*3),0,1),H*.15)}
-    else if(bossN>0&&bossWait>.4)grand('FOE VANQUISHED',H*.42,P.yellow,clamp((2.4-bossWait)*2,0,1),H*.11);
+    else if(bossN>=PER){if(level<LEVELS)grand('LEVEL '+level+' CLEARED',H*.4,P.yellow,clamp(Math.min((1.7-bossWait)*3,bossWait*3),0,1),H*.15)}
+    else if(endWarn)grand('THE END BOSS COMES',H*.42,P.orange,clamp(Math.min((1.7-bossWait)*3,bossWait*4),0,1),H*.13);else if(bossN>0&&bossWait>.4)grand('FOE VANQUISHED',H*.42,P.yellow,clamp((1.7-bossWait)*3,0,1),H*.11);
   }
   if(banner>0){banner-=dt;grand('NEW BEST',H*.3,performance.now()%300<150?P.yellow:P.white,clamp(Math.min(banner*2,(2.2-banner)*4),0,1),H*.17)}
   if(tiltNow()&&tiltSeen)text('MOTION',RX,TY+6*z,P.yellow,1,1);
