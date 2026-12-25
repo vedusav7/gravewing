@@ -1988,12 +1988,17 @@ function hitPower(b,n){ // what one piece does as it hits, and what it leaves on
   if(has('xice')&&!(b.froze>0)&&!(b.thaw>0)){b.froze=2;b.thaw=6;texts.push({pos:b.pos,s:'DEEP FREEZE',t:-.4});fx('w_ray_up',{g:.35,echo:.2,rate:1.7})}
   if(has('xfire')){more+=.5;b.heat=1;b.heatT=.7}
   if(fire){b.heat=Math.min(1,(b.heat||0)+A.rate/A.fan.length/1.2);b.heatT=.7;more+=.05*fire*b.heat}
-  if(pois||has('xpois')){b.pois={d:(.04*pois+.5*has('xpois'))*bare(n)*A.fan.length/A.rate,t:3,five:a.poison>4}}
+  if(pois||has('xpois')){b.pois={d:(.04*pois+.5*has('xpois'))*bare(n)*A.fan.length/A.rate*(n==='seeds'?TRIP[tripAt()]:1),t:3,five:a.poison>4,w:b.pois?b.pois.w:0}}
   if(cur||has('xcurse')){b.marks=(b.marks||0)+1;if(b.marks>=(a.curse>4?8:10)){b.marks=0;b.boomT=0;fx('w_ray_b',{g:.3,echo:.1,rate:.75});strike(b,(.5*cur+5*has('xcurse'))*(1+A.grow*(lv[n]-1))*buff())}}
   return d*more}
 /* the damage number beside the crosshair. 100 is one Night Bolt hit at level 1. A single miss is fine; .8 s without a hit starts it over */
 let dmgSum=0,dmgLast=0,dmgT=9;const DMG_GAP=.8;
-function countDmg(took,extra){if(extra){if(dmgT<DMG_GAP)dmgSum+=took;return}if(dmgT>=DMG_GAP)dmgSum=dmgLast=0;dmgLast=dmgT<.06?dmgLast+took:took;dmgSum+=took;dmgT=0}
+/* damage a second: everything that really reached the boss in the last 3 seconds, misses included */
+let dpsLog=[],dpsFoe=null,dpsNow=0,dpsWait=0;
+function drawDps(dt,x,y,al){if(!boss)return;if(dpsFoe!==boss){dpsFoe=boss;dpsLog=[];dpsNow=dpsWait=0}
+  for(const l of dpsLog)l[0]+=dt;dpsLog=dpsLog.filter(l=>l[0]<3);dpsWait-=dt;if(dpsWait<=0){dpsWait=.25;dpsNow=dpsLog.reduce((a,l)=>a+l[1],0)*100/clamp(boss.age-1.5,.5,3)}
+  text('DPS '+Math.round(dpsNow).toLocaleString('en'),x,y,P.yellow,1,al)}
+function countDmg(took,extra){if(dpsFoe===boss)dpsLog.push([0,took]);if(extra){if(dmgT<DMG_GAP)dmgSum+=took;return}if(dmgT>=DMG_GAP)dmgSum=dmgLast=0;dmgLast=dmgT<.06?dmgLast+took:took;dmgSum+=took;dmgT=0}
 function drawDmg(dt,z){dmgT+=dt;if(dmgT>=DMG_GAP||dmgSum<=0)return;const n=Math.round(dmgSum*100),big=n>=5000,x=W/2-30*z,pop=dmgT<.05?z:0;
   text(n.toLocaleString('en'),x,H/2-6*z-pop,dmgT>DMG_GAP*.7?P.dim:big?P.orange:P.yellow,1,1);text('+'+Math.round(dmgLast*100),x,H/2+5*z,P.white,1,1)}
 function stepCards(dt){switchT+=dt;const b=boss;if(!b)return;
@@ -2256,7 +2261,7 @@ function hud(dt){const z=ui,LX=7*z+Math.round(INS.l*U),RX=W-7*z-Math.round(INS.r
   text('SCORE',LX,TY+6*z,P.yellow);text(String(Math.round(score)).padStart(6,'0'),LX,TY+16*z,P.white);if(streak>=1)text('COMBO '+Math.floor(streak)+(mult>1?' X'+mult:''),LX,TY+28*z,P.white);
   text('TIME',W/2,TY+6*z,P.yellow,1,.5);text(mode==='boss'?Math.floor(ranT/60)+':'+String(Math.floor(ranT%60)).padStart(2,'0'):Math.ceil(Math.max(0,timeLeft)),W/2,TY+16*z,P.white,2,.5);
   if(mode==='boss'){
-    healthLag+=(health-healthLag)*Math.min(1,dt*2.5);const hw=Math.min(110*z,Math.round(W*.26));text('HEALTH',LX,TY+41*z,P.yellow);text('LEVEL '+level,RX,TY+41*z,P.yellow,1,1);drawHearts(LX+42*z,TY+42*z,z);{const s=ARMS[arm].name.toUpperCase()+' LV'+lv[arm];if(H>W)text(s,LX,TY+66*z,P.white);else text(s,RX,TY+52*z,P.white,1,1);drawCombo(dt,z);drawDmg(dt,z)}bar2(LX,TY+52*z,hw,6*z,healthLag/maxHp(),P.yellow);bar2(LX,TY+52*z,hw,6*z,health/maxHp(),P.red,true);
+    healthLag+=(health-healthLag)*Math.min(1,dt*2.5);const hw=Math.min(110*z,Math.round(W*.26));text('HEALTH',LX,TY+41*z,P.yellow);text('LEVEL '+level,RX,TY+41*z,P.yellow,1,1);drawHearts(LX+42*z,TY+42*z,z);{const s=ARMS[arm].name.toUpperCase()+' LV'+lv[arm];if(H>W)text(s,LX,TY+66*z,P.white);else text(s,RX,TY+52*z,P.white,1,1);drawCombo(dt,z);drawDmg(dt,z);if(H>W)drawDps(dt,LX,TY+77*z,0);else drawDps(dt,RX,TY+63*z,1)}bar2(LX,TY+52*z,hw,6*z,healthLag/maxHp(),P.yellow);bar2(LX,TY+52*z,hw,6*z,health/maxHp(),P.red,true);
     if(boss){const bw=Math.round(Math.max(Math.min(230*z,W*.48),(boss.n.length+9)*6*z)),bx=Math.round(W/2-bw/2);text(boss.n.toUpperCase(),bx,B-31*z,boss.big?P.yellow:P.white);if(boss.big&&boss.age>3.2)text('LEVEL '+level+' END BOSS',W/2,B-43*z,P.orange,1,.5);bar2(bx,B-20*z,bw,5*z,boss.hp/boss.max,P.red);bar2(bx,B-10*z,bw,2*z,boss.charge>0?1:boss.wrath,boss.charge>0&&performance.now()%160<80?P.white:P.orange);
       text(boss.stun>0?'STUNNED':'WRATH',bx+bw,B-31*z,boss.stun>0?P.green:P.dim,1,1);if(boss.charge>0)text('IT STRIKES! HIT IT NOW',W/2,TY+40*z,P.orange,1,.5);else if(boss.cast>0||special())text(SPECIAL[boss.i].call+'! SHOOT THEM DOWN',W/2,TY+40*z,P.orange,1,.5);
       if(boss.big){if(boss.age<3.2&&state==='play')endIntro(z)}else if(boss.age<2.6&&state==='play')grand(boss.n,H*.42,P.white,Math.min(clamp(boss.age/.6,0,1),clamp((2.6-boss.age)/.6,0,1)),H*.12)}
