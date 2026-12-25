@@ -1774,7 +1774,7 @@ const powerAt=(n,l)=>ARMS[n].dmg*(1+ARMS[n].grow*(l-1)), power=n=>mode==='boss'?
   dmgText=(n,l)=>(ARMS[n].fan.length>1?ARMS[n].fan.length+'x':'')+Math.round(100*powerAt(n,l)), // shown as hundreds, so the first shot is 100
   gapOf=n=>ARMS[n].gap-.25*(lv[n]-1);
 /* bosses get tougher along the way, to match weapons that have been levelled up. The points for beating one stay the same */
-const TOUGH=[1,1,1.2,1.3,1.5,1.6,1.7,1.8,2,2.1,2.2,2.4];
+const TOUGH=[1,1,1.2,1.3,1.5,1.6,1.7,1.8,2,2.1,2.2,2.4].map(v=>v*.7);
 const armPic=n=>{const s=pic(22,22,1);
   if(n==='ribs'){const r=curve(14,k=>[5+k*12+3*Math.sin(k*3.1),4+k*14-2.5*Math.sin(k*3.1)]);taper(s,r,2.4,.6,BN);oval(s,5,4,2.8,2.8,(u,v)=>lit(BN,u,v))}
   else if(n==='seeds')for(const[a,b]of[[6,7],[15,8],[11,15]]){oval(s,a,b,3.4,4.4,()=>SEED[1]);oval(s,a-.3,b+.3,2.5,3.5,()=>SEED[3]);dab(s,a,b+4.6,SEED[2])}
