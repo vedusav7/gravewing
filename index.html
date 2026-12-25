@@ -64,7 +64,7 @@ canvas,#tPause{touch-action:none;-webkit-user-select:none;user-select:none;-webk
 #arms button{width:54px;height:50px;margin:0;padding:3px 0 0;display:flex;flex-direction:column;align-items:center;gap:2px;touch-action:none;-webkit-user-select:none;user-select:none;opacity:.8}#arms button[hidden]{display:none}#arms button.sel{--edge:#ffe088;background:#7c1f34;opacity:1}#arms canvas{width:33px;height:33px;touch-action:none;pointer-events:none}
 #arms span,.pips{display:flex;gap:3px}#arms i,.pips i{width:7px;height:5px;background:#544e68}#arms i.on,.pips i.on{background:#ffe088}.pips{display:inline-flex;margin-left:12px;vertical-align:2px}.pips i{width:12px;height:8px}
 #shop header{display:flex;align-items:center;gap:18px;margin-bottom:10px}#shop header h2{margin:0;font-size:26px;line-height:30px;color:var(--text);text-shadow:3px 3px 0 var(--blood)}#shop header p{margin:0;flex:1;color:var(--text)}#shop header p b{color:#ffe088;font-weight:400}#shopNew:empty{display:none}#shopNew{color:#ffe088;margin-bottom:10px}
-.arm{display:flex;align-items:center;gap:16px;padding:10px 0;border-top:4px solid var(--card)}.arm canvas{width:55px;height:55px;image-rendering:pixelated;flex:none}.arm>div{flex:1;min-width:0}.arm b{font-weight:400;color:var(--brass)}.arm p{margin:0}.arm .good{color:#7ce0c8}.arm .bad{color:#ff9a70}.arm button{flex:none;width:190px;text-align:center}.arm small{display:block;font-size:inherit;color:var(--dim)}
+.arm{display:flex;align-items:center;gap:16px;padding:10px 0;border-top:4px solid var(--card)}.arm canvas{width:55px;height:55px;image-rendering:pixelated;flex:none}.arm>div{flex:1;min-width:0}.arm b{font-weight:400;color:var(--brass)}.arm p{margin:0}.arm .num{color:var(--dim)}.num span{display:inline-block;margin-right:22px}.arm .num b{color:var(--text)}.num em{font-style:normal;color:#ffe088}.arm .good{color:#7ce0c8}.arm .bad{color:#ff9a70}.arm button{flex:none;width:190px;text-align:center}.arm small{display:block;font-size:inherit;color:var(--dim)}
 @media(max-width:560px){.arm{flex-wrap:wrap;gap:8px 12px}.arm canvas{width:44px;height:44px}.arm button{width:100%}#shop header{flex-wrap:wrap;gap:6px 14px}#shop header h2{width:100%}#arms{bottom:calc(104px + env(safe-area-inset-bottom))}}
 @media(max-height:480px){.arm{padding:7px 0}.arm canvas{width:44px;height:44px}}
 #arms canvas,.arm canvas{position:static;object-fit:contain}
@@ -448,6 +448,7 @@ function synthLib(){
     w_ribs_f:()=>[mix(.3,[knock(980,1,.05),0,.9],[knock(1330,.7,.04),.03,.7],[swish(.22,900,3800),.01,.7])],
     w_ribs_h:()=>[mix(.42,[crack(),0,1],[knock(620,1,.09),.01,.8],[rattle(.3,cv([0,60],[.3,8]),900,2400,cv([0,.7],[.3,.1])),.04,.5])],
     w_seeds_f:()=>[mix(.3,...[0,.045,.09].flatMap((t,i)=>[[air(.07,gl([0,2600],[.07,700]),1,cv([0,0],[.004,1],[.07,0])),t,.7],[peep(620+i*110,1500+i*140,.035),t,.5],[knock(1150+i*120,.5,.025),t+.004,.5]]))],
+    w_seeds_3:()=>[mix(.6,[thud(150,52,.2,1),0,.9],[level(splash(.25)),0,.35],...[0,.055,.11].flatMap((t,i)=>{const f=[784,988,1319][i];return[[peep(f,f,.16+i*.08),t,.55],[knock(f*2,.8,.05),t,.5]]}))],
     w_seeds_h:()=>[mix(.42,[level(splash(.3)),0,.5],[thud(210,90,.09,.8),0,.7],[knock(880,1,.03),.0,.6],[knock(1040,.8,.03),.045,.5],[knock(960,.7,.03),.09,.4])],
     flap1:()=>[flap()],flap2:()=>[flap(.94)],flap3:()=>[flap(1.06)],
     chirp:()=>{const o=buf(.42);for(let i=0;i<5;i++)add(o,peep(rr(7400,8200),rr(3300,3800),.013),i*(.075-i*.008),.5+i*.12);return[o]},
@@ -1744,22 +1745,27 @@ function seed(a,b,l,r){ // a flat drop with a pale rim
   poly(o(1.35),P.black);poly(o(1),SEED[2]);poly(o(.66,-.06),SEED[3]);const m=spin([[-.5,0],[.7,0]],a,b,l,r);line(m[0][0],m[0][1],m[1][0],m[1][1],SEED[1])}
 /* rate: seconds between shots, dmg: what each piece takes off at level 1, grow: how much more per level, fan: pieces in one shot and how far apart in degrees, T: flight time, path: how far it swings out on the way */
 const ARMS={
-  '':{name:'Night Bolt',good:'Full damage with every shot, and easy to land.',bad:'No special power.',next:()=>'+30% damage',rate:.16,dmg:1,grow:.3,fan:[0]},
-  ribs:{name:'Rib Spears',good:'Go through fireballs and heal you for each one. A miss angers the boss half as much.',bad:'Less damage than the others.',next:n=>'+25% damage, heals '+(2+2*n),rate:.16,dmg:.9,grow:.25,fan:[0],calm:.5,through:true,T:.24,life:.54,path:(s,k)=>{const a=[-2.75,-.4,-2.2,-.95,-1.6][s.n%5];return[Math.cos(a)*Math.sin(k*Math.PI)*4.4,-Math.sin(a)*Math.sin(k*Math.PI)*2.6]},
+  '':{name:'Night Bolt',good:'Full damage with every shot, and easy to land.',bad:'No special power.',rate:.16,dmg:1,grow:.3,fan:[0]},
+  ribs:{name:'Rib Spears',good:'Go through fireballs and heal you for each one. A miss angers the boss half as much.',bad:'Less damage than the others.',more:n=>['Heals',2+2*n],rate:.16,dmg:.9,grow:.25,fan:[0],calm:.5,through:true,T:.24,life:.54,path:(s,k)=>{const a=[-2.75,-.4,-2.2,-.95,-1.6][s.n%5];return[Math.cos(a)*Math.sin(k*Math.PI)*4.4,-Math.sin(a)*Math.sin(k*Math.PI)*2.6]},
     fly(s,k,at){for(let n=7;n>0;n--){const p=at(Math.max(0,k-n*.05)),q=at(Math.max(0,k-(n-1)*.05));for(let m=-ui;m<=ui;m++)if(Math.abs(m)<=ui*(1-n/8)+.5)line(p.x,p.y+m,q.x,q.y+m,n>4?P.lilac:n>2?SHEEN:PALEV)}
       const p=at(k),q=at(Math.max(0,k-.07)),a=k<.02?-1.57:Math.atan2(p.y-q.y,p.x-q.x),L=p.u*2.1*p.g,c=s.n&1?1:-1,O=[],n=10;
       for(const e of[-1,1])for(let i=0;i<=n;i++){const m=e<0?i:n-i,v=m/n;O.push([L*(v-.6),L*c*.2*Math.sin(v*Math.PI)+e*L*(v<.1?.085:.07*(1-v)+.012)])}
       quads(spin(O.map(([i,j],m)=>[i*1.06,j+(m>n?1:-1)*1.6*ui]),p.x,p.y,1,a),n,P.black);quads(spin(O,p.x,p.y,1,a),n,BN[3]);quads(spin(O.map(([i,j],m)=>m>n?[i,j]:[i,(j+O[2*n+1-m][1])/2]),p.x,p.y,1,a),n,BN[2]);const e0=spin([[-L*.6,0]],p.x,p.y,1,a)[0];puff(e0[0],e0[1],L*.13,BN[3],2)},
     boom(s,e,p){for(let i=0;i<13;i++){const a=hash2(i,s.n)*6.28,v=1+hash2(i+20,s.n)*2.2,d=p.u*v*e*1.5;chip(p.x+Math.cos(a)*d,p.y+Math.sin(a)*d+e*e*p.u*1.4,p.u*.36*(1-e*.7),a+e*9)}if(e<.3)puff(p.x,p.y,p.u*(.6+e*2),P.white)}},
-  seeds:{name:'Pumpkin Seeds',good:'The most damage of all when all three seeds hit.',bad:'They spread out, so aim well. A miss angers the boss twice as much.',next:()=>'+25% damage, less spread',rate:.32,dmg:.92,grow:.25,fan:[-1,0,1],gap:2.2,T:.18,life:.46,path:()=>[0,0], // straight as an arrow
+  seeds:{name:'Pumpkin Seeds',good:'All three hitting gives x1.1 damage, x1.2 after 3 in a row and x1.35 after 6.',bad:'Slow, and the seeds spread out. A miss angers the boss twice as much.',more:n=>['Spread',(2.2-.25*(n-1)).toFixed(1)],rate:.32,dmg:.92,grow:.25,fan:[-1,0,1],gap:2.2,T:.18,life:.46,path:()=>[0,0], // straight as an arrow
     fly(s,k,at){for(let n=6;n>0;n--){const u=k-n*.055;if(u<0)continue;const p=at(u);puff(p.x,p.y,p.u*(.2-n*.02)*p.g+1,n>3?P.red:n>1?P.orange:P.yellow,1.1-n*.1)}
       const p=at(k),q=at(k+.08);seed(p.x,p.y,Math.max(3.2*ui,p.u*.3*p.g),Math.atan2(q.y-p.y,q.x-p.x))},
     boom(s,e,p){for(let i=0;i<9;i++){const a=hash2(i,s.n*3+s.side)*6.28,d=p.u*(.4+hash2(i+7,s.n)*1.1)*Math.sqrt(e)*1.2;puff(p.x+Math.cos(a)*d,p.y+Math.sin(a)*d+e*e*p.u*1.5,p.u*.17*(1-e)+1,i%3?P.orange:P.yellow,1.6)}
       if(e<.25)puff(p.x,p.y,p.u*(.35+e),SEED[3],1.3);const b=hash2(s.n,s.side+4)*6.28;if(e<.8)seed(p.x+Math.cos(b)*p.u*e*1.6,p.y-Math.sin(e*3)*p.u*.7+e*e*p.u*1.6,2.6*ui,b+e*14)}}
+
 }, ARM_LIST=['','ribs','seeds'], COST=[2000,4000,8000,14000]; // points for level 2, 3, 4 and 5
+/* shots in a row with all three seeds on the boss. Any other seed shot ends the run, unless a fireball got in the way */
+let trip=0;const TRIP=[1,1.1,1.2,1.35],tripAt=()=>trip>5?3:trip>2?2:trip?1:0;let combo=0,comboT=9; // the bonus shown beside the crosshair, and how long ago it last landed
 let landing=[],arm='',lv={'':1,ribs:1,seeds:1},spent=0,hearts=3,shopDue=false,mark=null,peak=0,peakN=0;
 const armNow=()=>mode==='boss'?arm:'', won=()=>Math.min(ARM_LIST.length,level+(bossN>=PER?1:0)), purse=()=>Math.max(0,Math.floor(score-spent));
-const power=n=>mode==='boss'?ARMS[n].dmg*(1+ARMS[n].grow*(lv[n]-1)):1, gapOf=n=>ARMS[n].gap-.25*(lv[n]-1);
+const powerAt=(n,l)=>ARMS[n].dmg*(1+ARMS[n].grow*(l-1)), power=n=>mode==='boss'?powerAt(n,lv[n]):1,
+  dmgText=(n,l)=>(ARMS[n].fan.length>1?ARMS[n].fan.length+' x ':'')+Math.round(100*powerAt(n,l)), // shown as hundreds, so the first shot is 100
+  gapOf=n=>ARMS[n].gap-.25*(lv[n]-1);
 /* bosses get tougher along the way, to match weapons that have been levelled up. The points for beating one stay the same */
 const TOUGH=[1,1,1.2,1.3,1.5,1.6,1.7,1.8,2,2.1,2.2,2.4];
 const armPic=n=>{const s=pic(22,22,1);
@@ -1771,7 +1777,7 @@ function armIcon(n){const s=armPic(n),c=document.createElement('canvas'),g=c.get
 const pips=n=>COST.map((_,i)=>`<i class="${i+2<=lv[n]?'on':''}"></i>`).join('');
 /* the icons in a fight: tap one and the next shot is that weapon */
 const armBtns=ARM_LIST.map(n=>{const b=document.createElement('button'),p=document.createElement('span');b.setAttribute('aria-label',ARMS[n].name);b.append(armIcon(n),p);b.onpointerdown=e=>{e.preventDefault();useArm(n)};b.onclick=()=>useArm(n);$('arms').append(b);return b});
-function useArm(n){if(n===arm||ARM_LIST.indexOf(n)>=won())return;arm=n;fireT=Math.max(fireT,.12);sndTick();armBar()}
+function useArm(n){if(n===arm||ARM_LIST.indexOf(n)>=won())return;arm=n;trip=0;fireT=Math.max(fireT,.12);sndTick();armBar()}
 let barKey='';
 function armBar(){
   const on=mode==='boss'&&(state==='play'||state==='count')&&won()>1,k=on?arm+won()+ARM_LIST.map(n=>lv[n]).join():'';if(k===barKey)return;barKey=k;
@@ -1786,22 +1792,22 @@ function drawShop(){
   $('shopPts').textContent=purse().toLocaleString('en-US');$('shopList').innerHTML='';
   ARM_LIST.slice(0,won()).forEach(n=>{
     const A=ARMS[n],l=lv[n],top=l>COST.length,c=COST[l-1],d=document.createElement('div'),b=document.createElement('button'),t=document.createElement('div');d.className='arm';
-    t.innerHTML=`<b>${A.name}</b><span class="pips">${pips(n)}</span><p class="good">${A.good}</p><p class="bad">${A.bad}</p>`;
-    b.innerHTML=top?'Top level':`Level ${l+1}: ${c.toLocaleString('en-US')}<small>${A.next(l+1)}</small>`;b.disabled=top||purse()<c;b.onclick=()=>{if(purse()<c)return;spent+=c;lv[n]++;sndGo();drawShop()};
+    t.innerHTML=`<b>${A.name}</b><span class="pips">${pips(n)}</span><p class="num">${[['Damage',k=>dmgText(n,k)],...(A.more?[[A.more(1)[0],k=>A.more(k)[1]]]:[])].map(([w,f])=>`<span>${w} <b>${f(l)}</b>${top?'':` &gt; <em>${f(l+1)}</em>`}</span>`).join('')}</p><p class="good">${A.good}</p><p class="bad">${A.bad}</p>`;
+    b.innerHTML=top?'Top level':`Get level ${l+1}<small>${c.toLocaleString('en-US')} points</small>`;b.disabled=top||purse()<c;b.onclick=()=>{if(purse()<c)return;spent+=c;lv[n]++;sndGo();drawShop()};
     d.append(armIcon(n),t,b);$('shopList').append(d)});
 }
 function closeShop(){if(state!=='shop')return;audio();bossWait=Math.min(bossWait,.3);show(null);state='play'}
 $('shopGo').onclick=closeShop;
 /* three lives: each one replays the level you fell on, from its first boss, with the points and weapons you had when it began */
 function markLevel(){mark={score,spent,lv:{...lv}}}
-function newHunt(){arm='';lv={'':1,ribs:1,seeds:1};spent=0;hearts=3;shopDue=false;peak=peakN=0;landing=[];markLevel()}
+function newHunt(){arm='';trip=0;lv={'':1,ribs:1,seeds:1};spent=0;hearts=3;shopDue=false;peak=peakN=0;landing=[];markLevel()}
 function fallen(){ // true when there is a life left to offer
   if(mode!=='boss'||!cine.died||hearts<1)return false;
   score=Math.round(score);peak=Math.max(peak,score);peakN=Math.max(peakN,(level-1)*PER+bossN);if(score>store.get(bestKey(mode),0))store.set(bestKey(mode),score);lbRound(true);
   state='retry';$('retryT').textContent=hearts===1?'You have 1 life left.':'You have '+hearts+' lives left.';$('retryGo').textContent='Use a life: replay level '+level;show('retry');return true;
 }
 function retry(){
-  if(state!=='retry')return;audio();askTilt();hearts--;score=mark.score;spent=mark.spent;lv={...mark.lv};if(ARM_LIST.indexOf(arm)>=level)arm='';
+  if(state!=='retry')return;trip=0;audio();askTilt();hearts--;score=mark.score;spent=mark.spent;lv={...mark.lv};if(ARM_LIST.indexOf(arm)>=level)arm='';
   bossN=0;boss=null;bossWait=.6;levelT=0;health=healthLag=100;streak=0;fireT=0;targets=[];shots=[];landing=[];texts=[];bits=[];cine=null;shopDue=true;
   settle={q:q.slice(),y:viewYaw,t:0};levelOut();show(null);state='count';count=3;cue='wake';
 }
@@ -1817,7 +1823,7 @@ let shotN=0,armAt=0; // landing: shots on their way to the boss
 function armSound(n){if(!soundOn()||AC.currentTime<armAt)return;armAt=AC.currentTime+.12;fx('w_'+n+'_h',{g:.42,echo:.1,rate:rnd(.94,1.06)})}
 /* one shot. Whether it hits is decided the moment it leaves, exactly where the crosshair is; the damage lands when the shot does */
 function shoot(){
-  const n=armNow(),A=ARMS[n],aim0=aim,k0=A.rate/.16,b=boss,hits0=hits;let balls=0,hurt=0;fired++;shotN++;
+  const n=armNow(),A=ARMS[n],aim0=aim,k0=A.rate/.16,b=boss,hits0=hits;let balls=0,hurt=0;const from=landing.length;fired++;shotN++;
   for(const side of A.fan){const late=(side-A.fan[0])*.045; // seeds leave one right after the other
     if(side){const a=side*gapOf(n)*D2R;aim=norm(add(aim0,camR,Math.tan(a)))}
     const inWay=targets.filter(aimedAt).sort((a,c)=>a.dist-c.dist).slice(0,A.through?9:1),onBoss=(A.through||!inWay.length)&&aimedAtBoss(b);
@@ -1830,6 +1836,7 @@ function shoot(){
     }else if(n)shots.push({pos:aim.map(v=>v*40),t:-late,arm:n,n:shotN,side,T:A.T*1.6});else shots.push({pos:aim.map(v=>v*40),t:0});
     aim=aim0;
   }
+  if(n==='seeds'){if(hurt===3){trip++;const k=tripAt();for(const l of landing.slice(from))l.dmg*=TRIP[k];Object.assign(landing[landing.length-1],{tier:k,best:trip===6})}else if(!balls)trip=0}
   if(hurt){
     b.dry=0;
     if(b.charge>0){b.charge=0;b.wrath=.4;texts.push({pos:b.pos,s:'INTERRUPTED',t:0})}
@@ -1838,12 +1845,16 @@ function shoot(){
   if(hurt||balls){hits=hits0+1;bestStreak=Math.max(bestStreak,streak)} // one shot counts as one hit, however many pieces it had
   else{misses++;streak=Math.max(0,streak-1);b.wrath=Math.min(1,b.wrath+(b.stun>0?0:b.rage*k0*(A.calm||1)))}
 }
-function land({b,dmg,arm:n,quiet}){ // a shot reaches the boss
+function land({b,dmg,arm:n,quiet,tier,best}){ // a shot reaches the boss
   if(boss!==b)return;const took=Math.min(dmg,b.hp);b.hp-=dmg;score+=10*(1+Math.min(4,Math.floor(streak/5)))*level*took/b.tough;
-  b.flash=.06;if(!quiet)sndHit(false);if(n)armSound(n);if(b.hp>0)sndFoe('h');
+  b.flash=.06;if(!quiet)sndHit(false);if(n&&!tier)armSound(n);if(b.hp>0)sndFoe('h');
+  if(tier){const again=comboT<.8;combo=tier;comboT=0;if(soundOn())fx('w_seeds_3',{g:best||!again?.55:.36,echo:.18,rate:[1,1,1.122,1.26][tier]*rnd(.99,1.01)})}
   if(!n){const at=add(b.pos,[rnd(-1,1),rnd(-1,1),0],.9);shots.push({pos:at,t:0});burst(at,3,4)}
   if(b.hp<=1e-6){const v=(b.big?1000:250+bossN*50)*level;score+=v;texts.push({pos:b.pos,s:'+'+v,t:-.6});burst(b.pos,b.big?90:45,b.big?11:8);if(b.big)sndBest();buzz(b.big?'big':'kill');sndFoe('d');cue='win';targets=[];health=Math.min(100,health+20);bossN++;boss=null;bossWait=bossN<PER?2.4:level<LEVELS?3:1.6;shopDue=!(bossN>=PER&&level>=LEVELS)}
 }
+/* the combo beside the crosshair: it jumps with every full hit and stays until the run ends */
+function drawCombo(dt,z){comboT+=dt;if(!trip||!combo){if(!trip)combo=0;return}
+  const pop=comboT<.09?1:0,x=W/2+30*z,y=H/2-(combo===3?8:4)*z-pop*3*z,c=[0,P.white,P.yellow,P.orange][combo];text('X'+TRIP[combo],x,y,c,1+pop);if(combo===3)text('MAX COMBO',x,H/2+3*z+pop*3*z,P.yellow)}
 function drawShot(s){
   if(s.arm)return drawArm(s); // a bolt that tapers toward its target
   const a=project(muzzle),b=project(s.pos);if(!a||!b)return;const dx=b.x-a.x,dy=b.y-a.y,l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l,f=1-s.t/.09,z=ui;
@@ -1912,7 +1923,7 @@ function hud(dt){const z=ui,LX=7*z+Math.round(INS.l*U),RX=W-7*z-Math.round(INS.r
   text('SCORE',LX,TY+6*z,P.yellow);text(String(Math.round(score)).padStart(6,'0'),LX,TY+16*z,P.white);if(streak>=1)text('COMBO '+Math.floor(streak)+(mult>1?' X'+mult:''),LX,TY+28*z,P.white);
   text('TIME',W/2,TY+6*z,P.yellow,1,.5);text(mode==='boss'?Math.floor(ranT/60)+':'+String(Math.floor(ranT%60)).padStart(2,'0'):Math.ceil(Math.max(0,timeLeft)),W/2,TY+16*z,P.white,2,.5);
   if(mode==='boss'){
-    healthLag+=(health-healthLag)*Math.min(1,dt*2.5);const hw=Math.min(110*z,Math.round(W*.26));text('HEALTH',LX,TY+41*z,P.yellow);text('LEVEL '+level,RX,TY+41*z,P.yellow,1,1);drawHearts(LX+42*z,TY+42*z,z);{const s=ARMS[arm].name.toUpperCase()+' LV'+lv[arm];if(H>W)text(s,LX,TY+66*z,P.white);else text(s,RX,TY+52*z,P.white,1,1)}bar2(LX,TY+52*z,hw,6*z,healthLag/100,P.yellow);bar2(LX,TY+52*z,hw,6*z,health/100,P.red,true);
+    healthLag+=(health-healthLag)*Math.min(1,dt*2.5);const hw=Math.min(110*z,Math.round(W*.26));text('HEALTH',LX,TY+41*z,P.yellow);text('LEVEL '+level,RX,TY+41*z,P.yellow,1,1);drawHearts(LX+42*z,TY+42*z,z);{const s=ARMS[arm].name.toUpperCase()+' LV'+lv[arm];if(H>W)text(s,LX,TY+66*z,P.white);else text(s,RX,TY+52*z,P.white,1,1);drawCombo(dt,z)}bar2(LX,TY+52*z,hw,6*z,healthLag/100,P.yellow);bar2(LX,TY+52*z,hw,6*z,health/100,P.red,true);
     if(boss){const bw=Math.round(Math.max(Math.min(230*z,W*.48),(boss.n.length+9)*6*z)),bx=Math.round(W/2-bw/2);text(boss.n.toUpperCase(),bx,B-31*z,P.white);bar2(bx,B-20*z,bw,5*z,boss.hp/boss.max,P.red);bar2(bx,B-10*z,bw,2*z,boss.charge>0?1:boss.wrath,boss.charge>0&&performance.now()%160<80?P.white:P.orange);
       text(boss.stun>0?'STUNNED':'WRATH',bx+bw,B-31*z,boss.stun>0?P.green:P.dim,1,1);if(boss.charge>0)text('IT STRIKES! HIT IT NOW',W/2,TY+40*z,P.orange,1,.5);
       if(boss.age<2.6&&state==='play')grand(boss.n,H*.42,P.white,Math.min(clamp(boss.age/.6,0,1),clamp((2.6-boss.age)/.6,0,1)),H*.12)}
